@@ -98,7 +98,7 @@ describe('Results page', () => {
     expect(screen.getByText('9 of 9')).toBeInTheDocument()
     // A comparison that is not significant is not shown, here the correlation with the whole map.
     expect(screen.queryByText('5 of 9')).not.toBeInTheDocument()
-    expect(screen.getByText(/The rise is 44 to 67% and the median is 53%/)).toBeInTheDocument()
+    expect(screen.getByText(/The rise is 13 to 29% and the median is 23%/)).toBeInTheDocument()
     expect(screen.getByText(/on chromosomes 1 to 22/)).toBeInTheDocument()
   })
 

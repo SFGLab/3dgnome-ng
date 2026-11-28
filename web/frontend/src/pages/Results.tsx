@@ -189,7 +189,7 @@ export function Results() {
           </figcaption>
           <div className={cn('stat')}>
             <span className={cn('stat-value')}>9 of 9</span>
-            <span className={cn('stat-label')}>people with more contact enrichment at RNAPII loops. The rise is 44 to 67% and the median is 53%.</span>
+            <span className={cn('stat-label')}>people with more contact enrichment at RNAPII loops. The rise is 13 to 29% and the median is 23%.</span>
           </div>
         </figure>
       </div>}
