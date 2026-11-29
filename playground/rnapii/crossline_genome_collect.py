@@ -142,7 +142,7 @@ def structure(src: Path, out: Path) -> None:
             rows_out = [{"arm": "map", "n_models": 0, "n_loops": loops, "apa": ref}]
             rows_out += [{"arm": f"{line}_{a}_genome", "n_models": models.get(a, 10), "n_loops": loops, "apa": apa_score(np.asarray(piles[a]) / loops)} for a in ARMS if a in piles]
             (d / f"{line}_pileup.json").write_text(json.dumps(rows_out, indent=2) + "\n")
-            print(f"pile-up {line}: {n_pile} chromosomes, {loops} loops, map {ref:.2f}, " + ", ".join(f"{r['arm'].split('_')[1]} {r['apa'] / ref:.2f} of it" for r in rows_out[1:]))
+            print(f"pile-up {line}: {n_pile} chromosomes, {loops} loops, map {ref:.2f}, " + ", ".join(f"{r['arm'].split('_')[1]} {(r['apa'] - 1) / (ref - 1):.2f} of its enrichment" for r in rows_out[1:]))
 
 
 def microc(src: Path, out: Path) -> None:

@@ -523,7 +523,8 @@ def figure_two(inputs: Path, readouts: Path, out: Path, trio_dir: Path | None = 
     bottom = rows[-1].subfigures(1, 2, width_ratios=[0.85, 1.15], wspace=0.03)
     scope = ", chromosomes 1 to 22" if ((trio_dir or readouts / "trio") / "trio_genome.json").is_file() else ""
     # One row a person, from the models with CTCF loops to the models with RNAPII loops as well.
-    # The value is the model's enrichment over the same person's Hi-C, so the map is the line at one.
+    # The value is the model's pile-up score above one over that of the same person's Hi-C. Zero is no
+    # enrichment and the map is the line at one.
     w = trio[trio.measure == "loop_pileup"].pivot(index="person", columns="arm", values="value")
     people = list(dict.fromkeys(trio.person))
     w = w.loc[people[::-1]]
@@ -551,7 +552,7 @@ def figure_two(inputs: Path, readouts: Path, out: Path, trio_dir: Path | None = 
         ax.set_ylim(-0.7, ys[-1] + 2.2)
         ax.set_xlim(0, 1.08)
         ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.25))
-        ax.set_xlabel("enrichment at RNAPII loops,\nshare of the Hi-C enrichment, higher is better")
+        ax.set_xlabel("enrichment at RNAPII loops above background,\nshare of that of the Hi-C map, higher is better")
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
         bottom[0].legend(handles=_handles(("C", "R")), loc="outside lower center", ncol=1, fontsize=7)

@@ -140,24 +140,30 @@ the same map. Its correlations are not comparable with these.
 
 | person | RNAPII loops | SCC, CTCF loops | SCC, with RNAPII loops | enrichment at RNAPII loops, CTCF loops | with RNAPII loops | change |
 |---|---|---|---|---|---|---|
-| HG00512 | 95,858 | 0.486 | 0.498 | 0.310 | 0.382 | +23% |
-| HG00513 | 49,103 | 0.411 | 0.418 | 0.355 | 0.443 | +25% |
-| HG00514 | 8,921 | 0.421 | 0.422 | 0.329 | 0.373 | +13% |
-| HG00731 | 71,230 | 0.472 | 0.479 | 0.329 | 0.389 | +18% |
-| HG00732 | 49,481 | 0.401 | 0.403 | 0.306 | 0.375 | +23% |
-| HG00733 | 138,467 | 0.453 | 0.468 | 0.312 | 0.397 | +27% |
-| GM19238 | 58,673 | 0.465 | 0.485 | 0.373 | 0.450 | +21% |
-| GM19239 | 107,261 | 0.450 | 0.463 | 0.388 | 0.500 | +29% |
-| GM19240 | 82,292 | 0.442 | 0.458 | 0.327 | 0.421 | +29% |
+| HG00512 | 95,858 | 0.486 | 0.498 | 0.147 | 0.236 | +60% |
+| HG00513 | 49,103 | 0.411 | 0.418 | 0.155 | 0.271 | +75% |
+| HG00514 | 8,921 | 0.421 | 0.422 | 0.143 | 0.199 | +39% |
+| HG00731 | 71,230 | 0.472 | 0.479 | 0.149 | 0.225 | +51% |
+| HG00732 | 49,481 | 0.401 | 0.403 | 0.149 | 0.234 | +57% |
+| HG00733 | 138,467 | 0.453 | 0.468 | 0.145 | 0.250 | +73% |
+| GM19238 | 58,673 | 0.465 | 0.485 | 0.191 | 0.290 | +52% |
+| GM19239 | 107,261 | 0.450 | 0.463 | 0.168 | 0.321 | +91% |
+| GM19240 | 82,292 | 0.442 | 0.458 | 0.145 | 0.265 | +82% |
 
-The enrichment is the pile-up of model contacts at the RNAPII loops of a person as a share of the pile-up of
-the Hi-C map of that person at the same loops. It is higher with RNAPII loops in 9 of 9 people, by 13 to 29%
-with a median of 23%, p 0.004 by the Wilcoxon signed rank test over the nine. The correlation with the map is
-higher in 9 of 9 people, by 0 to 4% with a median of 2%, p 0.004. The nine people are three families and the
-test treats them as nine. On the chain of loop anchors the enrichment rose by 44 to 67% with a median of 53%.
-This pass did not test the cause of the smaller rise. The nearest record is the trace of
-`design/2026-11-25-rnapii-band.md` on the cell lines: the uniform chain drops a weak loop from a structure and
-holds a kept loop beyond contact.
+The pile-up score is the centre pixel of the mean window around the RNAPII loops of a person over its lower
+left corner. A score of one is no enrichment. The enrichment of a model is its score above one as a share of
+the score above one of the Hi-C map of that person: zero is no enrichment and one is the map. It is higher
+with RNAPII loops in 9 of 9 people, by 39 to 91% with a median of 60%, p 0.004 by the Wilcoxon signed rank
+test over the nine. The models with RNAPII loops reach 20 to 32% of the enrichment of the map. The correlation
+with the map is higher in 9 of 9 people, by 0 to 4% with a median of 2%, p 0.004. The nine people are three
+families and the test treats them as nine.
+
+Until 2026-11-29 the scripts gave the score of a model over the score of the map with no background taken off.
+On that ratio a model with no enrichment is at 0.18 to 0.26 and the rise read 13 to 29%. The pass on the chain
+of loop anchors read 44 to 67% on the same ratio and 99 to 154% above background, median 130%, from
+`design/figures/rnapii-2026-11-18/readouts/trio_lr/trio_genome.json`. This pass did not test the cause of the
+smaller rise on the uniform chain. The nearest record is the trace of `design/2026-11-25-rnapii-band.md` on
+the cell lines: the uniform chain drops a weak loop from a structure and holds a kept loop beyond contact.
 
 Panel g of figure 2 has the enrichment per person. The table is `trio_genome.txt` and `trio_genome.json`
 beside this file. The scores per chromosome are in `data/figures/redo-2026-11-23/trio_xt/`.

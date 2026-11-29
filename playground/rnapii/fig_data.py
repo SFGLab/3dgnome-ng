@@ -115,9 +115,9 @@ def by_chromosome(readouts: Path) -> pd.DataFrame:
 def trio_paired(trio_dir: Path) -> pd.DataFrame:
     """Per person readouts against the person's own Hi-C.
 
-    Returns columns person, arm, measure and value. `loop_pileup` is the model's pile-up at
-    RNAPII loops over the map's, `hic` the stratum adjusted correlation. A directory holding
-    `trio_genome.json` of `trio_genome_summary.py` is read from that file, the chromosomes
+    Returns columns person, arm, measure and value. `loop_pileup` is the model's pile-up score
+    at RNAPII loops above one as a share of the map's score above one, `hic` the stratum adjusted
+    correlation. A directory holding `trio_genome.json` of `trio_genome_summary.py` is read from that file, the chromosomes
     already added up. Any other is read per person from the files of `readouts_trio.sh`.
     """
     rows = []
@@ -135,7 +135,7 @@ def trio_paired(trio_dir: Path) -> pd.DataFrame:
             raise ValueError(f"{path}: expected one map row")
         for r in _rows(path):
             rows.append(
-                {"person": r["name"], "arm": r["letter"], "measure": "loop_pileup", "value": float(r["apa"]) / ref[0]}
+                {"person": r["name"], "arm": r["letter"], "measure": "loop_pileup", "value": (float(r["apa"]) - 1) / (ref[0] - 1)}
             )
     for path in sorted(trio_dir.glob("*_battery.json")):
         for r in _rows(path):

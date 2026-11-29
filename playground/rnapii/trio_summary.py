@@ -3,8 +3,8 @@
     python playground/rnapii/trio_summary.py <readouts/trio dir>
 
 Reads `<SAMPLE>_{battery,saddle,pileup}.json` of `readouts_trio.sh` and prints per person the
-CTCF only and CTCF and RNAPII values of SCC, Pearson, MultiMM, the saddle and the pile-up at
-RNAPII loops over the map's, then the median paired difference and in how many of the nine R
+CTCF only and CTCF and RNAPII values of SCC, Pearson, MultiMM, the saddle and the pile-up
+score at RNAPII loops above one as a share of the map's, then the median paired difference and in how many of the nine R
 is higher. Standard library only, so it runs on a login node.
 """
 
@@ -29,7 +29,7 @@ def main() -> None:
         b, sa = arms(d / f"{s}_battery.json"), arms(d / f"{s}_saddle.json")
         pu = json.loads((d / f"{s}_pileup.json").read_text())
         ref = next(r["apa"] for r in pu if r["arm"] == "map")
-        pa = {r["arm"].split("_")[1]: r["apa"] / ref for r in pu if r["arm"] != "map"}
+        pa = {r["arm"].split("_")[1]: (r["apa"] - 1) / (ref - 1) for r in pu if r["arm"] != "map"}
         rows[s] = {
             "scc": (b["C"]["scc"], b["R"]["scc"]),
             "pearson": (b["C"]["pearson"], b["R"]["pearson"]),

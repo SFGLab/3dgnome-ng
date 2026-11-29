@@ -74,14 +74,14 @@ def collect(manifest: dict[str, list[dict[str, object]]]) -> pd.DataFrame:
         for r in data:
             if r["arm"] in arms:
                 rows.append({"dataset": e["dataset"], "kind": e["kind"], "arm": arms[r["arm"]],
-                             "metric": "apa_vs_map", "value": float(r["apa"]) / ref, "n": int(r["n_models"])})  # fmt: skip
+                             "metric": "apa_vs_map", "value": (float(r["apa"]) - 1) / (ref - 1), "n": int(r["n_models"])})  # fmt: skip
     for e in manifest.get("microc", []):
         arms = dict(e["arms"])  # type: ignore[arg-type]
         data = json.loads(Path(str(e["path"])).read_text())
         ref = next((float(r["apa_microc"]) for r in data if r["arm"] == "map"), float("nan"))
         for r in data:
             if r["arm"] in arms:
-                for metric, v in (("apa_microc_vs_map", float(r["apa_microc"]) / ref), ("r_fine", float(r["r_fine"]))):
+                for metric, v in (("apa_microc_vs_map", (float(r["apa_microc"]) - 1) / (ref - 1)), ("r_fine", float(r["r_fine"]))):
                     rows.append({"dataset": e["dataset"], "kind": e["kind"], "arm": arms[r["arm"]],
                                  "metric": metric, "value": v, "n": int(r["n"])})  # fmt: skip
     for e in manifest.get("expression", []):
