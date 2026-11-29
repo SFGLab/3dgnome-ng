@@ -30,7 +30,7 @@ async def _body(request: Request) -> dict[str, Any]:
 
 
 def _answer(code: str, record: dict[str, Any], status: int = 200) -> JSONResponse:
-    return JSONResponse({"code": code, "private": record["private"], "jobs": record["jobs"]}, status)
+    return JSONResponse({"code": code, "private": record["private"], "jobs": record["jobs"], "removed": record["removed"]}, status)
 
 
 @router.post("/api/lists", response_model=SharedList, status_code=201)
@@ -54,5 +54,6 @@ async def list_update(site: Here, code: str, request: Request) -> JSONResponse:
     shown = normalise(code)
     if shown is None:
         return JSONResponse({"error": BAD_CODE}, 400)
-    record = site.lists.update(shown, (await _body(request)).get("jobs"))
+    body = await _body(request)
+    record = site.lists.update(shown, body.get("jobs"), body.get("removed"))
     return _answer(shown, record) if record else JSONResponse({"error": NO_LIST}, 404)

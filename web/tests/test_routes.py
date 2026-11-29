@@ -31,6 +31,8 @@ ROUTES = sorted(
         ("POST", "/api/jobs/states"),
         ("GET", "/api/jobs/{key}"),
         ("GET", "/api/p/{key}"),
+        ("DELETE", "/api/p/{key}"),
+        ("POST", "/api/export"),
         ("GET", "/jobs/{key}/files/{name}"),
         ("GET", "/p/{key}/files/{name}"),
         ("POST", "/api/uploads"),

@@ -23,7 +23,8 @@ describe('Privacy page', () => {
     renderPage()
     const rows = screen.getAllByRole('row').slice(1)
     expect(rows.map((r) => r.querySelector('td')!.textContent)).toEqual(['Job requests', 'Uploaded files and their jobs', 'Synced job lists', 'Links to contact maps', 'Server log'])
-    expect(screen.getByText('14 days, then deleted')).toBeInTheDocument()
+    expect(screen.getByText('14 days, or until you delete the job on the My jobs page')).toBeInTheDocument()
+    expect(screen.getByText(/Its Export my data button gives one ZIP file/)).toBeInTheDocument()
   })
 
   it('names the controller, the contact and the authority', () => {

@@ -42,9 +42,16 @@ The My jobs page keeps its list in the browser. A sync code puts one list on sev
 without an account. `POST /api/lists` stores the browser's jobs and answers a code of 16
 characters, 80 random bits, shown as `K7M2-9QXD-4THP-W3RZ`. `GET /api/lists/{code}` reads the
 list and `PUT /api/lists/{code}` merges a browser's jobs into it and answers the merged list. A
-job on both sides keeps the entry edited last. A write does not remove a job. A browser with
-a code sends its jobs on every page load, every 30 seconds, on return to the tab and after each
-job it starts or renames.
+job on both sides keeps the entry edited last. A browser with a code sends its jobs and its
+removals on every page load, every 30 seconds, on return to the tab and after each job it
+starts, renames or removes.
+
+A job leaves a list by a removal. The browser keeps the time it took a job off its list, by the
+url of the job. It sends these times with its jobs. The list keeps them as `removed` and
+answers them. An entry is dropped when its removal is not older than its last edit. A browser
+that still has the job drops it at its next sync. A job added or renamed after its removal is
+on the list again and the removal is dropped. A list and a browser keep the newest 200
+removals.
 
 The person chooses on making the code whether the list takes private jobs. A list made without
 them refuses a `/p/` link from any browser. Those jobs stay in the browser that started them. A
@@ -53,6 +60,28 @@ list made with them gives every holder of the code the private links on it.
 The lists are files under `RESULTS_DIR/lists`. A file has a digest of the code as its name and
 the directory does not hold the codes. A list holds at most 50 jobs, the newest. The site does
 not remove a list.
+
+## Removal and export
+
+The Remove button of a row of My jobs opens a dialog and takes the job off the list on its
+confirmation. A shared job, built from hosted data, stays on the server. It holds no file of the
+visitor and another visitor with the same request has the same job. A private job is deleted
+first: `DELETE /api/p/{token}` removes the directory of the job, with its results and its copies
+of the uploads. It also removes the uploads the job was built from. The job keeps their names in
+`uploads.json`.
+The token is the right to delete. A refusal of the server keeps the job on the list.
+
+The deletion writes an empty file `RESULTS_DIR/deleted/<token>`. A worker reads it before it
+starts a job and once a second while the engine runs. A job deleted while it waited does not
+start. The engine of a job deleted during its run is ended and the worker removes what the run
+wrote. The start of the site removes the marks older than the retention period.
+
+`POST /api/export` answers one zip of the jobs of a list, sent while it is written. The form
+field `jobs` has the entries of the list as the browser keeps them. The zip has `README.txt`,
+the list as `jobs.json` with the state and the request of each job, the public files of each job
+in a folder and the uploads of a private job under `uploads/` of that folder, as the job read
+them. A job the site no longer has is in `jobs.json` without a folder. The export is the one
+download that holds uploaded files. The link of a private job is enough to ask for them.
 
 ## Uploads
 

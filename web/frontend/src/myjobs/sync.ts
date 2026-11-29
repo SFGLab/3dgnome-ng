@@ -1,14 +1,14 @@
 /**
  * One list of jobs on several browsers, joined by a sync code.
  *
- * The server keeps the list. A browser that has the code sends its jobs, takes back the merged list
- * and stores it as its own. A list made without private jobs does not receive one and the private
+ * The server keeps the list. A browser that has the code sends its jobs and its removals, takes
+ * back the merged list and stores it as its own. A list made without private jobs does not receive one and the private
  * jobs of a browser then stay in that browser.
  */
 import { useSyncExternalStore } from 'react'
 import { type ApiError, makeList, readList, sendJobs, type SharedList } from '../api'
 import { BASE } from '../base'
-import { JOBS_EDITED, mergeJobs, recentJobs, replaceJobs } from './recent'
+import { addRemoved, JOBS_EDITED, mergeJobs, recentJobs, removedJobs, replaceJobs, withoutRemoved } from './recent'
 import { ROUTES } from '../routes'
 
 export type Sync = { code: string; private: boolean }
@@ -52,6 +52,9 @@ export function syncState(): Sync | null {
 /** Returns the jobs of this browser that a list takes. */
 export const sendable = (list: { private: boolean }) => recentJobs().filter((j) => list.private || !j.url.startsWith('/p/'))
 
+/** Returns the removals of this browser that a list takes. */
+const sendableRemoved = (list: { private: boolean }) => Object.fromEntries(Object.entries(removedJobs()).filter(([url]) => list.private || !url.startsWith('/p/')))
+
 let status: SyncStatus = { state: 'off' }
 const watchers = new Set<() => void>()
 
@@ -62,7 +65,7 @@ function setStatus(next: SyncStatus) {
 
 function adopt(list: SharedList): SharedList {
   localStorage.setItem(KEY, JSON.stringify({ code: list.code, private: list.private }))
-  replaceJobs(mergeJobs(recentJobs(), list.jobs))
+  replaceJobs(withoutRemoved(mergeJobs(recentJobs(), list.jobs), addRemoved(list.removed ?? {})))
   setStatus({ state: 'ok', at: Date.now() })
   return list
 }
@@ -75,7 +78,7 @@ export async function createList(includePrivate: boolean): Promise<SharedList> {
 /** Joins the list of a code. The jobs of this browser go to it and its jobs come here. */
 export async function joinList(code: string): Promise<SharedList> {
   const list = await readList(fullCode(code) ?? code)
-  return adopt(await sendJobs(list.code, sendable(list)))
+  return adopt(await sendJobs(list.code, sendable(list), sendableRemoved(list)))
 }
 
 /** Leaves the list. The jobs stay in this browser and the code keeps working elsewhere. */
@@ -99,7 +102,7 @@ export async function syncNow(keepalive = false): Promise<void> {
   // An answer that arrives after the browser left the list is dropped.
   const current = () => syncState()?.code === s.code
   try {
-    const list = await sendJobs(s.code, sendable(s), keepalive)
+    const list = await sendJobs(s.code, sendable(s), sendableRemoved(s), keepalive)
     if (current()) adopt(list)
   } catch (e) {
     if (!current()) return

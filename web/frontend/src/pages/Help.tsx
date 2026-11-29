@@ -290,6 +290,8 @@ export function Help() {
         <QA q="Hi-C instead of ChIA-PET" a="You can call loops from Hi-C and upload them as your own loops, with the Hi-C as the contact background. Loops called from Hi-C are noisier than ChIA-PET loops and structures built from them are noisier too." />
         <QA q="HiCDiffusion warning" a="HiCDiffusion was trained on GM12878. For other cell types its predicted map is outside its training data." />
         <QA q="My jobs on another computer" a="The list on the My jobs page is kept in the browser. A sync code from that page links the list with your other computers and each of them then shows the same jobs. Type the code on the other computer, or open the link the page gives. Private jobs join the shared list only if you choose so on making the code." />
+        <QA q="Removing a job" a="The Remove button beside a job on the My jobs page takes the job off your list after a confirmation. A job built from your uploads is deleted from the server with its results and those files. A job on hosted data stays on the server and its link keeps working." />
+        <QA q="A copy of your data" a="The Export my data button of the My jobs page gives one ZIP file. It holds your list, the request and the result files of every job and the files that you uploaded for a private job." />
         <QA q="Job runtime" a="The runtime grows with the size of the region and the number of structures. A job waits in the queue while the GPUs are busy and the job page shows its place in the queue." />
       </section>
 

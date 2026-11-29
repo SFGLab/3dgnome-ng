@@ -38,6 +38,7 @@ jobs/
   submit.py       the check of a request and its queueing
   run.py          one job, from its request to its structures and marks
   workers.py      the queue, which is inline, threads or rq, with its slots
+  export.py       the jobs of a list as one zip, sent while it is written
   marks.py        the beads of promoters and enhancers
 uploads/
   checks.py       the check of an upload, by its kind

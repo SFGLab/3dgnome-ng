@@ -62,7 +62,97 @@
   font-size: 12px;
 }
 
+.jobs-table .job-remove {
+  width: 36px;
+  padding: 6px 4px;
+  text-align: right;
+}
+
+.remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remove-button:hover,
+.remove-button:focus-visible {
+  background: var(--surface);
+  color: var(--promoter);
+}
+
+.remove-dialog {
+  width: min(480px, 100%);
+}
+
+.remove-dialog :global(.dialog-body) p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.remove-dialog :global(.dialog-body) .remove-error {
+  color: var(--promoter);
+  font-size: 13px;
+}
+
+.remove-dialog :global(.dialog-foot) {
+  justify-content: flex-end;
+}
+
+.remove-dialog :global(.dialog-foot) button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.jobs-export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+:global(.reading) .jobs-export h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+:global(.reading) .jobs-export p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.export-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px var(--font);
+  cursor: pointer;
+}
+
 @media (max-width: 560px) {
+  .jobs-export {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .jobs-table th:nth-child(3),
   .jobs-table td:nth-child(3) {
     display: none;

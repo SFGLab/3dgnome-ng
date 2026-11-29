@@ -1,5 +1,5 @@
 /** The routes of the form and of the lists of jobs. */
-import { call, posted, query as q } from './http'
+import { type ApiError, call, posted, query as q } from './http'
 import type { Catalog, ExpressionOption, GeneHit, JobState, Preview, Region, SampleRow, SettingGroup, VariantCheck } from './types'
 
 export const api = {
@@ -16,6 +16,14 @@ export const api = {
     call<{ options: ExpressionOption[] }>(`/api/expression?${q({ cell, sv_set: svSet, sample })}`).then((r) => r.options),
   parseIni: (file: File) => call<{ overrides: Record<string, string>; refused: string[] }>('/api/settings/ini', posted({ file })),
   submit: (form: FormData) => call<{ url: string }>('/api/jobs', { method: 'POST', body: form }),
+  /** Deletes a private job on the server by its page path. A job the server no longer has counts as deleted. */
+  deletePrivate: (url: string) =>
+    call<unknown>(`/api${url}`, { method: 'DELETE' }).then(
+      () => undefined,
+      (e: ApiError) => {
+        if (e.status !== 404) throw e
+      },
+    ),
   variants: (fields: Record<string, string>) => call<VariantCheck>('/api/variants/check', posted(fields)),
   states: (urls: string[]) =>
     call<{ states: Record<string, JobState | null> }>('/api/jobs/states', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobs: urls }) }).then((r) => r.states),

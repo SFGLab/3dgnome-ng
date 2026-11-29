@@ -23,7 +23,7 @@ HELD = Path(__file__).resolve().parent / "job_on_disk"
 REGION = "chr1:800000-2800000"
 FORM = {"cell_type": "GMX", "region": "chr1:0-3000000", "factors": "CTCF", "n_models": "2"}
 # Answers that are files or text, not JSON of a declared shape.
-NOT_JSON = {("get", "/jobs/{key}/files/{name}"), ("get", "/p/{key}/files/{name}"), ("get", "/api/jobs/{key}/log"), ("get", "/api/p/{key}/log"), ("get", "/api/jobs/{key}/files.zip"), ("get", "/api/p/{key}/files.zip")}
+NOT_JSON = {("get", "/jobs/{key}/files/{name}"), ("get", "/p/{key}/files/{name}"), ("get", "/api/jobs/{key}/log"), ("get", "/api/p/{key}/log"), ("get", "/api/jobs/{key}/files.zip"), ("get", "/api/p/{key}/files.zip"), ("delete", "/api/p/{key}"), ("post", "/api/export")}
 
 
 def mismatch(value: Any, schema: dict[str, Any], spec: dict[str, Any], at: str = "") -> str:

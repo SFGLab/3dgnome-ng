@@ -110,7 +110,12 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
         src = catalog.expression[wanted]
         req.expression = {"source": src.name, "columns": option["columns"], "kind": src.kind, "unit": src.unit, "label": option["label"]}
     if own_dirs or vcf is not None or own_table is not None:
-        return private_job(site, req, own_dirs, vcf, own_table)
+        used = {d.name for _, d in own_dirs.get("loops", [])} | {own_dirs[kind].name for kind in ("anchors", "contacts", "enhancers") if kind in own_dirs}
+        if vcf is not None:
+            used.add(fields["vcf_upload"])
+        if own_table is not None:
+            used.add(fields["expression_upload"])
+        return private_job(site, req, own_dirs, vcf, own_table, used)
     key = request_key(req, catalog)
     job = s.jobs_dir / key
     if store.taken(job):
@@ -123,12 +128,16 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
     return f"/jobs/{key}"
 
 
-def private_job(site: Site, req: JobRequest, own_dirs: dict, vcf: Path | None, own_table: tuple[expression.Table, list[str], dict[str, object]] | None) -> str:
+def private_job(
+    site: Site, req: JobRequest, own_dirs: dict, vcf: Path | None, own_table: tuple[expression.Table, list[str], dict[str, object]] | None, uploads: set[str]
+) -> str:
     """Starts the job of a request with uploads under a random token. The table, the own data and
-    the VCF are copied into the job. The request has their places there."""
+    the VCF are copied into the job. The request has their places there. The job keeps the names
+    of the uploads it was built from. A deletion of the job removes them."""
     token = secrets.token_urlsafe(18)
     job = site.settings.private_dir / token
     job.mkdir(parents=True)
+    store.write_json(job / store.UPLOADS, {"uploads": sorted(uploads)})
     if own_table is not None:
         expression.write_job(job, own_table[0], own_table[1], own_table[2])
     if own_dirs:

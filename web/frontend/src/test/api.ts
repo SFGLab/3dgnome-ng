@@ -66,7 +66,8 @@ export function mockApi(extra: Route[] = []) {
     const url = new URL(String(input), 'http://site')
     const hit = routes.find(([re]) => re.test(url.pathname))
     const [status, body] = hit ? await hit[1](url, init) : [404, { error: 'not found' }]
-    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+    // An answer with the status 204 has no body.
+    return status === 204 ? new Response(null, { status }) : new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
   })
   vi.stubGlobal('fetch', fn)
   return fn

@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 
 from ..answers import REFUSALS, job_of
 from ..context import Here
+from ..lists.store import clean
 from . import store
+from .export import export_zip
 from .shapes import JobState, JobStates, JobUrl, Status
 from .submit import create_job
 
@@ -81,3 +84,31 @@ def shared_status(site: Here, key: str) -> JSONResponse:
 @router.get("/api/p/{key}", response_model=Status)
 def private_status(site: Here, key: str) -> JSONResponse:
     return JSONResponse(store.public_status(job_of(site, "p", key)))
+
+
+@router.delete("/api/p/{key}", status_code=204, response_class=Response)
+def private_delete(site: Here, key: str) -> Response:
+    """Deletes a private job with its results and its uploads. A job that waits or runs is stopped.
+    The token of the job is the right to delete it. A shared job has no such route."""
+    store.delete_private(job_of(site, "p", key))
+    return Response(status_code=204)
+
+
+@router.post("/api/export", response_class=StreamingResponse, responses={200: {"content": {"application/zip": {}}}})
+async def api_export(site: Here, request: Request) -> StreamingResponse:
+    """Answers the jobs of a list as one zip. The form field `jobs` has the entries of the list
+    as JSON, as My jobs keeps them. The zip has the list, the files of each job and the uploads
+    of a private job."""
+    try:
+        raw = json.loads(str((await request.form()).get("jobs") or "[]"))
+    except ValueError:
+        raise HTTPException(400) from None
+    s = site.settings
+
+    def find(url: str) -> Path | None:
+        _, kind, key = url.split("/", 2)
+        return site.job(kind, key)
+
+    body = export_zip(find, clean(raw, private=True), lambda url: f"{s.public_url}{s.base_path}{url}")
+    name = f"3d-gnome-ng-my-jobs-{time.strftime('%Y-%m-%d', time.gmtime())}.zip"
+    return StreamingResponse(body, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})

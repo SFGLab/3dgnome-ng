@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import queue
+import shutil
 import threading
 import time
 import traceback
@@ -25,7 +26,7 @@ from ..catalog.model import Catalog
 from ..settings import Settings
 from .request import JobRequest
 from .run import run_job
-from .store import queued, write_json
+from .store import deleted_mark, queued, write_json
 
 log = logging.getLogger(__name__)
 
@@ -103,15 +104,28 @@ def work(
     has no slot of its own and takes a free one for the job. The engines of the workers of one
     server share no core."""
     s = Settings.from_env()
+    job = Path(job_dir)
+    gone = deleted_mark(job).is_file
+    # A job deleted while it waited does not start.
+    if gone():
+        return job_dir
     catalog = Catalog.load(s.data_dir)
     request = JobRequest(**req_dict)  # type: ignore[arg-type]
-    if slot is None and s.queue == "rq":
-        with claim_slot(s.locks_dir, len(s.slots)) as k:
-            cores = slot_cores(server_cores(), k, len(s.slots), s.worker_cores) if k is not None else []
-            run_job(request, catalog, Path(job_dir), engine=engine or s.engine_cmd, env_extra=s.engine_env(gpu) or None, cores=cores or None)
-        return job_dir
-    cores = slot_cores(server_cores(), slot[0], slot[1], s.worker_cores) if slot else []
-    run_job(request, catalog, Path(job_dir), engine=engine or s.engine_cmd, env_extra=s.engine_env(gpu) or None, cores=cores or None)
+    try:
+        if slot is None and s.queue == "rq":
+            with claim_slot(s.locks_dir, len(s.slots)) as k:
+                cores = slot_cores(server_cores(), k, len(s.slots), s.worker_cores) if k is not None else []
+                run_job(request, catalog, job, engine=engine or s.engine_cmd, env_extra=s.engine_env(gpu) or None, cores=cores or None, stop=gone)
+            return job_dir
+        cores = slot_cores(server_cores(), slot[0], slot[1], s.worker_cores) if slot else []
+        run_job(request, catalog, job, engine=engine or s.engine_cmd, env_extra=s.engine_env(gpu) or None, cores=cores or None, stop=gone)
+    except Exception:
+        # A run fails when its directory is deleted under it. That failure is not an error of the job.
+        if not gone():
+            raise
+    finally:
+        if gone():
+            shutil.rmtree(job, ignore_errors=True)
     return job_dir
 
 

@@ -94,3 +94,35 @@ def test_a_new_list_answers_its_code_and_its_jobs_without_the_private_one(shared
     names = [p.name for p in (root / "results" / "lists").iterdir()]
     assert len(names) == 2 and all(code.replace("-", "") not in n and code not in n for n in names), "the files are not named by the codes: " + str(names)
     assert code not in (root / "results" / "lists" / names[0]).read_text(), "a list's file holds no code"
+
+
+def test_a_removal_takes_a_job_off_the_list_until_a_later_edit(shared: SimpleNamespace) -> None:
+    lists = shared.lists
+    jobs, gone = lists.apply_removed([job("a", 1), job("b", 2, edited=9)], {"/jobs/a": 5.0, "/jobs/b": 5.0, "/jobs/c": 3.0})
+    assert [j["url"] for j in jobs] == ["/jobs/b"], "a removal after the last edit takes the job off and an earlier one does not: " + str(jobs)
+    assert gone == {"/jobs/a": 5.0, "/jobs/c": 3.0}, "the removal of a job edited later is dropped and the one of a job not on the list is kept: " + str(gone)
+    many = {f"/jobs/k{i}": float(i) for i in range(lists.MAX_REMOVED + 20)}
+    kept = lists.apply_removed([], many)[1]
+    assert len(kept) == lists.MAX_REMOVED and min(kept.values()) == 20.0, "a list keeps its newest removals"
+    assert lists.clean_removed({"/jobs/a": 4, "/p/x": 5, "/api/catalog": 6, "/jobs/b": "soon", "/jobs/c": True}, private=False) == {"/jobs/a": 4.0}, "a removal has a job route and a time and a list without private jobs takes none of one"
+    assert lists.clean_removed({"/p/x": 5}, private=True) == {"/p/x": 5.0} and lists.clean_removed(["/jobs/a"], private=True) == {}, "a private list takes the removal of a private job"
+
+
+def test_a_removal_reaches_every_browser_of_a_list(tmp_path: Path) -> None:
+    make_data(tmp_path / "data")
+    os.environ.update(DATA_DIR=str(tmp_path / "data"), RESULTS_DIR=str(tmp_path / "results"), QUEUE="inline", FRONTEND_DIST=str(tmp_path / "missing"))
+    from fastapi.testclient import TestClient
+
+    from gnome3d_web.app import create_app
+
+    c = TestClient(create_app())
+    made = c.post("/api/lists", json={"jobs": [job("a", 1), job("b", 2)], "private": False}).json()
+    assert made["removed"] == {}, "a new list has no removal"
+    at = f"/api/lists/{made['code']}"
+    r = c.put(at, json={"jobs": [job("b", 2)], "removed": {"/jobs/a": 10}}).json()
+    assert [j["url"] for j in r["jobs"]] == ["/jobs/b"] and r["removed"] == {"/jobs/a": 10.0}, "the browser that removed a job gets the list without it: " + str(r)
+    r = c.put(at, json={"jobs": [job("a", 1), job("b", 2)]}).json()
+    assert [j["url"] for j in r["jobs"]] == ["/jobs/b"] and r["removed"] == {"/jobs/a": 10.0}, "a browser that still has the job gets the removal and the job stays off: " + str(r)
+    r = c.put(at, json={"jobs": [job("a", 1, "back", edited=20)]}).json()
+    assert [j["url"] for j in r["jobs"]] == ["/jobs/b", "/jobs/a"] and r["removed"] == {}, "a job edited after its removal is on the list again: " + str(r)
+    assert c.get(at).json()["removed"] == {}, "the list read by its code has the removals"
