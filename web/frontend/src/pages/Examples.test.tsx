@@ -34,12 +34,12 @@ describe('Examples page', () => {
     expect(checkCopy(container)).toEqual([])
   })
 
-  it('opens an example as its job and remembers it', async () => {
+  it('opens an example as its job and leaves it out of the list of My jobs', async () => {
     mockApi([[/^\/api\/jobs$/, () => [201, { url: '/jobs/aaaa1111bbbb2222' }]]])
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: /Open MYC/ }))
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/jobs/aaaa1111bbbb2222'))
-    expect(JSON.parse(localStorage.getItem('gnome3d.recentJobs') ?? '[]')[0].url).toBe('/jobs/aaaa1111bbbb2222')
+    expect(JSON.parse(localStorage.getItem('gnome3d.recentJobs') ?? '[]')).toEqual([])
   })
 
   it('shows the refusal of the server', async () => {
