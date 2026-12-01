@@ -245,8 +245,8 @@ def panel_inputs(ax: plt.Axes, chains: list[tuple[np.ndarray, np.ndarray]]) -> N
         cols = plt.get_cmap("viridis")((mid - mid.min()) / max(np.ptp(mid), 1))
         _tube(inset, xyz[::3], cols[::3], 1.4)
     ax.text(8.15, 0.55, "ensemble of structures, coloured by genomic position", ha="center", fontsize=8, color=INK)
-    ax.text(0.3, 5.5, "cudaMMC: CTCF loops", fontsize=8, color=MUTED)
-    ax.text(0.3, 5.0, "3D-GNOMEᴺᴳ: CTCF loops, RNAPII loops, Hi-C contacts, structural variants", fontsize=8,
+    ax.text(0.3, 5.75, "cudaMMC: CTCF loops", fontsize=8, color=MUTED)
+    ax.text(0.3, 4.9, "3D-GNOMEᴺᴳ: CTCF loops, RNAPII loops, Hi-C contacts, structural variants", fontsize=8,
             color=INK)
 
 
@@ -303,6 +303,12 @@ def _render(ax: plt.Axes, xyz: np.ndarray, mid: np.ndarray, colour: str, title: 
             f"{textwrap.fill(title, 24)}\nenhancer to promoter\n{gap:.1f} bead units here,\n"
             f"{mean:.1f} on average over\n{len(ensemble)} structures",
             transform=ax.transAxes, ha="center", va="top", fontsize=7, color=INK)
+
+
+def _runs_note(inputs: Path) -> str:
+    """Returns the sentence of `redo_merge.py` on the runs behind the panels, empty without its file."""
+    note = inputs / "runs_note.txt"
+    return " " + note.read_text().strip() if note.is_file() else ""
 
 
 def _row_title(sub: SubFigure, letter: str, text: str, width: int = 88) -> None:
@@ -479,7 +485,7 @@ def figure_one(inputs: Path, readouts: Path, out: Path) -> Figure:
     fig.supxlabel(
         textwrap.fill(
             f"{LEGEND}. d: Wilcoxon signed rank test over the pairs of both model sets, "
-            f"Mann-Whitney U test against the reference pairs. The marks stand beside the models with RNAPII loops.{over}", 150),
+            f"Mann-Whitney U test against the reference pairs. The marks stand beside the models with RNAPII loops.{over}{_runs_note(inputs)}", 150),
         fontsize=6.5, color=MUTED,
     )
     _save(fig, out / "rnapii_figure1")
@@ -517,11 +523,13 @@ def figure_two(inputs: Path, readouts: Path, out: Path, trio_dir: Path | None = 
     bottom = rows[-1].subfigures(1, 2, width_ratios=[0.85, 1.15], wspace=0.03)
     scope = ", chromosomes 1 to 22" if ((trio_dir or readouts / "trio") / "trio_genome.json").is_file() else ""
     # One row a person, from the models with CTCF loops to the models with RNAPII loops as well.
-    # The value is the model's enrichment over the same person's Hi-C, so the map is the line at one.
+    # The value is the model's pile-up score above one over that of the same person's Hi-C. Zero is no
+    # enrichment and the map is the line at one.
     w = trio[trio.measure == "loop_pileup"].pivot(index="person", columns="arm", values="value")
     people = list(dict.fromkeys(trio.person))
     w = w.loc[people[::-1]]
-    pv, _ = paired(w.C.to_numpy(), w.R.to_numpy())
+    # A run without the nine people has no panel g.
+    pv = paired(w.C.to_numpy(), w.R.to_numpy())[0] if len(w) else 1.0
     ax = bottom[0].subplots()
     if pv < SHOWN:
         _row_title(
@@ -544,7 +552,7 @@ def figure_two(inputs: Path, readouts: Path, out: Path, trio_dir: Path | None = 
         ax.set_ylim(-0.7, ys[-1] + 2.2)
         ax.set_xlim(0, 1.08)
         ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.25))
-        ax.set_xlabel("enrichment at RNAPII loops,\nshare of the Hi-C enrichment, higher is better")
+        ax.set_xlabel("enrichment at RNAPII loops above background,\nshare of that of the Hi-C map, higher is better")
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
         bottom[0].legend(handles=_handles(("C", "R")), loc="outside lower center", ncol=1, fontsize=7)
@@ -571,7 +579,8 @@ def figure_two(inputs: Path, readouts: Path, out: Path, trio_dir: Path | None = 
         textwrap.fill(
             f"{LEGEND}. e: block bootstrap of the difference between the two model sets on the genes of both."
             + (" f: Wilcoxon signed rank test of the two model sets over the chromosomes. " if len(per_chrom) else " ")
-            + "g: Wilcoxon signed rank test over the nine individuals, exact. h: Mann-Whitney U test.", 150),
+            + ("g: Wilcoxon signed rank test over the nine individuals, exact. " if len(w) else "") + "h: Mann-Whitney U test."
+            + _runs_note(inputs), 150),
         fontsize=6.5, color=MUTED,
     )
     _save(fig, out / "rnapii_figure2")
@@ -713,7 +722,7 @@ def figure_supplement(inputs: Path, readouts: Path, out: Path) -> Figure:
             textwrap.fill(
                 f"{LEGEND}, ns not significant. Every mark is a model set against 3D-GNOMEᴺᴳ with CTCF loops. a, b, d"
                 + (f", {letter}" if banded else "") + ": Wilcoxon signed rank "
-                "test over the chromosomes. c: block bootstrap of the difference on the genes of both model sets.", 150),
+                "test over the chromosomes. c: block bootstrap of the difference on the genes of both model sets." + _runs_note(inputs), 150),
             fontsize=6.5, color=MUTED,
         )
     _save(fig, out / "rnapii_supplement")

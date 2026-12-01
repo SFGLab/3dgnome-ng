@@ -8,6 +8,7 @@ drawing module consumes. Arms are carried as letters here and spelled out only o
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -21,6 +22,10 @@ ARM_NAME = {
     "M": "3D-GNOMEᴺᴳ, RNAPII ends merged into CTCF anchors",
 }
 ARM_COLOUR = {"E": "#8c8c8c", "C": "#2a78d6", "R": "#eb6834", "M": "#1baf7a"}
+
+# A run whose arms are other model sets gives their names in a JSON file, {"M": "..."}.
+if os.environ.get("ARM_NAMES"):
+    ARM_NAME.update(json.loads(Path(os.environ["ARM_NAMES"]).read_text()))
 
 # An arm is named by its line, its letter and its scope, chr1:1-60 Mb or the whole genome.
 _ARM = re.compile(r"^(?P<name>[A-Za-z0-9]+)_(?P<arm>[ECRM])_(?:60mb|genome)$")
@@ -41,13 +46,18 @@ def agreement(readouts: Path) -> pd.DataFrame:
 
     Returns columns line, arm, measure and value. `hic` is the stratum adjusted correlation of
     the summed map in `<LINE>_pooled.txt`, or of `<LINE>_battery.json` for a line without that
-    file. `microc` is the 5 kb correlation of `<LINE>_microc.json`. `microc_loops` is the share
+    file. With `hic_per_bead_pair.tsv` of `redo_merge.py` it is the correlation of the contacts per
+    bead pair of that file. `microc` is the 5 kb correlation of `<LINE>_microc.json`. `microc_loops` is the share
     of Micro-C loops placed above the moved loops, from `<LINE>_microc_loops.json`. A line
     without a Micro-C file has no rows of that measure.
     """
     rows = []
     pooled = {p.name.removesuffix("_pooled.txt") for p in readouts.glob("*_pooled.txt")}
-    for path in sorted(readouts.glob("*_pooled.txt")):
+    per_pair = readouts / "hic_per_bead_pair.tsv"
+    if per_pair.is_file():
+        for r in pd.read_csv(per_pair, sep="\t").itertuples():
+            rows.append({"line": r.line, "arm": r.arm, "measure": "hic", "value": float(r.value)})
+    for path in [] if per_pair.is_file() else sorted(readouts.glob("*_pooled.txt")):
         for ln in path.read_text().splitlines():
             f = ln.split()
             m = _ARM.match(f[0]) if f else None
@@ -105,9 +115,9 @@ def by_chromosome(readouts: Path) -> pd.DataFrame:
 def trio_paired(trio_dir: Path) -> pd.DataFrame:
     """Per person readouts against the person's own Hi-C.
 
-    Returns columns person, arm, measure and value. `loop_pileup` is the model's pile-up at
-    RNAPII loops over the map's, `hic` the stratum adjusted correlation. A directory holding
-    `trio_genome.json` of `trio_genome_summary.py` is read from that file, the chromosomes
+    Returns columns person, arm, measure and value. `loop_pileup` is the model's pile-up score
+    at RNAPII loops above one as a share of the map's score above one, `hic` the stratum adjusted
+    correlation. A directory holding `trio_genome.json` of `trio_genome_summary.py` is read from that file, the chromosomes
     already added up. Any other is read per person from the files of `readouts_trio.sh`.
     """
     rows = []
@@ -125,7 +135,7 @@ def trio_paired(trio_dir: Path) -> pd.DataFrame:
             raise ValueError(f"{path}: expected one map row")
         for r in _rows(path):
             rows.append(
-                {"person": r["name"], "arm": r["letter"], "measure": "loop_pileup", "value": float(r["apa"]) / ref[0]}
+                {"person": r["name"], "arm": r["letter"], "measure": "loop_pileup", "value": (float(r["apa"]) - 1) / (ref[0] - 1)}
             )
     for path in sorted(trio_dir.glob("*_battery.json")):
         for r in _rows(path):

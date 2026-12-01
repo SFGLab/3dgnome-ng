@@ -17,9 +17,11 @@ export const readList = (code: string) => call<SharedList>(at(code))
 export const makeList = (jobs: ListedJob[], includePrivate: boolean) => call<SharedList>('/api/lists', json('POST', { jobs, private: includePrivate }))
 
 /**
- * Sends jobs to a list and returns the merged list.
+ * Sends jobs and removals to a list and returns the merged list.
  * @param code the code of the list
  * @param jobs the jobs of this browser
+ * @param removed the time each job was taken off the list of this browser, by its url
  * @param keepalive lets the request finish after the page is left, for a job added on submit
  */
-export const sendJobs = (code: string, jobs: ListedJob[], keepalive = false) => call<SharedList>(at(code), json('PUT', { jobs }, keepalive))
+export const sendJobs = (code: string, jobs: ListedJob[], removed: Record<string, number> = {}, keepalive = false) =>
+  call<SharedList>(at(code), json('PUT', { jobs, removed }, keepalive))

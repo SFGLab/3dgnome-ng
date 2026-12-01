@@ -16,7 +16,7 @@ export const CATALOG = {
 export const PREVIEW = {
   loops: { CTCF: [[11600000, 11900000, 7], [12000000, 12400000, 5]], RNAPII: [[11700000, 12300000, 4]] },
   counts: { CTCF: 2, RNAPII: 1 },
-  genes: [{ name: 'TNFRSF8', tss: 12063303 }],
+  genes: [{ name: 'TNFRSF8', tss: 12063303, start: 12063303, end: 12144207, strand: '+' }],
 }
 
 export const GENES = [
@@ -59,13 +59,15 @@ export function mockApi(extra: Route[] = []) {
     [/^\/api\/preview$/, () => [200, PREVIEW]],
     [/^\/api\/settings$/, () => [200, SCHEMA]],
     [/^\/api\/expression$/, () => [200, { options: [] }]],
-    [/^\/api\/jobs\/[\w-]+$/, () => [200, { state: 'done', stage: 'done' }]],
+    // The states of a list of jobs, every job done.
+    [/^\/api\/jobs\/states$/, (_u, init) => [200, { states: Object.fromEntries((JSON.parse(String(init?.body ?? '{}')).jobs ?? []).map((url: string) => [url, { state: 'done', stage: 'done' }])) }]],
   ]
   const fn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://site')
     const hit = routes.find(([re]) => re.test(url.pathname))
     const [status, body] = hit ? await hit[1](url, init) : [404, { error: 'not found' }]
-    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+    // An answer with the status 204 has no body.
+    return status === 204 ? new Response(null, { status }) : new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
   })
   vi.stubGlobal('fetch', fn)
   return fn

@@ -23,19 +23,25 @@ export type Example = {
   compareCell?: string
   /** A gene the job opens with selected, its promoter and enhancer marked in each structure. */
   gene?: string
+  /**
+   * The enhancer of the gene that the example is about, by a position inside it. The job marks it in place of the
+   * enhancer nearest to the gene, which can be a bead beside the promoter.
+   */
+  enhancer?: number
 }
 
 export const EXAMPLES: Example[] = [
   {
-    id: 'TNFRSF8',
-    title: 'TNFRSF8',
+    id: 'ECI2',
+    title: 'ECI2',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'An enhancer 385 kb away joined by an RNAPII loop, compared with CTCF loops alone',
-    region: 'TNFRSF8',
+    description: 'An enhancer 113 kb away joined by an RNAPII loop, with no other enhancer nearer to the promoter, compared with CTCF loops alone',
+    region: 'chr6:3,600,000-4,600,000',
     factors: 'CTCF+RNAPII',
     compareFactors: 'CTCF',
-    gene: 'TNFRSF8',
+    gene: 'ECI2',
+    enhancer: 4022561,
   },
   {
     id: 'MYC',
@@ -59,25 +65,25 @@ export const EXAMPLES: Example[] = [
     sample: 'HG00512',
   },
   {
-    id: 'TNFRSF8-CTCF',
-    title: 'TNFRSF8, CTCF loops alone',
+    id: 'ECI2-CTCF',
+    title: 'ECI2, CTCF loops alone',
     cell: 'GM12878',
     cellLabel: 'GM12878',
     description: 'The same locus without the RNAPII loop that joins the enhancer',
-    region: 'TNFRSF8',
+    region: 'chr6:3,600,000-4,600,000',
     factors: 'CTCF',
   },
   {
-    id: 'VPS13D',
-    title: 'VPS13D in GM12878 and H1ESC',
+    id: 'CD52',
+    title: 'CD52 in GM12878 and H1ESC',
     cell: 'GM12878',
     cellLabel: 'GM12878, H1ESC',
     description: 'The distance of a gene to its nearest enhancer beside its expression, two cell types compared with ENCODE RNA-seq',
-    region: 'chr1:11,500,000-12,600,000',
+    region: 'chr1:25,900,000-26,900,000',
     factors: 'CTCF+RNAPII',
     expression: 'ENCODE',
     compareCell: 'H1ESC',
-    gene: 'VPS13D',
+    gene: 'CD52',
   },
   {
     id: 'contacts',
@@ -88,5 +94,16 @@ export const EXAMPLES: Example[] = [
     region: 'chr1:20,000,000-25,000,000',
     factors: 'CTCF+RNAPII',
     tab: 'contacts',
+  },
+  {
+    id: 'TNFRSF8',
+    title: 'TNFRSF8',
+    cell: 'GM12878',
+    cellLabel: 'GM12878',
+    description: 'The example of the tutorial on the Help page, an enhancer 385 kb away joined by an RNAPII loop, compared with CTCF loops alone',
+    region: 'TNFRSF8',
+    factors: 'CTCF+RNAPII',
+    compareFactors: 'CTCF',
+    gene: 'TNFRSF8',
   },
 ]

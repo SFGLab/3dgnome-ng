@@ -14,6 +14,9 @@ class ListedJob(TypedDict):
 
 
 class SharedList(TypedDict):
+    """A shared list. `removed` has the time each job was taken off the list, by its url."""
+
     code: str
     private: bool
     jobs: list[ListedJob]
+    removed: dict[str, float]

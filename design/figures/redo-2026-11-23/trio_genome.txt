@@ -1,0 +1,12 @@
+person     loops    SCC C  SCC R  change      share C   share R  change   pile-up score of the map
+HG00512    95858    0.486  0.498      2%        0.147     0.236     60%   5.246
+HG00513    49103    0.411  0.418      2%        0.155     0.271     75%   4.235
+HG00514     8921    0.421  0.422      0%        0.143     0.199     39%   4.592
+HG00731    71230    0.472  0.479      1%        0.149     0.225     51%   4.726
+HG00732    49481    0.401  0.403      0%        0.149     0.234     57%   5.439
+HG00733   138467    0.453  0.468      3%        0.145     0.250     73%   5.102
+GM19238    58673    0.465  0.485      4%        0.191     0.290     52%   4.441
+GM19239   107261    0.450  0.463      3%        0.168     0.321     91%   3.785
+GM19240    82292    0.442  0.458      4%        0.145     0.265     82%   4.714
+enrichment at RNAPII loops above background, share of the map's: higher with RNAPII loops in 9 of 9, change +39 to +91%, median +60%
+correlation with the whole map: higher with RNAPII loops in 9 of 9, change +0 to +4%, median +2%

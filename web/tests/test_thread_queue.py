@@ -112,3 +112,54 @@ def test_the_summary_of_a_job_being_written_lists_no_half_written_file(tmp_path:
     (tmp_path / "status.json.tmp").write_text("{")
     assert [f["name"] for f in views.summary(tmp_path, None)["files"]] == ["status.json"], "the summary lists the files and not the one being written"  # type: ignore[union-attr]
     assert store.sizes([tmp_path / "gone.json"]) == [], "a file that is gone when its size is read is left out"
+
+
+def test_a_file_a_page_reads_during_a_run_is_not_written_in_place(site: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:
+    import pandas as pd
+
+    # The summary of a job read marks.json while the run wrote it in place and found it empty.
+    written: list[Path] = []
+    write_text, to_csv = Path.write_text, pd.DataFrame.to_csv
+
+    def text(self: Path, *args: Any, **kwargs: Any) -> int:
+        written.append(self)
+        return write_text(self, *args, **kwargs)
+
+    def csv(self: Any, path: Any = None, *args: Any, **kwargs: Any) -> Any:
+        if path is not None:
+            written.append(Path(str(path)))
+        return to_csv(self, path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", text)
+    monkeypatch.setattr(pd.DataFrame, "to_csv", csv)
+    c = site.c
+    table = "gene\tmine\nALPHA\t12.5\nBETA\t3.0\n"
+    up = c.post("/api/uploads", data={"kind": "expression", "cell_type": "GMX"}, files={"file": ("mine.tsv", io.BytesIO(table.encode()), "text/plain")}).json()["id"]
+    url = c.post("/api/jobs", data={**FORM, "region": "chr1:0-2700000", "expression": "own", "expression_upload": up, "expression_columns": "[\"mine\"]", "expression_kind": "values"}).json()["url"]
+    assert finished(c, url)["state"] == "done", "the job finishes"
+    job = site.root / "results" / "private" / url.split("/")[-1]
+    read = {"status.json", "request.json", "marks.json", "ep.tsv", "expression.json", "expression.tsv"}
+    assert all((job / name).is_file() for name in read), "the job has the files a page reads"
+    in_place = sorted({p.name for p in written if p.parent == job and p.name in read})
+    renamed = {p.name.rsplit(".", 2)[0] for p in written if p.parent == job and p.name.endswith(".tmp")}
+    assert in_place == [] and read <= renamed, "each of them is written under a second name and renamed: " + str((in_place, sorted(renamed)))
+    assert not list(job.glob("*.tmp")), "no second name is left in the job"
+
+
+def test_two_writers_of_one_file_have_a_second_name_each(tmp_path: Path) -> None:
+    from gnome3d_web.files import write_whole
+
+    target = tmp_path / "kept.json"
+    names: list[str] = []
+    write_text = Path.write_text
+
+    def text(self: Path, *args: Any, **kwargs: Any) -> int:
+        names.append(self.name)
+        return write_text(self, *args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(Path, "write_text", text)
+        write_whole(target, "one")
+        write_whole(target, "two")
+    assert target.read_text() == "two" and len(set(names)) == 2 and "kept.json" not in names, "the file has the last text and each write had a name of its own: " + str(names)
+    assert [p.name for p in tmp_path.iterdir()] == ["kept.json"], "the second names are gone"

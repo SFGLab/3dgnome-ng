@@ -57,8 +57,8 @@ supplement.
 - **f. Agreement with contact maps.** The dumbbells of c, now from CTCF loops to CTCF and RNAPII
   loops, on the same axes, so the small drop reads against the gain over cudaMMC in c.
 - **g. Nine people, each against their own Hi-C.** Paired lines per person from CTCF loops to
-  CTCF and RNAPII loops, two columns: loop pile-up at RNAPII loops relative to the person's map,
-  up in 9 of 9; correlation with the person's whole map, down slightly.
+  CTCF and RNAPII loops, two columns: the pile-up score at RNAPII loops above one as a share of that of the
+  person's map, up in 9 of 9; correlation with the person's whole map, down slightly.
 - **h. One locus.** A gene whose enhancer comes close to its promoter only with RNAPII loops:
   two renders, CTCF loops and CTCF and RNAPII loops, smooth chain, promoter and enhancer as boxes
   around their stretch of the chain, the rendering of the website viewer.

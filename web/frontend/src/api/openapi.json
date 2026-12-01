@@ -1010,6 +1010,54 @@
     "title": "IniOverrides",
     "type": "object"
    },
+   "JobState": {
+    "description": "The state of a job as a list of jobs shows it, with the stage of a running job.",
+    "properties": {
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "failed"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state"
+    ],
+    "title": "JobState",
+    "type": "object"
+   },
+   "JobStates": {
+    "description": "The states of the jobs of a list by the page path of each, `/jobs/<key>` or `/p/<token>`.\nA job the site does not have is null.",
+    "properties": {
+     "states": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/JobState"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "States",
+      "type": "object"
+     }
+    },
+    "required": [
+     "states"
+    ],
+    "title": "JobStates",
+    "type": "object"
+   },
    "JobUrl": {
     "properties": {
      "url": {
@@ -1185,9 +1233,22 @@
     "type": "object"
    },
    "NamedGene": {
+    "description": "A gene of a drawing, its TSS, its span and its strand, + or -.",
     "properties": {
+     "end": {
+      "title": "End",
+      "type": "integer"
+     },
      "name": {
       "title": "Name",
+      "type": "string"
+     },
+     "start": {
+      "title": "Start",
+      "type": "integer"
+     },
+     "strand": {
+      "title": "Strand",
       "type": "string"
      },
      "tss": {
@@ -1197,7 +1258,10 @@
     },
     "required": [
      "name",
-     "tss"
+     "tss",
+     "start",
+     "end",
+     "strand"
     ],
     "title": "NamedGene",
     "type": "object"
@@ -1625,6 +1689,7 @@
     "type": "object"
    },
    "SharedList": {
+    "description": "A shared list. `removed` has the time each job was taken off the list, by its url.",
     "properties": {
      "code": {
       "title": "Code",
@@ -1640,12 +1705,20 @@
      "private": {
       "title": "Private",
       "type": "boolean"
+     },
+     "removed": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Removed",
+      "type": "object"
      }
     },
     "required": [
      "code",
      "private",
-     "jobs"
+     "jobs",
+     "removed"
     ],
     "title": "SharedList",
     "type": "object"
@@ -2597,6 +2670,49 @@
     "summary": "Api Compare Gene"
    }
   },
+  "/api/export": {
+   "post": {
+    "description": "Answers the jobs of a list as one zip. The form field `jobs` has the entries of the list\nas JSON, as My jobs keeps them. The zip has the list, the files of each job and the uploads\nof a private job.",
+    "operationId": "api_export_api_export_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/zip": {}
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Api Export Api Export Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     }
+    },
+    "summary": "Api Export"
+   }
+  },
   "/api/expression": {
    "get": {
     "description": "Returns the hosted expression that a job of this cell type and of this sample of a call set can take.",
@@ -2820,6 +2936,53 @@
      }
     },
     "summary": "Api Submit"
+   }
+  },
+  "/api/jobs/states": {
+   "post": {
+    "description": "Answers the states of the jobs of a list in one request. The body is `{\"jobs\": [...]}` with\nthe page path of each job. A path that is no job of the site has null.",
+    "operationId": "api_states_api_jobs_states_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStates"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Api States Api Jobs States Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     }
+    },
+    "summary": "Api States"
    }
   },
   "/api/jobs/{key}": {
@@ -3818,6 +3981,65 @@
    }
   },
   "/api/p/{key}": {
+   "delete": {
+    "description": "Deletes a private job with its results and its uploads. A job that waits or runs is stopped.\nThe token of the job is the right to delete it. A shared job has no such route.",
+    "operationId": "private_delete_api_p__key__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Private Delete Api P  Key  Delete"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Private Delete"
+   },
    "get": {
     "operationId": "private_status_api_p__key__get",
     "parameters": [

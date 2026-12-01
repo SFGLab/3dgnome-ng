@@ -15,13 +15,14 @@
   --accent: #2A78D6;
   --accent-soft: #E8F1FC;
   --ctcf: #2A78D6;
+  --anchors: #9FC3EE;
   --rnapii: #7A3FB0;
   --promoter: #EB6834;
   --enhancer: #1BAF7A;
   --original: #A9A8A3;
   --multimm: #C2571A;
   --good: #17794A;
-  --font: "Inter", system-ui, sans-serif;
+  --font: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: light;
 }
@@ -39,13 +40,14 @@
     --accent: #4A96E6;
     --accent-soft: #1E2A3A;
     --ctcf: #4A96E6;
+    --anchors: #2F5F96;
     --rnapii: #8A44C4;
     --promoter: #E0622E;
     --enhancer: #1FA673;
     --original: #8E8D88;
     --multimm: #E0622E;
     --good: #4CC38A;
-    --font: "Inter", system-ui, sans-serif;
+    --font: "IBM Plex Sans", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, monospace;
     color-scheme: dark;
   }
@@ -63,13 +65,14 @@
   --accent: #4A96E6;
   --accent-soft: #1E2A3A;
   --ctcf: #4A96E6;
+  --anchors: #2F5F96;
   --rnapii: #8A44C4;
   --promoter: #E0622E;
   --enhancer: #1FA673;
   --original: #8E8D88;
   --multimm: #E0622E;
   --good: #4CC38A;
-  --font: "Inter", system-ui, sans-serif;
+  --font: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }

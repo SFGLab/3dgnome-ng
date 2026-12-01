@@ -68,6 +68,11 @@
   background: var(--rnapii);
 }
 
+.bar:global(.anchors),
+.swatch:global(.anchors) {
+  background: var(--anchors);
+}
+
 .bar:global(.multimm),
 .swatch:global(.multimm) {
   background: var(--multimm);
@@ -86,6 +91,12 @@
 .bar-value.muted {
   font-weight: 400;
   color: var(--faint);
+}
+
+.bar-p {
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
 }
 
 .chart-key {

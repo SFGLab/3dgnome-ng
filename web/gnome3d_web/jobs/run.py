@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
 import time
 import traceback
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
+from typing import IO
 
 import pandas as pd
 from personal3d.lift import Lift
@@ -20,6 +21,7 @@ from ..catalog.model import Catalog
 from ..engine import hicdiffusion
 from ..engine.inputs import Own, build_inputs
 from ..engine.settings import apply_overrides, validate_overrides
+from ..files import write_whole
 from ..frames import rows
 from ..regions import ANY_SPAN, parse_region, read_region
 from ..variants.vcf import read_svs
@@ -74,6 +76,24 @@ def on_cores(cmd: list[str], cores: list[int] | None) -> list[str]:
     return [sys.executable, "-c", _ON_CORES, ",".join(str(c) for c in cores), *cmd]
 
 
+def _engine(cmd: list[str], out: IO[str], env: dict[str, str], stop: Callable[[], bool] | None) -> int:
+    """Runs the engine and returns its exit code. Ends it and raises when `stop` returns true."""
+    proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, cwd=env.get("ENGINE_ROOT"), env=env)
+    while True:
+        try:
+            return proc.wait(timeout=1.0)
+        except subprocess.TimeoutExpired:
+            if stop is None or not stop():
+                continue
+        proc.terminate()
+        try:
+            proc.wait(timeout=10.0)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+        raise RuntimeError("the job was deleted while it ran")
+
+
 def run_job(
     req: JobRequest,
     catalog: Catalog,
@@ -81,11 +101,13 @@ def run_job(
     engine: list[str] | None = None,
     env_extra: dict[str, str] | None = None,
     cores: list[int] | None = None,
+    stop: Callable[[], bool] | None = None,
 ) -> Path:
     """Runs one job in `job` and returns that directory. `engine` is the command that starts the
     engine, `python -m gnome3d.cli` from `ENGINE_PYTHON` by default. `env_extra` is added to the
     environment of the engine, the GPU of a queue slot for example. `cores` are the cores the engine
-    runs on, every core of this process when None."""
+    runs on, every core of this process when None. `stop` is asked once a second while the engine
+    runs and ends the engine when it returns true, for a job deleted during its run."""
     job.mkdir(parents=True, exist_ok=True)
     write_json(job / "request.json", asdict(req))
     set_status(job, state="running", stage="inputs", started=time.time())
@@ -143,7 +165,7 @@ def run_job(
             if kept:
                 fh.write(f"\nThe job was started again and goes on after {kept} of {req.n_models} structures.\n")
                 fh.flush()
-            rc = subprocess.run(on_cores(cmd, cores), stdout=fh, stderr=subprocess.STDOUT, cwd=env.get("ENGINE_ROOT"), env=env).returncode
+            rc = _engine(on_cores(cmd, cores), fh, env, stop)
         if rc != 0:
             raise RuntimeError(f"the engine exited with {rc}")
 
@@ -160,27 +182,27 @@ def run_job(
         assert modelled is not None, inputs.region
         inputs_lo, inputs_hi = modelled.start, modelled.end
         marks = mark_beads(region.chrom, starts, ends, genes, enh)
-        (job / "marks.json").write_text(
-            json.dumps(
-                {
-                    "promoters": marks.promoters,
-                    "enhancers": marks.enhancers,
-                    "models": [c.name for c in cifs],
-                    # Haplotype coordinates. A promoter is its TSS and a kilobase on either side.
-                    "elements": [
-                        {"kind": "promoter", "name": str(g.name), "start": int(g.tss) - 1000, "end": int(g.tss) + 1000}
-                        for g in rows(genes)
-                        if inputs_lo <= int(g.tss) < inputs_hi
-                    ]
-                    + [
-                        {"kind": "enhancer", "name": "", "start": int(a), "end": int(b)}
-                        for a, b in zip(enh[1], enh[2], strict=True)
-                        if inputs_lo <= int(a) and int(b) <= inputs_hi
-                    ],
-                }
-            )
+        # A page reads the marks and the table while the job is in this stage.
+        write_json(
+            job / "marks.json",
+            {
+                "promoters": marks.promoters,
+                "enhancers": marks.enhancers,
+                "models": [c.name for c in cifs],
+                # Haplotype coordinates. A promoter is its TSS and a kilobase on either side.
+                "elements": [
+                    {"kind": "promoter", "name": str(g.name), "start": int(g.tss) - 1000, "end": int(g.tss) + 1000}
+                    for g in rows(genes)
+                    if inputs_lo <= int(g.tss) < inputs_hi
+                ]
+                + [
+                    {"kind": "enhancer", "name": "", "start": int(a), "end": int(b)}
+                    for a, b in zip(enh[1], enh[2], strict=True)
+                    if inputs_lo <= int(a) and int(b) <= inputs_hi
+                ],
+            },
         )
-        ep_table([m[0] for m in models], marks, genes, starts, ends).to_csv(job / "ep.tsv", sep="\t", index=False)
+        write_whole(job / "ep.tsv", ep_table([m[0] for m in models], marks, genes, starts, ends).to_csv(sep="\t", index=False))
         set_status(job, state="done", stage="done", finished=time.time())
     except Exception as e:  # noqa: BLE001
         end = tail(log) or traceback.format_exc()

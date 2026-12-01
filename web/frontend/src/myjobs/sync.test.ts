@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { recentJobs, rememberJob, replaceJobs, type RecentJob } from './recent'
+import { forgetJob, recentJobs, rememberJob, replaceJobs, type RecentJob } from './recent'
 import { mockLists } from '../test/lists'
 import { createList, formatCode, fullCode, joinLink, joinList, resetSync, startSync, stopSync, syncNow, syncState } from './sync'
 
@@ -94,6 +94,33 @@ describe('a synced list', () => {
     lists['K7M2-9QXD-4THP-W3RZ'].jobs = [{ ...job('a', 1, 'jobs', 'renamed elsewhere'), edited: Date.now() + 1000 }]
     await syncNow()
     expect(recentJobs()[0].name).toBe('renamed elsewhere')
+  })
+
+  it('takes a removed job off the shared list and off the other computers', async () => {
+    const { lists } = mockLists({ 'K7M2-9QXD-4THP-W3RZ': { private: false, jobs: [job('far', 5)] } })
+    rememberJob(job('near', 6))
+    await joinList('K7M2-9QXD-4THP-W3RZ')
+    forgetJob('/jobs/far')
+    await syncNow()
+    expect(urls(lists['K7M2-9QXD-4THP-W3RZ'].jobs)).toEqual(['/jobs/near'])
+    expect(urls(recentJobs())).toEqual(['/jobs/near'])
+    // Another computer still has the job and sends it. The removal of the list takes it off there.
+    localStorage.removeItem('gnome3d.removedJobs')
+    replaceJobs([job('near', 6), job('far', 5)])
+    await syncNow()
+    expect(urls(recentJobs())).toEqual(['/jobs/near'])
+    expect(urls(lists['K7M2-9QXD-4THP-W3RZ'].jobs)).toEqual(['/jobs/near'])
+  })
+
+  it('keeps the removal of a private job away from a list without private jobs', async () => {
+    const { fetch } = mockLists({ 'K7M2-9QXD-4THP-W3RZ': { private: false, jobs: [] } })
+    rememberJob(job('own', 3, 'p'))
+    await joinList('K7M2-9QXD-4THP-W3RZ')
+    forgetJob('/p/own')
+    forgetJob('/jobs/a')
+    await syncNow()
+    const sent = fetch.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => JSON.parse(String(init!.body)).removed)
+    expect(Object.keys(sent[sent.length - 1])).toEqual(['/jobs/a'])
   })
 
   it('keeps the jobs and forgets the code on stop', async () => {

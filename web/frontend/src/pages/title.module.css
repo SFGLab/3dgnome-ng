@@ -254,6 +254,11 @@
   object-fit: cover;
 }
 
+/* A contact map is square, as wide as its tile and placed at the top. The tile cuts its bottom. */
+.example img.map {
+  object-position: top;
+}
+
 /* The first example, two drawings of one locus side by side on one scale. */
 .example.story {
   grid-column: span 2;

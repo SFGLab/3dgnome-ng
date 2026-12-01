@@ -1,36 +1,62 @@
 import { DocPage } from '../components/DocPage'
 import { BarChart, ChartKey, type Bar, type Group } from '../components/BarChart'
+import { Equation } from '../components/Equation'
 import { LineChart, type Line, type Point } from '../components/LineChart'
 import { ToolRuns, type ToolRun } from '../components/ToolRuns'
 import { hidden } from '../flags'
 import { ROUTES } from '../routes'
 import { scoped } from '../lib/css'
+import { pValue } from '../lib/pValue'
+import { REFERENCES, referenceLink } from '../content/references'
 import sheet from './results.module.css'
 
 const cn = scoped(sheet)
 
-const bar = (series: Bar['series'], value: number | null, digits = 2): Bar => ({
+/** The paper that defines the stratum adjusted correlation. */
+const HICREP = referenceLink(REFERENCES.find((r) => r.key === 'hicrep2017')!)
+
+/** Returns a bar. `p` is the p value of its test against the bar of 3D-GNOMEᴺᴳ with CTCF loops of the same group. */
+const bar = (series: Bar['series'], value: number | null, digits = 2, p?: number): Bar => ({
   series,
   value,
   label: value === null ? 'placeholder' : value.toFixed(digits),
+  p: p === undefined ? undefined : pValue(p),
 })
 
-const SCC: Group[] = [
-  { name: 'GM12878', bars: [bar('original', 0.19), bar('ctcf', 0.53)] },
-  { name: 'H1ESC', bars: [bar('original', 0.13), bar('ctcf', 0.45)] },
-  { name: 'HFFc6', bars: [bar('original', 0.15), bar('ctcf', 0.47)] },
+/** A p value under 0.001, for a bar whose test gives one. */
+const LOW = 1e-4
+
+/** Returns the bar that the other bars of its group are tested against. */
+const ref = (series: Bar['series'], value: number, digits = 2): Bar => ({ ...bar(series, value, digits), p: 'reference' })
+
+/**
+ * Returns the bars of one cell line: the original models, the chain of one bead per kilobase with CTCF loops and with RNAPII loops added, the chain of loop anchors.
+ * @param name the cell line
+ * @param values the four values
+ * @param rnapiiP the p value of the models with RNAPII loops against those with CTCF loops. The other two are under 0.001 at every resolution.
+ */
+const agreement = (name: string, [original, ctcf, rnapii, anchors]: number[], rnapiiP: number): Group => ({
+  name,
+  bars: [bar('original', original, 2, LOW), ref('ctcf', ctcf), bar('rnapii', rnapii, 2, rnapiiP), bar('anchors', anchors, 2, LOW)],
+})
+
+/** The agreement with Hi-C per bead pair at each resolution in kilobases, for pairs up to 2 Mb apart. */
+const SCC: [number, Group[]][] = [
+  [5, [agreement('GM12878', [0.18, 0.32, 0.39, 0.25], LOW), agreement('H1ESC', [0.11, 0.26, 0.29, 0.19], LOW), agreement('HFFc6', [0.13, 0.34, 0.38, 0.26], LOW)]],
+  [10, [agreement('GM12878', [0.24, 0.41, 0.47, 0.32], LOW), agreement('H1ESC', [0.16, 0.35, 0.37, 0.28], 0.0042), agreement('HFFc6', [0.18, 0.42, 0.46, 0.34], LOW)]],
+  [25, [agreement('GM12878', [0.3, 0.49, 0.51, 0.41], 0.036), agreement('H1ESC', [0.2, 0.43, 0.43, 0.38], 0.5), agreement('HFFc6', [0.21, 0.51, 0.5, 0.44], 0.52)]],
 ]
 
 const DISTANCE: Group[] = [
-  { name: 'GM12878, 19% closer', bars: [bar('ctcf', 4.3, 1), bar('rnapii', 3.5, 1)] },
-  { name: 'H1ESC, 24% closer', bars: [bar('ctcf', 4.0, 1), bar('rnapii', 3.1, 1)] },
-  { name: 'HFFc6, 17% closer', bars: [bar('ctcf', 4.6, 1), bar('rnapii', 3.8, 1)] },
+  { name: 'GM12878, 17% closer', bars: [ref('ctcf', 4.0, 1), bar('rnapii', 3.3, 1, LOW)] },
+  { name: 'H1ESC, 12% closer', bars: [ref('ctcf', 3.9, 1), bar('rnapii', 3.4, 1, LOW)] },
+  { name: 'HFFc6, 14% closer', bars: [ref('ctcf', 4.3, 1), bar('rnapii', 3.7, 1, LOW)] },
 ]
 
 const EXPRESSION: Group[] = [
-  { name: 'GM12878 and H1ESC', bars: [bar('original', 0.14), bar('ctcf', 0.19), bar('rnapii', 0.24)] },
-  { name: 'H1ESC and HFFc6', bars: [bar('original', 0.14), bar('ctcf', 0.17), bar('rnapii', 0.21)] },
-  { name: 'GM12878 and HFFc6', bars: [bar('original', 0.14), bar('ctcf', 0.23), bar('rnapii', 0.27)] },
+  { name: 'GM12878 and H1ESC', bars: [bar('original', 0.14, 2, LOW), ref('ctcf', 0.23), bar('rnapii', 0.31, 2, LOW)] },
+  { name: 'H1ESC and HFFc6', bars: [bar('original', 0.13, 2, 0.0006), ref('ctcf', 0.2), bar('rnapii', 0.24, 2, LOW)] },
+  { name: 'GM12878 and HFFc6', bars: [bar('original', 0.14, 2, LOW), ref('ctcf', 0.24), bar('rnapii', 0.28, 2, 0.001)] },
 ]
 
 /** Returns the runs of the three tools on one task, each as beads and seconds. A null time is a run that did not finish. */
@@ -41,33 +67,36 @@ const runs = (cudammc: [number, number], multimm: [number, number | null], ours:
 ]
 
 const MICROC: Group[] = [
-  { name: 'GM12878, 25,783 loops', bars: [bar('original', 0.12), bar('ctcf', 0.23), bar('rnapii', 0.31)] },
-  { name: 'H1ESC, 10,046 loops', bars: [bar('original', 0.12), bar('ctcf', 0.35), bar('rnapii', 0.4)] },
-  { name: 'HFFc6, 19,192 loops', bars: [bar('original', 0.1), bar('ctcf', 0.39), bar('rnapii', 0.47)] },
+  { name: 'GM12878, 25,783 loops', bars: [bar('original', 0.12, 2, LOW), ref('ctcf', 0.26), bar('rnapii', 0.33, 2, LOW)] },
+  { name: 'H1ESC, 10,046 loops', bars: [bar('original', 0.12, 2, LOW), ref('ctcf', 0.39), bar('rnapii', 0.45, 2, LOW)] },
+  { name: 'HFFc6, 19,192 loops', bars: [bar('original', 0.1, 2, LOW), ref('ctcf', 0.44), bar('rnapii', 0.52, 2, LOW)] },
 ]
 
 const MICROC_RNAPII: Group[] = [
-  { name: 'GM12878, 2,130 loops', bars: [bar('ctcf', 0.13), bar('rnapii', 0.66)] },
-  { name: 'H1ESC, 586 loops', bars: [bar('ctcf', 0.18), bar('rnapii', 0.58)] },
-  { name: 'HFFc6, 1,318 loops', bars: [bar('ctcf', 0.23), bar('rnapii', 0.64)] },
+  { name: 'GM12878, 2,130 loops', bars: [ref('ctcf', 0.14), bar('rnapii', 0.65, 2, LOW)] },
+  { name: 'H1ESC, 586 loops', bars: [ref('ctcf', 0.19), bar('rnapii', 0.67, 2, LOW)] },
+  { name: 'HFFc6, 1,318 loops', bars: [ref('ctcf', 0.24), bar('rnapii', 0.7, 2, LOW)] },
 ]
 
 const TOOLS_MICROC: Group[] = [
-  { name: 'GM12878, 902 loops', bars: [bar('cudammc', 0.14), bar('multimm', 0.25), bar('ctcf', 0.26)] },
-  { name: 'H1ESC, 385 loops', bars: [bar('cudammc', 0.21), bar('multimm', 0.16), bar('ctcf', 0.38)] },
-  { name: 'HFFc6, 639 loops', bars: [bar('cudammc', 0.16), bar('multimm', 0.15), bar('ctcf', 0.45)] },
+  { name: 'GM12878, 902 loops', bars: [bar('cudammc', 0.14, 2, LOW), bar('multimm', 0.25, 2, 0.21), ref('ctcf', 0.29)] },
+  { name: 'H1ESC, 385 loops', bars: [bar('cudammc', 0.21, 2, LOW), bar('multimm', 0.16, 2, LOW), ref('ctcf', 0.53)] },
+  { name: 'HFFc6, 639 loops', bars: [bar('cudammc', 0.16, 2, LOW), bar('multimm', 0.15, 2, LOW), ref('ctcf', 0.51)] },
 ]
 
 const TOOLS_MICROC_BEADS: Group[] = [
-  { name: 'GM12878', bars: [bar('cudammc', 0.25), bar('multimm', 1.0), bar('ctcf', 0.97)] },
-  { name: 'H1ESC', bars: [bar('cudammc', 0.26), bar('multimm', 1.0), bar('ctcf', 0.94)] },
-  { name: 'HFFc6', bars: [bar('cudammc', 0.22), bar('multimm', 1.0), bar('ctcf', 0.96)] },
+  { name: 'GM12878', bars: [bar('cudammc', 0.25, 2, LOW), bar('multimm', 1.0, 2, LOW), ref('ctcf', 0.98)] },
+  { name: 'H1ESC', bars: [bar('cudammc', 0.26, 2, LOW), bar('multimm', 1.0, 2, LOW), ref('ctcf', 0.95)] },
+  { name: 'HFFc6', bars: [bar('cudammc', 0.22, 2, LOW), bar('multimm', 1.0, 2, LOW), ref('ctcf', 0.97)] },
 ]
 
+/** Returns the bar of another tool. Its bootstrap of 1,000 resamples has no resample with the tool ahead, a p value under 0.002. */
+const tool = (series: Bar['series'], value: number): Bar => ({ ...bar(series, value), p: pValue(0.001, 0.002) })
+
 const TOOLS_SCC: Group[] = [
-  { name: 'GM12878', bars: [bar('cudammc', 0.22), bar('multimm', 0.3), bar('ctcf', 0.51)] },
-  { name: 'H1ESC', bars: [bar('cudammc', 0.15), bar('multimm', 0.17), bar('ctcf', 0.34)] },
-  { name: 'HFFc6', bars: [bar('cudammc', 0.15), bar('multimm', 0.18), bar('ctcf', 0.44)] },
+  { name: 'GM12878', bars: [tool('cudammc', 0.27), tool('multimm', 0.3), ref('ctcf', 0.47)] },
+  { name: 'H1ESC', bars: [tool('cudammc', 0.17), tool('multimm', 0.16), ref('ctcf', 0.35)] },
+  { name: 'HFFc6', bars: [tool('cudammc', 0.2), tool('multimm', 0.18), ref('ctcf', 0.45)] },
 ]
 
 const RUN_TIME: [string, string, 'seconds' | 'minutes', ToolRun[]][] = [
@@ -103,6 +132,7 @@ const SECTIONS: [to: string, label: string][] = [
   ['#tools', 'Other tools'],
   [`${ROUTES.method}#limitations`, 'Limitations'],
   ['#runtime', 'Runtime'],
+  ['#measures', 'Measures'],
 ]
 
 /** The models against measured data and against cudaMMC and MultiMM and the runtime of the three. */
@@ -116,20 +146,32 @@ export function Results() {
       wide
       lead={
         <>
-          This page compares 3D-GNOMEᴺᴳ models with measured data and with two other tools. It also shows the change in the models when RNAPII loops are added to the CTCF loops. Unless a chart states another region, the models cover chromosomes 1 to 22 in the cell lines GM12878, H1ESC and HFFc6, with ten structures per chromosome. The original models are the cudaMMC models of 3D-GNOME 3.0.
+          This page compares 3D-GNOMEᴺᴳ models with measured data and with two other tools. It also shows the change in the models when RNAPII loops are added to the CTCF loops. Unless a chart states another region, the models cover chromosomes 1 to 22 in the cell lines GM12878, H1ESC and HFFc6, with ten structures per chromosome. The 3D-GNOMEᴺᴳ models are built on the chain of one bead per kilobase. Their contact cells read one half of the Hi-C counts and every comparison with Hi-C uses the other half. A structure of this chain keeps a loop with a probability that grows with the strength of the loop, as the Method page describes. The models compared with Hi-C are built this way, as a job of the site is. The charts of the enhancer to promoter distance, of the link to expression and of the Micro-C loops are from models built with every loop in every structure. Such models have the whole effect of a loop on its two ends. Their agreement with Hi-C is lower, by 0.02 to 0.04 with RNAPII loops. The original models are the cudaMMC models of 3D-GNOME 3.0.
         </>
       }
     >
-      <ChartKey />
+      <ChartKey series={['original', 'ctcf', 'rnapii', 'anchors']} />
+      <div id="agreement" className={cn('chart-row three')}>
+        {SCC.map(([kb, groups]) => (
+          <BarChart
+            key={kb}
+            title={`Hi-C agreement at ${kb} kb`}
+            subtitle={`The stratum adjusted correlation between the contact map of a model and the Hi-C map in bins of ${kb} kb, for pairs up to 2 Mb apart. Contacts are counted per pair of beads.`}
+            better="higher"
+            groups={groups}
+          />
+        ))}
+      </div>
+      <p className={cn('reading-note')}>
+        The stratum adjusted correlation is the measure of HiCRep, <a href={HICREP}>Yang et al., Genome Research 2017</a>. It compares pairs of bins the same distance apart, while the fall of contacts with distance adds nothing to it. The <a href="#measures">Measures</a> section has its formula and those of the other numbers of this page.
+      </p>
+      <p className={cn('reading-note')}>
+        The contact map of a model is the sum of the contacts of its ten structures. The count of a cell of this map is divided by the number of bead pairs of its two bins. Without the division a bin with more beads has more contacts, wherever the beads are. Both chains have beads only on the stretches that loops cover. On these stretches the chain of one bead per kilobase has 25 beads in a bin of 25 kb. The chain of loop anchors has between 1 and 68 beads there, 14 in the median. It has more of them where Hi-C has more reads. The rank correlation between the number of beads of a bin and its Hi-C reads is 0.27 to 0.53 in the three cell lines for this chain and under 0.05 for the other. The undivided count of the chain of loop anchors therefore agrees with Hi-C through the number of beads alone. On GM12878 at 25 kb it scores 0.53 undivided and 0.41 per pair of beads. The chain of one bead per kilobase scores 0.50 and 0.49.
+      </p>
       <div className={cn('chart-row')}>
-        <div id="agreement">
-          <BarChart title="Agreement with Hi-C" subtitle="The stratum adjusted correlation between the contact map of a model and the Hi-C map, at 25 kb. The contact map of a model is the sum of the contacts of its ten structures." better="higher" groups={SCC} />
-        </div>
         <div id="distance">
           <BarChart title="Enhancer to promoter distance" subtitle="The median 3D distance between an enhancer and its promoter, in bead units. Only the pairs joined by an RNAPII loop are counted." groups={DISTANCE} />
         </div>
-      </div>
-      <div className={cn('chart-row')}>
         <div id="expression">
           <BarChart
             title="Link to expression"
@@ -138,22 +180,24 @@ export function Results() {
             groups={EXPRESSION}
           />
         </div>
-        {trios && <figure id="trios" className="bar-chart" aria-label="Nine people, three trios">
+      </div>
+      {trios && <div className={cn('chart-row')}>
+        <figure id="trios" className="bar-chart" aria-label="Nine people, three trios">
           <figcaption>
             <span className="chart-title">Nine people, three trios</span>
             <span className="chart-sub">The change in the model of each person when RNAPII loops are added, measured against the Hi-C map of that person on chromosomes 1 to 22.</span>
           </figcaption>
           <div className={cn('stat')}>
             <span className={cn('stat-value')}>9 of 9</span>
-            <span className={cn('stat-label')}>people with more contact enrichment at RNAPII loops. The rise is 44 to 67% and the median is 53%.</span>
+            <span className={cn('stat-label')}>people with more contact enrichment at RNAPII loops, counted above the background of the map. The rise is 39 to 91% and the median is 60%.</span>
           </div>
-        </figure>}
-      </div>
+        </figure>
+      </div>}
       <p className={cn('reading-note')}>
-        With RNAPII loops, enhancers are closer to their genes and the link to expression is stronger. Agreement with the whole Hi-C map is lower for H1ESC, 0.42 against 0.45. At 10 kb, agreement with Hi-C is higher for pairs under 100 kb apart on GM12878 and HFFc6 and lower for pairs 100 to 500 kb apart on all three cell lines.
+        With RNAPII loops, enhancers are closer to their genes and the link to expression is stronger. Agreement with Hi-C is higher at 5 kb and at 10 kb in every cell line, 0.39 against 0.32 for GM12878 at 5 kb. At 25 kb it is higher for GM12878 and does not change for the other two cell lines. At 10 kb, agreement with Hi-C is higher for pairs under 100 kb apart and lower for pairs 100 to 500 kb apart on all three cell lines.
       </p>
       <p className={cn('reading-note')}>
-        Each difference was tested with a two sided test. The new models agree better with Hi-C than the original models in every cell line, p &lt; 0.001 in a Wilcoxon signed rank test over the 22 chromosomes. With RNAPII loops the enhancer to promoter distance is smaller in every cell line, p &lt; 0.001 in a signed rank test over the pairs. The link to expression is stronger for every pair of cell lines, p = 0.002 or less in a block bootstrap over the genes.{trios && ' The contact enrichment of the nine people is higher with p = 0.004 in an exact signed rank test.'}
+        The p value beside a bar is that of the difference between the bar and the bar marked reference in the same group, the chain of one bead per kilobase with CTCF loops. Every test is two sided. Agreement with Hi-C is tested with a Wilcoxon signed rank test over the 22 chromosomes. The new models agree better with Hi-C than the original models on every cell line and at every resolution. The chain of one bead per kilobase agrees better than the chain of loop anchors on each of the 22 chromosomes of every cell line at every resolution. The enhancer to promoter distance is tested with a signed rank test over the pairs. The link to expression is tested with a block bootstrap over the genes.{trios && ' The contact enrichment of the nine people is higher with p = 0.004 in an exact signed rank test.'}
       </p>
       <section id="microc">
         <h2>Micro-C loops</h2>
@@ -181,14 +225,14 @@ export function Results() {
       <section id="tools">
         <h2>Other tools</h2>
         <p className="intro">
-          cudaMMC, MultiMM and 3D-GNOMEᴺᴳ were run on the same CTCF loops and the same Hi-C contacts. cudaMMC and MultiMM used their default settings and MultiMM was set to the same number of beads as 3D-GNOMEᴺᴳ. The charts of this section that compare the models with Hi-C and Micro-C cover chr1:1-60 Mb.
+          cudaMMC, MultiMM and 3D-GNOMEᴺᴳ were run on the same CTCF loops and the same Hi-C contacts. 3D-GNOMEᴺᴳ ran with the chain of one bead per kilobase. cudaMMC and MultiMM used their default settings. MultiMM was set to the number of beads of the 3D-GNOMEᴺᴳ chain of loop anchors, which is up to a third lower than that of the chain of one bead per kilobase. The contact cells of 3D-GNOMEᴺᴳ read one half of the Hi-C counts and every tool is compared with the other half. The charts of this section that compare the models with Hi-C and Micro-C cover chr1:1-60 Mb.
         </p>
         <ChartKey series={['cudammc', 'multimm', 'ctcf']} label="Key of the tools" />
         <div className={cn('chart-row')}>
           <div>
             <BarChart
               title="Agreement with Hi-C, three tools"
-              subtitle="The stratum adjusted correlation with the Hi-C map at 25 kb, on chr1:1-60 Mb. The contact map of a model is the sum of the contacts of its ten structures."
+              subtitle="The stratum adjusted correlation with the Hi-C map at 25 kb, on chr1:1-60 Mb. The contact map of a model is the sum of the contacts of its ten structures. Contacts are counted per pair of beads."
               better="higher"
               groups={TOOLS_SCC}
             />
@@ -196,15 +240,15 @@ export function Results() {
           <figure className="bar-chart" aria-label="Comparison over 21 runs">
             <figcaption>
               <span className="chart-title">Comparison over 21 runs</span>
-              <span className="chart-sub">Each of the three cell lines was modelled on three regions of 5 Mb, three regions of 20 Mb and chr1:1-60 Mb. A tool counts as better in a run when the 95% bootstrap interval of the difference does not include zero.</span>
+              <span className="chart-sub">Each of the three cell lines was modelled on three regions of 5 Mb, three regions of 20 Mb and chr1:1-60 Mb. A number counts the runs in which 3D-GNOMEᴺᴳ has the higher value. A difference is confirmed when its 95% bootstrap interval does not include zero. The stratum adjusted correlation counts contacts per pair of beads.</span>
             </figcaption>
             <div className={cn('stat')}>
               <span className={cn('stat-value')}>21 of 21</span>
-              <span className={cn('stat-label')}>runs with a higher Pearson correlation and a higher rank correlation with Hi-C for 3D-GNOMEᴺᴳ than for both other tools</span>
+              <span className={cn('stat-label')}>runs with a higher Pearson correlation and a higher rank correlation with Hi-C for 3D-GNOMEᴺᴳ than for both other tools. Every one of these differences is confirmed.</span>
             </div>
             <div className={cn('stat')}>
-              <span className={cn('stat-value')}>12 of 21</span>
-              <span className={cn('stat-label')}>runs with a higher stratum adjusted correlation for 3D-GNOMEᴺᴳ than for MultiMM. The count against cudaMMC is 15 of 21. Neither tool is better than 3D-GNOMEᴺᴳ in any run.</span>
+              <span className={cn('stat-value')}>19 of 21</span>
+              <span className={cn('stat-label')}>runs with a higher stratum adjusted correlation for 3D-GNOMEᴺᴳ than for MultiMM. Against cudaMMC the count is 20 of 21. The difference is confirmed in 6 of the runs against MultiMM and in 13 against cudaMMC. No difference in favour of another tool is confirmed.</span>
             </div>
           </figure>
         </div>
@@ -223,16 +267,16 @@ export function Results() {
           />
         </div>
         <p className={cn('reading-note')}>
-          cudaMMC has beads at both ends of about a quarter of the Micro-C loops and this limits the share it places. MultiMM has beads at every loop. It places as many loops as 3D-GNOMEᴺᴳ on GM12878 and fewer on the other two cell lines.
+          cudaMMC has beads at both ends of about a quarter of the Micro-C loops and this limits the share it places. MultiMM has beads at every loop. It places nearly as many loops as 3D-GNOMEᴺᴳ on GM12878 and a third as many on the other two cell lines. The share of loops placed is tested by 10,000 resamples of the loops and of the moved loops. The share of loops with beads is tested with an exact sign test over the loops.
         </p>
         <p className={cn('reading-note')}>
-          A region of 5 Mb has too few bins for the stratum adjusted correlation to separate the tools. On the nine runs of 20 Mb, 3D-GNOMEᴺᴳ is better than cudaMMC in all nine and better than MultiMM in seven. On chr1:1-60 Mb it is better than both tools in every cell line.
+          The p value beside the bar of a tool is that of its difference from 3D-GNOMEᴺᴳ, the bar marked reference. For the agreement with Hi-C it is from a paired block bootstrap, which resamples the bins of the region 1,000 times. A region of 5 Mb has 200 bins of 25 kb, too few for the interval of the stratum adjusted correlation to separate the tools. On the nine runs of 5 Mb, 3D-GNOMEᴺᴳ has the higher value against both tools in all nine. The interval confirms six of them against cudaMMC and two against MultiMM. On the nine runs of 20 Mb it has the higher value against cudaMMC in eight and against MultiMM in seven, with four and one confirmed. On chr1:1-60 Mb the difference is confirmed against both tools in every cell line.
         </p>
       </section>
       <section id="runtime">
         <h2>Runtime</h2>
         <p className="intro">
-          The three tools were timed on the same GM12878 inputs and on one computer with an RTX 3090 and 36 CPU cores. At its default settings cudaMMC uses a third to a half of the beads of the other two tools for the same region. Each chart therefore shows three numbers per tool, the number of beads in its model, its runtime and its runtime per 1,000 beads. A tick marks the lowest time in a column.
+          The three tools were timed on the same GM12878 inputs and on one computer with an RTX 3090 and 36 CPU cores. 3D-GNOMEᴺᴳ was timed with its default chain, the chain of loop anchors. At its default settings cudaMMC uses a third to a half of the beads of the other two tools for the same region. Each chart therefore shows three numbers per tool, the number of beads in its model, its runtime and its runtime per 1,000 beads. A tick marks the lowest time in a column.
         </p>
         <div className={cn('chart-row one')}>
           {RUN_TIME.map(([title, sub, unit, toolRuns]) => (
@@ -269,6 +313,48 @@ export function Results() {
         </div>
         <p className={cn('reading-note')}>
           By region size, cudaMMC is the fastest tool from 10 Mb. Below 10 Mb cudaMMC and MultiMM take about the same time. 3D-GNOMEᴺᴳ is faster than MultiMM from about 50 Mb. By bead count, MultiMM is the fastest tool up to about 30,000 beads and 3D-GNOMEᴺᴳ is the fastest above that. cudaMMC takes about the same time as 3D-GNOMEᴺᴳ up to about 7,000 beads and more time above that. Each further structure of the same region costs 3D-GNOMEᴺᴳ less time than the first. One structure of chr1 takes 6.4 minutes and three structures take 11.2 minutes.
+        </p>
+      </section>
+      <section id="measures">
+        <h2>Measures</h2>
+        <p className="intro">
+          This section has the formula of each number of the page. A model is the set of structures built for one region, ten unless a chart states another number. In the formulas <var>s</var> runs over the <var>S</var> structures of a model.
+        </p>
+        <h3 className={cn('sub-head')}>Contacts per pair of beads</h3>
+        <div className="equations">
+          <Equation name="m_contact" />
+        </div>
+        <p className={cn('reading-note')}>
+          Two beads of a structure are in contact when they are within 1.33 times the median distance of two neighbouring beads of that structure. <var>n</var> is the number of such pairs of structure <var>s</var> with one bead in bin <var>i</var> and the other in bin <var>j</var>. <var>b</var> is the number of beads of structure <var>s</var> in bin <var>i</var>. The contacts of a cell are divided by the number of bead pairs of its two bins. The note under the first charts gives the reason.
+        </p>
+        <h3 className={cn('sub-head')}>Stratum adjusted correlation</h3>
+        <div className="equations">
+          <Equation name="m_scc" />
+        </div>
+        <p className={cn('reading-note')}>
+          This is the measure of HiCRep, <a href={HICREP}>Yang et al., Genome Research 2017</a>. The pairs of bins that are <var>d</var> bins apart form one stratum. <var>r</var> is the Pearson correlation between the contacts per pair of beads <var>c</var> and the Hi-C counts <var>h</var> over the <var>N</var> pairs of the stratum. A stratum is weighted by its number of pairs and by the standard deviations of the two maps in it. The strata run from one bin to 2 Mb on the charts of chromosomes 1 to 22 and over the whole region on the charts of the other tools. The Hi-C counts are the raw counts of the half of the map that no model read. The maps are not smoothed.
+        </p>
+        <h3 className={cn('sub-head')}>Enhancer to promoter distance</h3>
+        <div className="equations">
+          <Equation name="m_distance" />
+        </div>
+        <p className={cn('reading-note')}>
+          The two positions are those of the bead nearest the centre of the enhancer and of the bead nearest the transcription start site of the gene, in structure <var>s</var>. The distance is in bead units, the mean distance of two neighbouring beads. The chart gives the median over the pairs that an RNAPII loop joins and no CTCF loop.
+        </p>
+        <h3 className={cn('sub-head')}>Link to expression</h3>
+        <div className="equations">
+          <Equation name="m_expression" />
+        </div>
+        <p className={cn('reading-note')}>
+          The distance of a gene in a cell line is the smallest enhancer to promoter distance over the enhancers of that cell line. <var>R</var> is the rank of this distance among the genes of the cell line, as a share between 0 and 1. <var>e</var> is the expression of the gene. The log ratio of expression between the cell lines <var>A</var> and <var>B</var> is that of DESeq2. A gene whose enhancer is closer in <var>B</var> has a negative change of rank. With the flipped sign a higher value means that the genes whose enhancers come closer are expressed more.
+        </p>
+        <h3 className={cn('sub-head')}>Micro-C loops placed</h3>
+        <div className="equations">
+          <Equation name="m_loop" />
+          <Equation name="m_placed" />
+        </div>
+        <p className={cn('reading-note')}>
+          The numerator of the first formula is the mean 3D distance between the two bins of loop <var>l</var> over the structures. The denominator is the median of the same distance over the control pairs of the loop. A control pair is the two bins of the loop shifted together by 3 to 10 bins along the diagonal. The shift keeps the genomic separation. A loop is placed when its two ends are at least a fifth closer than the median control. A moved loop is a loop shifted by 30 bins, to a place where no loop was called. The share of moved loops that a model places is the rate at which a pair without a loop passes the threshold.
         </p>
       </section>
     </DocPage>

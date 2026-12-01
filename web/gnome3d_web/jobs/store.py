@@ -19,6 +19,7 @@ from typing import cast
 
 import numpy as np
 
+from ..files import write_whole
 from .shapes import FileSize, OwnStated, RequestStated, Status
 
 
@@ -42,9 +43,7 @@ def read_json(path: Path) -> dict:
 def write_json(path: Path, value: object) -> None:
     """Writes a JSON file whole. A job page reads the files of a job while the job runs and a file
     written in place is empty for a moment."""
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(value, indent=2))
-    tmp.replace(path)
+    write_whole(path, json.dumps(value, indent=2))
 
 
 def request(job: Path) -> dict:
@@ -226,9 +225,43 @@ def zip_bytes(job: Path) -> bytes:
     return buf.getvalue()
 
 
+# The record of the uploads a private job was built from, the names of their directories.
+UPLOADS = "uploads.json"
+# The files of a private job that its visitor uploaded, as the job read them.
+OWN_DIR = "own"
+VCF = "upload.vcf.gz"
+
+
+def own_files(job: Path) -> list[Path]:
+    """Returns the files a visitor uploaded for a private job, as the job read them."""
+    own = job / OWN_DIR
+    found = sorted(p for p in own.iterdir() if p.is_file()) if own.is_dir() else []
+    return found + ([job / VCF] if (job / VCF).is_file() else [])
+
+
+def deleted_mark(job: Path) -> Path:
+    """Returns the file that marks a private job as deleted. A worker reads it before the run of
+    the job and during it."""
+    return job.parent.parent / "deleted" / job.name
+
+
+def delete_private(job: Path) -> None:
+    """Deletes a private job with its results, its copies of the uploads and the uploads it was
+    built from. The mark stops a worker that has the job in its queue or runs it. That worker
+    removes what the run wrote after this call."""
+    names = read_json(job / UPLOADS).get("uploads", [])
+    mark = deleted_mark(job)
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    mark.touch()
+    for name in names:
+        if isinstance(name, str) and KEY.fullmatch(name):
+            shutil.rmtree(job.parent.parent / "uploads" / name, ignore_errors=True)
+    shutil.rmtree(job, ignore_errors=True)
+
+
 def sweep_private(results_dir: Path, retention_days: int) -> list[str]:
     """Removes private jobs and uploads older than the retention period and returns their names.
-    Shared jobs are not removed here."""
+    Shared jobs are not removed here. The marks of deleted jobs of that age go too."""
     gone = []
     cutoff = time.time() - retention_days * 86400
     for root in (results_dir / "private", results_dir / "uploads"):
@@ -238,4 +271,8 @@ def sweep_private(results_dir: Path, retention_days: int) -> list[str]:
             if d.is_dir() and d.stat().st_mtime < cutoff:
                 shutil.rmtree(d)
                 gone.append(d.name)
+    marks = results_dir / "deleted"
+    for mark in marks.iterdir() if marks.is_dir() else []:
+        if mark.is_file() and mark.stat().st_mtime < cutoff:
+            mark.unlink()
     return gone

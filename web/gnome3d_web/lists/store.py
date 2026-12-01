@@ -1,7 +1,8 @@
 """Job lists that several browsers share through a sync code.
 
-A write merges and does not remove. A list made without private jobs refuses them. The code is
-16 characters of Crockford base32. Its file has a digest of the code as its name and the
+A write merges the entries of a browser into the list. A job leaves the list by a removal, which
+the list keeps with its time. An entry edited after its removal is on the list again. A list
+made without private jobs refuses them. The code is 16 characters of Crockford base32. Its file has a digest of the code as its name and the
 directory does not hold the codes.
 """
 
@@ -23,6 +24,8 @@ ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 GROUPS = 4
 GROUP = 4
 MAX_JOBS = 50
+# The removals a list keeps, the newest ones. A browser that still has a removed job drops it by them.
+MAX_REMOVED = 200
 MAX_TEXT = 200
 MAX_BODY = 100_000
 _ROUTE = re.compile(r"/(jobs|p)/[A-Za-z0-9_-]{1,64}")
@@ -87,6 +90,26 @@ def merge(a: list[Job], b: list[Job]) -> list[Job]:
     return sorted(out.values(), key=lambda j: -float(j["at"]))[:MAX_JOBS]
 
 
+def clean_removed(removed: object, private: bool) -> dict[str, float]:
+    """Returns the well formed removals a browser sent, the time of each by the url of its job."""
+    out: dict[str, float] = {}
+    for url, at in removed.items() if isinstance(removed, dict) else []:
+        if not isinstance(url, str) or not _ROUTE.fullmatch(url) or (url.startswith("/p/") and not private):
+            continue
+        if isinstance(at, int | float) and not isinstance(at, bool):
+            out[url] = float(at)
+    return out
+
+
+def apply_removed(jobs: list[Job], removed: dict[str, float]) -> tuple[list[Job], dict[str, float]]:
+    """Returns the entries that no later removal takes off and the removals still in force, the
+    newest MAX_REMOVED. A removal older than the entry of its job is dropped."""
+    stamps = {j["url"]: _stamp(j) for j in jobs}
+    kept = {url: at for url, at in removed.items() if url not in stamps or at >= stamps[url]}
+    newest = dict(sorted(kept.items(), key=lambda item: -item[1])[:MAX_REMOVED])
+    return [j for j in jobs if j["url"] not in newest], newest
+
+
 class Lists:
     """The shared lists of a site, one JSON file each under `root`."""
 
@@ -108,24 +131,28 @@ class Lists:
             code = new_code()
             while self._path(code).exists():
                 code = new_code()
-            record = {"private": private, "jobs": clean(jobs, private), "updated": time.time()}
+            record = {"private": private, "jobs": clean(jobs, private), "removed": {}, "updated": time.time()}
             self._write(code, record)
         return code, record
 
     def read(self, code: str) -> dict[str, Any] | None:
         """Returns the record of a code in its shown form, or None when no list has it."""
         p = self._path(code)
-        return json.loads(p.read_text()) if p.is_file() else None
+        return {"removed": {}, **json.loads(p.read_text())} if p.is_file() else None
 
-    def update(self, code: str, jobs: object) -> dict[str, Any] | None:
-        """Merges a browser's entries into a list and returns the record, None when no list has
-        the code."""
+    def update(self, code: str, jobs: object, removed: object = None) -> dict[str, Any] | None:
+        """Merges the entries and the removals of a browser into a list and returns the record,
+        None when no list has the code."""
         with _LOCK:
             record = self.read(code)
             if record is None:
                 return None
-            merged = merge(record["jobs"], clean(jobs, bool(record["private"])))
-            if merged != record["jobs"]:
-                record = {**record, "jobs": merged, "updated": time.time()}
+            private = bool(record["private"])
+            gone = dict(record["removed"])
+            for url, at in clean_removed(removed, private).items():
+                gone[url] = max(at, gone.get(url, at))
+            merged, gone = apply_removed(merge(record["jobs"], clean(jobs, private)), gone)
+            if merged != record["jobs"] or gone != record["removed"]:
+                record = {**record, "jobs": merged, "removed": gone, "updated": time.time()}
                 self._write(code, record)
         return record

@@ -75,6 +75,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Export
+         * @description Answers the jobs of a list as one zip. The form field `jobs` has the entries of the list
+         *     as JSON, as My jobs keeps them. The zip has the list, the files of each job and the uploads
+         *     of a private job.
+         */
+        post: operations["api_export_api_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/expression": {
         parameters: {
             query?: never;
@@ -126,6 +148,27 @@ export interface paths {
         put?: never;
         /** Api Submit */
         post: operations["api_submit_api_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jobs/states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api States
+         * @description Answers the states of the jobs of a list in one request. The body is `{"jobs": [...]}` with
+         *     the page path of each job. A path that is no job of the site has null.
+         */
+        post: operations["api_states_api_jobs_states_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -365,7 +408,12 @@ export interface paths {
         get: operations["private_status_api_p__key__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Private Delete
+         * @description Deletes a private job with its results and its uploads. A job that waits or runs is stopped.
+         *     The token of the job is the right to delete it. A shared job has no such route.
+         */
+        delete: operations["private_delete_api_p__key__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1115,6 +1163,30 @@ export interface components {
             /** Refused */
             refused: string[];
         };
+        /**
+         * JobState
+         * @description The state of a job as a list of jobs shows it, with the stage of a running job.
+         */
+        JobState: {
+            /** Stage */
+            stage?: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "running" | "done" | "failed";
+        };
+        /**
+         * JobStates
+         * @description The states of the jobs of a list by the page path of each, `/jobs/<key>` or `/p/<token>`.
+         *     A job the site does not have is null.
+         */
+        JobStates: {
+            /** States */
+            states: {
+                [key: string]: components["schemas"]["JobState"] | null;
+            };
+        };
         /** JobUrl */
         JobUrl: {
             /** Url */
@@ -1181,10 +1253,19 @@ export interface components {
             /** Detail */
             detail: string;
         };
-        /** NamedGene */
+        /**
+         * NamedGene
+         * @description A gene of a drawing, its TSS, its span and its strand, + or -.
+         */
         NamedGene: {
+            /** End */
+            end: number;
             /** Name */
             name: string;
+            /** Start */
+            start: number;
+            /** Strand */
+            strand: string;
             /** Tss */
             tss: number;
         };
@@ -1347,7 +1428,10 @@ export interface components {
             /** Settings */
             settings: components["schemas"]["Setting"][];
         };
-        /** SharedList */
+        /**
+         * SharedList
+         * @description A shared list. `removed` has the time each job was taken off the list, by its url.
+         */
         SharedList: {
             /** Code */
             code: string;
@@ -1355,6 +1439,10 @@ export interface components {
             jobs: components["schemas"]["ListedJob"][];
             /** Private */
             private: boolean;
+            /** Removed */
+            removed: {
+                [key: string]: number;
+            };
         };
         /** Spread */
         Spread: {
@@ -1760,6 +1848,44 @@ export interface operations {
             };
         };
     };
+    api_export_api_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+        };
+    };
     api_expression_api_expression_get: {
         parameters: {
             query: {
@@ -1878,6 +2004,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobUrl"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+        };
+    };
+    api_states_api_jobs_states_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStates"];
                 };
             };
             /** @description Bad Request */
@@ -2604,6 +2768,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Status"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    private_delete_api_p__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {

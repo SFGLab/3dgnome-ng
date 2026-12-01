@@ -78,6 +78,39 @@ section on the two chains, no table and no rule of the uniform chain, and its se
 numbered without them. The equations are drawn by `web/design/render_equations.py`; their TeX for a screen
 reader is `src/assets/eq/tex.json`.
 
+The Results page ends with the section Measures: the formula of each number of the page, the contacts per
+pair of beads, the stratum adjusted correlation, the enhancer to promoter distance, the link to expression and
+the Micro-C loops placed, drawn by the same script under the names `m_*`. The stratum adjusted correlation is
+cited to HiCRep there, under the first charts, on the Help page and at the SCC of the contact map card of a
+job.
+
+## The head of a page, the icon and search engines
+
+`src/content/pages.json` has the title and the description of every page of the app. The build copies it to
+`dist/pages.json`. The server reads it and gives each page its own title, description, canonical link and the
+tags of a shared link in the head of the app, `gnome3d_web/frontend.py`. A search engine gets them without
+running the app. The app sets the title of the tab from the same file on every change of the page.
+
+- The title page also carries a description of the tool as JSON-LD, with the plain name 3D-GNOME NG beside the
+  name with the raised letters.
+- The page of a job, the job list of a browser, a page that the configuration hides and a missing address
+  carry `noindex`. The answers of the API and the files of a job carry it as a header.
+- `/sitemap.xml` lists the pages a search engine may index. It needs `PUBLIC_URL`, the address of the host as
+  a reader types it. Without the variable the pages have no canonical link and the site has no sitemap.
+- `/robots.txt` keeps the API and the jobs out. A search engine reads that file at the root of a host alone.
+  A site under a base path relies on the `noindex` marks.
+
+`public/` holds the icon, `favicon.svg`, its PNG and ICO copies, the manifest and `og.png`, the picture of a
+shared link. `og.png` is the top 1200 by 630 pixels of the title page. Make it again after a change of that
+page.
+
+A deployment replaces the scripts of the build. A tab that was open before it asks for the script of a page
+by the name of the older build and gets a 404, as the page of a job does on its first visit. The app then
+loads itself anew once, `src/lib/staleBuild.ts`, and the reader is on the new build.
+
+The text is set in IBM Plex Sans, served by the site from `@fontsource/ibm-plex-sans`. Code is in JetBrains
+Mono. IBM Plex Sans has no weight above 700.
+
 The title page has two rows of examples. The first is the TNFRSF8 comparison over two columns
 with the contact map. The second is the GSTM1 deletion with the comparison of VPS13D in GM12878
 and H1ESC over two columns. `web/scripts/make_previews.py` draws each from its finished job, the
@@ -95,3 +128,39 @@ every part of a job page.
 An open figure is saved as a PNG with its title, `job/export/savePng.ts`. The tables of a job,
 the genes, the loops and the two tables of the comparison, are saved whole as CSV, `lib/csv.ts`.
 `design/website/data.md` has the tables and the comparison.
+
+## The contact map tab and its picture on the title page
+
+The tab opens with the Hi-C of the cell type above and the contacts of the structures within the median bond
+below, on a linear colour scale. Each half has its own range from zero to the 99th percentile of its nonzero
+values. The log scale and the map of 1/(d+1)³ are choices of the card. The picture of the contacts example of
+the title page, `src/assets/contacts.png`, is the tab on the job of the example with Log scale ticked, the one
+place that keeps the log scale: on the linear scale a tile shows the diagonal alone.
+`web/design/render_contacts.py --log` draws it from the answer of `/api/jobs/<key>/contacts`, without the bins
+at the two ends that hold no contacts. The map is square and as wide as its tile, placed at the top,
+`object-fit: cover` with `object-position: top`: the diagonal starts in the top left corner and the tile cuts
+the bottom of the map, by the maintainer's word. Showing the map whole left white bands and stretching it to
+the tile distorted the bins. Both were tried on 2026-11-24 and taken back.
+
+## The gene and enhancer tracks under the loops
+
+`components/FeatureTracks.tsx` draws the genes of a view in rows under its loops, as a genome browser does, and
+the enhancers as boxes under them. A gene is a bar over its span with an arrowhead at the end it is read
+towards and its name beside it. `packGenes.ts` gives each gene the first row that is free up to the end of its
+name, four rows at most. A gene that finds no such row is drawn without its name. A gene without room for its
+bar is left out and counted in the name of the track. The gene a view is about is placed first and drawn
+stronger. A gene the annotation lists by its Ensembl id is placed last and drawn lighter, without a name.
+
+The tracks are in the loop view of the job page, under the model and over the contact map, with the genes and
+the enhancers of the job. Under the model a gene of the gene table of the job is a button: a click marks the
+gene and its nearest enhancer in the model, as a click on a loop marks the loop. A second click lets it go. The picture of the loops of the form and of the variants dialog has the genes track.
+The types of the variants of that picture are in two rows. A third type close to two others is left out.
+
+## The view of the picture of the loops of the form
+
+The picture shows the region with its own length on either side. The view stays where it is while the region
+is drawn well in it: between an eighth and seven tenths of the view, with 3 % of the view free on either side.
+A drag ends at an edge of the view at the most. A region that a drag brought there no longer fits. The view
+then moves to it. Before 2026-11-25 a region at the edge of the view and under seven tenths of it kept the view, and
+no drag could take the region further.
+

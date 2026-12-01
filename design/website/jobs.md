@@ -33,6 +33,11 @@ cut to the directory of the job. The zip has the same three files. The files on 
 paths the job runs with. `jobs.store.public_files` is the one rule of the files a visitor may
 have. The summary lists them, a download serves one of them and the zip holds them all.
 
+A job page reads the files of a job while the job runs. The status, the request, the marks, the
+enhancer table, the expression of the job and a kept answer of a page are written under a second
+name and renamed, `files.write_whole`. A reader has the file before the write or after it. A
+file written in place is empty for a moment and a page that read it then failed.
+
 The variants dialog and the job read the variants of a sample with one reader and rewire the
 same loops, `variants.vcf.sample_variants` and `engine.inputs.loop_network`.
 
@@ -42,9 +47,16 @@ The My jobs page keeps its list in the browser. A sync code puts one list on sev
 without an account. `POST /api/lists` stores the browser's jobs and answers a code of 16
 characters, 80 random bits, shown as `K7M2-9QXD-4THP-W3RZ`. `GET /api/lists/{code}` reads the
 list and `PUT /api/lists/{code}` merges a browser's jobs into it and answers the merged list. A
-job on both sides keeps the entry edited last. A write does not remove a job. A browser with
-a code sends its jobs on every page load, every 30 seconds, on return to the tab and after each
-job it starts or renames.
+job on both sides keeps the entry edited last. A browser with a code sends its jobs and its
+removals on every page load, every 30 seconds, on return to the tab and after each job it
+starts, renames or removes.
+
+A job leaves a list by a removal. The browser keeps the time it took a job off its list, by the
+url of the job. It sends these times with its jobs. The list keeps them as `removed` and
+answers them. An entry is dropped when its removal is not older than its last edit. A browser
+that still has the job drops it at its next sync. A job added or renamed after its removal is
+on the list again and the removal is dropped. A list and a browser keep the newest 200
+removals.
 
 The person chooses on making the code whether the list takes private jobs. A list made without
 them refuses a `/p/` link from any browser. Those jobs stay in the browser that started them. A
@@ -53,6 +65,28 @@ list made with them gives every holder of the code the private links on it.
 The lists are files under `RESULTS_DIR/lists`. A file has a digest of the code as its name and
 the directory does not hold the codes. A list holds at most 50 jobs, the newest. The site does
 not remove a list.
+
+## Removal and export
+
+The Remove button of a row of My jobs opens a dialog and takes the job off the list on its
+confirmation. A shared job, built from hosted data, stays on the server. It holds no file of the
+visitor and another visitor with the same request has the same job. A private job is deleted
+first: `DELETE /api/p/{token}` removes the directory of the job, with its results and its copies
+of the uploads. It also removes the uploads the job was built from. The job keeps their names in
+`uploads.json`.
+The token is the right to delete. A refusal of the server keeps the job on the list.
+
+The deletion writes an empty file `RESULTS_DIR/deleted/<token>`. A worker reads it before it
+starts a job and once a second while the engine runs. A job deleted while it waited does not
+start. The engine of a job deleted during its run is ended and the worker removes what the run
+wrote. The start of the site removes the marks older than the retention period.
+
+`POST /api/export` answers one zip of the jobs of a list, sent while it is written. The form
+field `jobs` has the entries of the list as the browser keeps them. The zip has `README.txt`,
+the list as `jobs.json` with the state and the request of each job, the public files of each job
+in a folder and the uploads of a private job under `uploads/` of that folder, as the job read
+them. A job the site no longer has is in `jobs.json` without a folder. The export is the one
+download that holds uploaded files. The link of a private job is enough to ask for them.
 
 ## Uploads
 
@@ -112,3 +146,22 @@ per kilobase, the config `CANONICAL_UNIFORM` of the engine.
   `design/website/settings.md`.
 - An example asks for the uniform chain on a site that offers it and for loop anchors on a site that does
   not, `model/request.ts::fromExample`. The drawings of the title page are made from the jobs of the examples.
+- A job pairs a gene with the enhancer nearest to it in 3D within 1 Mb, which for about a third of the genes is
+  under 5 kb from the TSS, a bead or two away. An example about one enhancer names it, `enhancer` of
+  `model/examples.ts`. The job page and the comparison then open with `gene` and `enhancer` in the address,
+  mark that enhancer as B and measure it from the TSS in each job. Another selected gene ends this.
+
+## The states of a list of jobs
+
+`POST /api/jobs/states` takes `{"jobs": [...]}` with the page path of each job, `/jobs/<key>` or `/p/<token>`,
+and answers the state of each with the stage of a running job. A path that is no job of the site has null. The
+list of jobs of a browser asks it once. It asks again every 15 seconds only while one of its jobs waits or runs.
+Before 2026-11-24 the list asked the status route of every job every 15 seconds.
+
+## The check of the variants
+
+`POST /api/variants/check` applies each variant of the sample to the loops of the chromosome on its own and
+words the change. One application builds the network of the chromosome, 0.2 s for chr1 of GM12878 since the
+change to the vendored rules of 2026-11-24, `web/vendor/VENDORED.md`. Before it one application took 2.2 s on
+the host of the site. The network of the region alone is not used: it gave other words in 3 of 178 applications.
+
