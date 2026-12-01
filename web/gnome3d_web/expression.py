@@ -28,6 +28,8 @@ from typing_extensions import NotRequired, TypedDict
 import numpy as np
 import pandas as pd
 
+from .files import write_whole
+
 # The source of a table that came with the request.
 UPLOAD = "upload"
 KINDS = ("counts", "values")
@@ -126,8 +128,10 @@ def write_job(job: Path, table: Table, columns: list[str], meta: dict[str, objec
     out = table.data[columns].copy()
     if table.length is not None:
         out.insert(0, "length", table.length)
-    out.to_csv(job / TABLE, sep="\t")
-    (job / META).write_text(json.dumps({**meta, "key": table.key, "columns": columns}, indent=1))
+    # A page reads both files while the job runs. The record is the second one and a page with
+    # the record has the table whole.
+    write_whole(job / TABLE, out.to_csv(sep="\t"))
+    write_whole(job / META, json.dumps({**meta, "key": table.key, "columns": columns}, indent=1))
 
 
 class Meta(TypedDict):
@@ -313,5 +317,5 @@ def contrast(a: Path, b: Path, cache: Path, names: Callable[[], dict[str, str]] 
         },
     }
     cache.mkdir(parents=True, exist_ok=True)
-    kept.write_text(json.dumps(out))
+    write_whole(kept, json.dumps(out))
     return cast(Tested, {**base, **out})

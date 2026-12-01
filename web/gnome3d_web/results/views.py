@@ -20,6 +20,7 @@ from gnome3d.geometry import smooth_chain
 
 from .. import expression
 from ..catalog.shapes import NamedGene
+from ..files import write_whole
 from ..frames import rows
 from ..jobs import store
 from .shapes import AnchorBead, Annotations, Distance, End, ExpressionStated, GeneRow, Loop, LoopEnd, Picks, Promoter, Structure, Summary
@@ -45,7 +46,7 @@ def cached(job: Path, name: str, make: Callable[[], T]) -> T:
         return json.loads(path.read_text())
     value = make()
     if store.status(job).get("state") == "done":
-        path.write_text(json.dumps(value))
+        write_whole(path, json.dumps(value))
     return value
 
 

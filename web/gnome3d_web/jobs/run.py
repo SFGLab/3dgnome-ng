@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
@@ -22,6 +21,7 @@ from ..catalog.model import Catalog
 from ..engine import hicdiffusion
 from ..engine.inputs import Own, build_inputs
 from ..engine.settings import apply_overrides, validate_overrides
+from ..files import write_whole
 from ..frames import rows
 from ..regions import ANY_SPAN, parse_region, read_region
 from ..variants.vcf import read_svs
@@ -182,27 +182,27 @@ def run_job(
         assert modelled is not None, inputs.region
         inputs_lo, inputs_hi = modelled.start, modelled.end
         marks = mark_beads(region.chrom, starts, ends, genes, enh)
-        (job / "marks.json").write_text(
-            json.dumps(
-                {
-                    "promoters": marks.promoters,
-                    "enhancers": marks.enhancers,
-                    "models": [c.name for c in cifs],
-                    # Haplotype coordinates. A promoter is its TSS and a kilobase on either side.
-                    "elements": [
-                        {"kind": "promoter", "name": str(g.name), "start": int(g.tss) - 1000, "end": int(g.tss) + 1000}
-                        for g in rows(genes)
-                        if inputs_lo <= int(g.tss) < inputs_hi
-                    ]
-                    + [
-                        {"kind": "enhancer", "name": "", "start": int(a), "end": int(b)}
-                        for a, b in zip(enh[1], enh[2], strict=True)
-                        if inputs_lo <= int(a) and int(b) <= inputs_hi
-                    ],
-                }
-            )
+        # A page reads the marks and the table while the job is in this stage.
+        write_json(
+            job / "marks.json",
+            {
+                "promoters": marks.promoters,
+                "enhancers": marks.enhancers,
+                "models": [c.name for c in cifs],
+                # Haplotype coordinates. A promoter is its TSS and a kilobase on either side.
+                "elements": [
+                    {"kind": "promoter", "name": str(g.name), "start": int(g.tss) - 1000, "end": int(g.tss) + 1000}
+                    for g in rows(genes)
+                    if inputs_lo <= int(g.tss) < inputs_hi
+                ]
+                + [
+                    {"kind": "enhancer", "name": "", "start": int(a), "end": int(b)}
+                    for a, b in zip(enh[1], enh[2], strict=True)
+                    if inputs_lo <= int(a) and int(b) <= inputs_hi
+                ],
+            },
         )
-        ep_table([m[0] for m in models], marks, genes, starts, ends).to_csv(job / "ep.tsv", sep="\t", index=False)
+        write_whole(job / "ep.tsv", ep_table([m[0] for m in models], marks, genes, starts, ends).to_csv(sep="\t", index=False))
         set_status(job, state="done", stage="done", finished=time.time())
     except Exception as e:  # noqa: BLE001
         end = tail(log) or traceback.format_exc()

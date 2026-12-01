@@ -19,6 +19,7 @@ from typing import cast
 
 import numpy as np
 
+from ..files import write_whole
 from .shapes import FileSize, OwnStated, RequestStated, Status
 
 
@@ -42,9 +43,7 @@ def read_json(path: Path) -> dict:
 def write_json(path: Path, value: object) -> None:
     """Writes a JSON file whole. A job page reads the files of a job while the job runs and a file
     written in place is empty for a moment."""
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(value, indent=2))
-    tmp.replace(path)
+    write_whole(path, json.dumps(value, indent=2))
 
 
 def request(job: Path) -> dict:

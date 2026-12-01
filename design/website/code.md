@@ -16,6 +16,7 @@ context.py        Site: the settings, the catalog, config.json, the lists, the q
 answers.py        the answers every route shares: the two refusals, a packed JSON body,
                   the base path and the job of an address
 errors.py         Refused and UnknownCell
+files.py          the write of a file that a request may read at the same moment
 frontend.py       the built frontend, for every address that is no route
 settings.py       the environment variables
 siteconfig.py     config.json

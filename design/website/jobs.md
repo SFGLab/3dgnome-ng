@@ -33,6 +33,11 @@ cut to the directory of the job. The zip has the same three files. The files on 
 paths the job runs with. `jobs.store.public_files` is the one rule of the files a visitor may
 have. The summary lists them, a download serves one of them and the zip holds them all.
 
+A job page reads the files of a job while the job runs. The status, the request, the marks, the
+enhancer table, the expression of the job and a kept answer of a page are written under a second
+name and renamed, `files.write_whole`. A reader has the file before the write or after it. A
+file written in place is empty for a moment and a page that read it then failed.
+
 The variants dialog and the job read the variants of a sample with one reader and rewire the
 same loops, `variants.vcf.sample_variants` and `engine.inputs.loop_network`.
 
