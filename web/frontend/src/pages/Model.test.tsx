@@ -28,7 +28,7 @@ describe('Model a region page', () => {
     localStorage.clear()
   })
 
-  it('has the six steps in the design order', async () => {
+  it('has the seven steps in the design order', async () => {
     renderModel()
     const steps = await screen.findAllByRole('heading', { level: 2 })
     expect(steps.map((h) => h.textContent)).toEqual([
@@ -37,7 +37,8 @@ describe('Model a region page', () => {
       '3Structural variantsoptional',
       '4Contact background',
       '5Gene expressionoptional',
-      '6Ensemble and simulation settings',
+      '6Tracksoptional',
+      '7Ensemble and simulation settings',
     ])
   })
 
@@ -320,7 +321,7 @@ describe('Model a region page', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Build 100 structures/ }))
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('takes a number from 0 to 0.6')
-    expect(alert.closest('section')?.querySelector('h2')?.textContent).toBe('6Ensemble and simulation settings')
+    expect(alert.closest('section')?.querySelector('h2')?.textContent).toBe('7Ensemble and simulation settings')
   })
 
   it('says so when the catalog cannot be read', async () => {
@@ -414,5 +415,27 @@ describe('Model a region page', () => {
     const { container } = renderModel()
     await screen.findByRole('radio', { name: /GM12878/ })
     expect(checkCopy(container)).toEqual([])
+  })
+
+  it('takes tracks in a step of their own, from the Your own data dialog', async () => {
+    const found = { kind: 'signal', format: 'bedgraph', rows: 3, limits: [0, 1], range: [0, 1], states: [], preview: [0.2, 0.8], chroms: ['chr1'] }
+    const fetched = mockApi([
+      [/^\/api\/uploads$/, () => [201, { id: 'trackup01', kind: 'track', name: 'methylation.bedGraph', size: 2000, ok: true, error: null, samples: [], counts: false, summary: 'A signal from a bedGraph file. 3 rows are in the region, with values from 0 to 1.', track: found }]],
+      [/^\/api\/jobs$/, () => [201, { url: '/p/privatetoken123' }]],
+    ])
+    renderModel('/model?example=TNFRSF8')
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tracks' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Your own data' })
+    expect(within(dialog).getByRole('tab', { name: /Tracks/ })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.change(await within(dialog).findByLabelText(/Choose a BED, bedGraph or bigWig file/), { target: { files: [new File(['x'], 'methylation.bedGraph')] } })
+    expect(await within(dialog).findByText(/A signal from a bedGraph file/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Use this data' }))
+    expect(await screen.findByText('methylation, signal, 0 to 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add or change tracks' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Build 100 structures/ }))
+    await waitFor(() => expect(fetched.mock.calls.some(([u, init]) => String(u) === '/api/jobs' && init?.method === 'POST')).toBe(true))
+    const sent = fetched.mock.calls.find(([u, init]) => String(u) === '/api/jobs' && init?.method === 'POST')![1]!.body as FormData
+    expect(JSON.parse(String(sent.get('own'))).tracks).toEqual([{ upload: 'trackup01', name: 'methylation', colour: 0 }])
+    expect(sent.get('cell_type')).toBe('GM12878')
   })
 })

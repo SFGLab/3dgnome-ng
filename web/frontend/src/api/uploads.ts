@@ -9,5 +9,9 @@ export const uploadFile = (kind: UploadKind, file: File, where: { cell: string; 
 /** Returns the loops of a loops upload inside a region, none when the server has no answer. */
 export const uploadPreview = (id: string, cell: string, region: string) => call<LoopDrawn[]>(`/api/uploads/${id}/preview?${query({ cell, region })}`).catch((): LoopDrawn[] => [])
 
-/** Asks the server to read the region of a remote .hic or .mcool file into a contacts upload. */
-export const uploadLink = (url: string, where: { cell: string; region: string }) => call<UploadResult>('/api/uploads/link', posted({ url, cell: where.cell, region: where.region }))
+/**
+ * Asks the server to read the region of a remote file into an upload: a .hic or .mcool file into
+ * contacts, a bigWig into a track.
+ */
+export const uploadLink = (url: string, where: { cell: string; region: string }, kind: 'contacts' | 'track' = 'contacts') =>
+  call<UploadResult>('/api/uploads/link', posted({ url, cell: where.cell, region: where.region, kind }))

@@ -59,5 +59,13 @@ export type UploadResult = Shapes['UploadResult']
 /** A loop of an upload inside a region, as its two anchor middles and its count. */
 export type LoopDrawn = [number, number, number]
 
+/** A track of a job with its values on the beads. */
+export type Track = Shapes['Track']
+/** What the check of a track found in the region. */
+export type TrackFound = Shapes['TrackFound']
+export type TrackState = Shapes['State']
+/** The job that has a new track, a private copy for a track sent to a shared job. */
+export type TrackAdded = Shapes['TrackAdded']
+
 export type ListedJob = Shapes['ListedJob']
 export type SharedList = Shapes['SharedList']

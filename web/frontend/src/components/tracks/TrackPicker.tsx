@@ -1,0 +1,146 @@
+import { Link2, Trash2, Upload } from 'lucide-react'
+import { useState } from 'react'
+import { CheckLine, FileChip, Rule } from '../upload/parts'
+import { MAX_TRACKS, type TrackEntry } from './entries'
+import { COLOUR_NAMES, formatValue, stateColours, TRACK_COLOURS } from './palette'
+import { TrackStrip } from './TrackStrip'
+import { scoped } from '../../lib/css'
+import sheet1 from './tracks.module.css'
+import sheet2 from '../upload/upload.module.css'
+
+const cn = scoped(sheet1, sheet2)
+
+/** The six colours of a track as a radio group. */
+export function ColourChoice({ value, onChange, label }: { value: number; onChange: (slot: number) => void; label: string }) {
+  return (
+    <span className={cn('swatches')} role="radiogroup" aria-label={label}>
+      {TRACK_COLOURS.map((c, slot) => (
+        <button key={c} type="button" role="radio" aria-checked={value === slot} aria-label={COLOUR_NAMES[slot]} title={COLOUR_NAMES[slot]} className={cn('swatch-button')} style={{ background: c }} onClick={() => onChange(slot)} />
+      ))}
+    </span>
+  )
+}
+
+/** One track of the picker: its file, its check, what the check found drawn over the region, its name and its colour. */
+function EntryRow({ entry, onChange, onRemove }: { entry: TrackEntry; onChange: (patch: Partial<TrackEntry>) => void; onRemove: () => void }) {
+  const found = entry.result?.ok ? entry.result.track : null
+  const bad = !!entry.failure || entry.result?.ok === false
+  return (
+    <div className={cn(`track-entry${bad ? ' bad' : ''}`)} role="group" aria-label={`Track ${entry.name}`}>
+      <div className={cn('entry-head')}>
+        <span className={cn('grow')}>
+          <FileChip entry={entry} />
+        </span>
+        <button type="button" className="icon-button" aria-label={`Remove ${entry.name}`} onClick={onRemove}>
+          <Trash2 size={15} aria-hidden />
+        </button>
+      </div>
+      <CheckLine entry={entry} />
+      {entry.failure && entry.fix && <p className={cn('check')}>{entry.fix}</p>}
+      {found && (
+        <>
+          <TrackStrip kind={found.kind} values={found.preview} colour={entry.colour} range={found.range} states={found.states} height={26} label={`${entry.label || entry.name} over the region`} />
+          {found.kind === 'signal' && found.range && (
+            <p className={cn('strip-ends')}>
+              <span>{`light ${formatValue(found.range[0])}`}</span>
+              <span>{`dark ${formatValue(found.range[1])}`}</span>
+            </p>
+          )}
+          {found.kind === 'states' && (
+            <ul className={cn('state-key')}>
+              {found.states.map((s, i) => (
+                <li key={s.name}>
+                  <span className={cn('dot')} style={{ background: stateColours(found.states, entry.colour)[i] }} />
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={cn('entry-fields')}>
+            <label className={cn('name-field')}>
+              <span>Name</span>
+              <input value={entry.label} maxLength={60} onChange={(e) => onChange({ label: e.target.value })} />
+            </label>
+            <span className={cn('colour-field')}>
+              <span>Colour</span>
+              <ColourChoice value={entry.colour} onChange={(colour) => onChange({ colour })} label={`Colour of ${entry.label || entry.name}`} />
+            </span>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The tracks of a dialog. It has the rule of a track, each file or link with its check and what it
+ * holds over the region, a field to choose files and a field for the link of a bigWig.
+ * @param has the tracks the job already holds, which count towards the most a job takes
+ * @param noRegion true while the form has no region. The server keeps the part of a track inside the region.
+ * @param maxMb the largest upload the server takes
+ */
+export function TrackPicker({
+  entries,
+  onFiles,
+  onLink,
+  onChange,
+  onRemove,
+  has = 0,
+  noRegion = false,
+  maxMb = 200,
+}: {
+  entries: TrackEntry[]
+  onFiles: (files: FileList | null) => void
+  onLink: (url: string) => void
+  onChange: (key: number, patch: Partial<TrackEntry>) => void
+  onRemove: (key: number) => void
+  has?: number
+  noRegion?: boolean
+  maxMb?: number
+}) {
+  const [url, setUrl] = useState('')
+  const full = has + entries.length >= MAX_TRACKS
+  const link = url.trim()
+  return (
+    <div className={cn('own-tab picker')}>
+      <Rule text="A track is your own data along the genome, such as a methylation level, a histone mark or a segmentation into states. The page draws it on the model and under the loops. It does not change the model." />
+      {entries.map((e) => (
+        <EntryRow key={e.key} entry={e} onChange={(patch) => onChange(e.key, patch)} onRemove={() => onRemove(e.key)} />
+      ))}
+      {noRegion ? (
+        <Rule text="Enter the region in step 1 first. The server keeps the part of a track inside the region." />
+      ) : full ? (
+        <Rule text={`A job has at most ${MAX_TRACKS} tracks.`} />
+      ) : (
+        <>
+          <label
+            className={cn('add-file')}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              onFiles(e.dataTransfer.files)
+            }}
+          >
+            <Upload size={14} aria-hidden /> Choose a BED, bedGraph or bigWig file, or drop one here
+            <input type="file" multiple className={cn('visually-hidden')} onChange={(e) => onFiles(e.target.files)} />
+          </label>
+          <p className={cn('or')}>{`A file is up to ${maxMb} MB. A larger bigWig goes in by its link and the server reads the region from it.`}</p>
+          <form
+            className={cn('link-row')}
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!link) return
+              onLink(link)
+              setUrl('')
+            }}
+          >
+            <input aria-label="Link of a bigWig" placeholder="https://… .bigWig" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} autoComplete="off" />
+            <button type="submit" disabled={!link}>
+              <Link2 size={14} aria-hidden /> Read the link
+            </button>
+          </form>
+        </>
+      )}
+    </div>
+  )
+}

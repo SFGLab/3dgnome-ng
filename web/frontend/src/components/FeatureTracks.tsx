@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { MIN_BAR, packGenes, type TrackGene, unnamed } from './packGenes'
 import { scoped } from '../lib/css'
 import sheet from './feature-tracks.module.css'
@@ -23,6 +23,7 @@ const place = (p: number) => p.toLocaleString('en-US')
  * @param first the name of the gene the view is about, which is placed first and drawn stronger
  * @param onGene takes the name of a gene that is clicked, or null for a click on the first gene. With it a gene is a button.
  * @param pickable the names of the genes that can be clicked, every gene without it
+ * @param more rows drawn under the enhancers, the tracks of a job
  */
 export function FeatureTracks({
   chrom,
@@ -32,6 +33,7 @@ export function FeatureTracks({
   first,
   onGene,
   pickable,
+  more,
 }: {
   chrom: string
   view: [number, number]
@@ -40,6 +42,7 @@ export function FeatureTracks({
   first?: string
   onGene?: (name: string | null) => void
   pickable?: Set<string>
+  more?: ReactNode
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(NOMINAL)
@@ -97,6 +100,7 @@ export function FeatureTracks({
           ))}
         </div>
       )}
+      {more}
     </div>
   )
 }

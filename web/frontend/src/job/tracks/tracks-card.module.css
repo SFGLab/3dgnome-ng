@@ -1,0 +1,259 @@
+/* A track of the job as a row under the loops. The whole row is a button. */
+.custom-track {
+  display: block;
+  width: 100%;
+  height: 16px;
+  padding: 2px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+
+.custom-track.on .track-name,
+.custom-track:hover .track-name,
+.custom-track:focus-visible .track-name {
+  color: var(--ink);
+}
+
+.custom-track.on .track-name {
+  font-weight: 600;
+}
+
+.tracks-card .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tracks-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tracks-card .card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tracks-card .copy-note {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 8px;
+}
+
+.track-row.on {
+  background: var(--accent-soft);
+}
+
+.track-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.track-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.track-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.row-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.row-button:hover,
+.row-button:focus-visible {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.row-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.add-track {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px var(--font);
+  cursor: pointer;
+}
+
+.add-track.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.track-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.track-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.track-editor input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.range-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-row .spacer {
+  flex: 1;
+}
+
+.text-button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 12px var(--font);
+  cursor: pointer;
+}
+
+.text-button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.text-button.danger {
+  border-color: #A11B12;
+  background: #A11B12;
+  color: #FFFFFF;
+}
+
+.text-button.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--promoter);
+}
+
+.text-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.editor-error {
+  margin: 0;
+  color: var(--promoter);
+  font-size: 12px;
+}
+
+.add-dialog {
+  width: min(640px, 100%);
+}
+
+.add-dialog :global(.dialog-foot) {
+  justify-content: flex-end;
+}
+
+.add-dialog .foot-note {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.add-dialog .foot-note.bad {
+  color: var(--promoter);
+}
+
+/* The ramp of a signal in the legend of the model. */
+.legend-ramp {
+  width: 64px;
+  height: 9px;
+  border-radius: 3px;
+}

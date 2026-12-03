@@ -27,6 +27,8 @@ const FORMATS = [
   ['Centromeres, BED', 'chr  start  end', 'One line per chromosome.'],
   ['Structural variants, VCF', 'standard VCF, bgzip', 'See the next section.'],
   ['Gene expression, table', 'gene  length  sample_1  sample_2', 'Optional. Read counts or normalised values of RNA-seq, tab or comma separated. The length column is optional. See the Gene expression section.'],
+  ['Track, signal', 'chr start end value', 'A number over each stretch, such as a methylation level: bedGraph, the coverage file of Bismark or a bigWig. A bedMethyl file gives its eleventh column, the percentage of methylated reads. Optional, drawn on the model.'],
+  ['Track, intervals or states', 'chr start end name', 'BED. With at most 12 different names the stretches are states, such as a chromatin segmentation, each in its colour. The ninth column gives the colour when it is there. With three columns or more names they are intervals.'],
 ]
 
 const EXAMPLES = [
@@ -70,7 +72,8 @@ const STEPS = [
   'Leave step 3 at none. A call set with a sample there gives the structure of one haplotype of that person.',
   'In step 4 keep the Hi-C of the cell type as the contact background.',
   'Step 5 is optional. Choose the ENCODE RNA-seq of GM12878 to see the expression of each gene beside its distances.',
-  'In step 6 set the number of structures to 10 for a first look and press Build. The job page opens at once. It shows the stage of the job, the time each stage took and the place of the job in the queue. A job of this size takes about a minute.',
+  'Step 6 is optional too. It takes tracks, your own data along the genome, which the job page draws on the model.',
+  'In step 7 set the number of structures to 10 for a first look and press Build. The job page opens at once. It shows the stage of the job, the time each stage took and the place of the job in the queue. A job of this size takes about a minute.',
   'On the finished job the Structure tab shows one structure of the ensemble. Type TNFRSF8 into Find a gene. Its promoter is marked A and its nearest enhancer B. A card beside the structure gives the distance from A to B over all structures.',
   'The Genes tab lists every gene of the region with its nearest enhancer and their 3D distance. Sort it by a column or keep the genes that a loop joins to their enhancer.',
   'The Contact map tab draws the contacts of the structures against the Hi-C map of the cell type and gives the agreement of the two.',
@@ -198,6 +201,10 @@ export function Help() {
           The 10 column loop files of 3D-GNOME 2.0 and 3.0, with motif orientations and the factor in the loop file, are not read. Move the orientations to the anchors file and write one loop file per factor.
         </p>
         <p>
+          A track is your own data along the genome. It does not change the structures. Step 6 of the form takes tracks and the Tracks card of a finished job takes more. A file is up to 200 MB and may be gzip compressed. A larger bigWig goes in by its
+          link and the server reads the region from it. The job page draws a track as a row under the loops and colours the model by it: a signal from light at its low values to dark at its high values, intervals and states in their colours.
+        </p>
+        <p>
           To convert a .mcool map yourself, run prep_singletons.py from the 3D-GNOMEᴺᴳ repository. It writes intra chromosomal bin pairs at a chosen bin size and can thin a deep map.
         </p>
         <h3 className={cn('example-head')}>Sample files</h3>
@@ -290,6 +297,7 @@ export function Help() {
         <QA q="Hi-C instead of ChIA-PET" a="You can call loops from Hi-C and upload them as your own loops, with the Hi-C as the contact background. Loops called from Hi-C are noisier than ChIA-PET loops and structures built from them are noisier too." />
         <QA q="HiCDiffusion warning" a="HiCDiffusion was trained on GM12878. For other cell types its predicted map is outside its training data." />
         <QA q="My jobs on another computer" a="The list on the My jobs page is kept in the browser. A sync code from that page links the list with your other computers and each of them then shows the same jobs. Type the code on the other computer, or open the link the page gives. Private jobs join the shared list only if you choose so on making the code." />
+        <QA q="Tracks on a job without uploads" a="A job on hosted data is shared by every visitor with the same request and takes no file of one visitor. Add a track on such a job makes a private copy of it with the same structures and adds the track there. The page moves to the copy and My jobs lists it. The copy is deleted after 14 days, as every private job is." />
         <QA q="Removing a job" a="The Remove button beside a job on the My jobs page takes the job off your list after a confirmation. A job built from your uploads is deleted from the server with its results and those files. A job on hosted data stays on the server and its link keeps working." />
         <QA q="A copy of your data" a="The Export my data button of the My jobs page gives one ZIP file. It holds your list, the request and the result files of every job and the files that you uploaded for a private job." />
         <QA q="Job runtime" a="The runtime grows with the size of the region and the number of structures. A job waits in the queue while the GPUs are busy and the job page shows its place in the queue." />

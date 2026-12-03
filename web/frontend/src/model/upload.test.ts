@@ -27,6 +27,14 @@ describe('upload helpers', () => {
     })
   })
 
+  it('sends the tracks of a job with their names and colours', () => {
+    const u = { id: 'trackup01', kind: 'track' as const, name: 'm.bedGraph', size: 1, ok: true, summary: '', error: null, samples: [], counts: false, track: null }
+    const own = { ...NO_OWN, tracks: [{ upload: u, name: 'methylation', colour: 3 }] }
+    expect(JSON.parse(ownField(own)).tracks).toEqual([{ upload: 'trackup01', name: 'methylation', colour: 3 }])
+    expect(JSON.parse(ownField(NO_OWN)).tracks).toBeUndefined()
+    expect(ownData(own)).toEqual(['1 track'])
+  })
+
   it('names the data of the own data card as the data of a listed cell type is named', () => {
     const file = (kind: UploadResult['kind']): UploadResult => ({ id: kind, kind, name: `${kind}.bed`, size: 1, ok: true, summary: '', error: null, samples: [], counts: false, track: null })
     expect(ownData(NO_OWN)).toEqual([])

@@ -2,10 +2,10 @@ import { CircleAlert, CircleCheck, HardDrive, Link2, LoaderCircle, SquareTermina
 import { useState } from 'react'
 import type { Region } from '../../api'
 import { megabytes } from '../../lib/format'
-import type { Entry } from './entry'
-import { Rule } from './parts'
+import type { Entry } from '../../components/upload/entry'
+import { Rule } from '../../components/upload/parts'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet)
 

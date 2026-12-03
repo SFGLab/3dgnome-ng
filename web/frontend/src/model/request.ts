@@ -22,9 +22,9 @@ export const FIELD_STEP: Record<string, number> = {
   vcf_upload: 3,
   background: 4,
   expression: 5,
-  n_models: 6,
-  overrides: 6,
-  chain: 6,
+  n_models: 7,
+  overrides: 7,
+  chain: 7,
 }
 
 /**
@@ -56,7 +56,7 @@ export function toFormData(form: FormState, overrides: Record<string, string>, f
   if (fresh) d.append('fresh', '1')
   if (form.vcfUpload) d.append('vcf_upload', form.vcfUpload.id)
   const own = form.own
-  if (own.loops.length || own.anchors || own.contacts || own.enhancers || (form.cell === 'own' && (own.loopsFrom || own.enhancersFrom))) d.append('own', ownField(own))
+  if (own.loops.length || own.anchors || own.contacts || own.enhancers || own.tracks?.length || (form.cell === 'own' && (own.loopsFrom || own.enhancersFrom))) d.append('own', ownField(own))
   return d
 }
 

@@ -1,4 +1,5 @@
 import type { UploadResult } from '../api'
+import type { TrackChoice } from '../components/tracks/entries'
 
 /** An uploaded expression table, the samples of it the job takes and the kind of its values. */
 export type OwnExpression = { upload: UploadResult; columns: string[]; kind: 'counts' | 'values' }
@@ -17,6 +18,8 @@ export type OwnChoice = {
   enhancersFrom?: string
   /** An expression table with the samples the job takes from it. */
   expression?: OwnExpression | null
+  /** Tracks the page draws on the model, each a checked upload with its name and its colour. */
+  tracks?: TrackChoice[]
 }
 
 export const NO_OWN: OwnChoice = { loops: [], anchors: null, contacts: null, enhancers: null }
@@ -33,6 +36,7 @@ export function ownData(own: OwnChoice): string[] {
     ...(own.contacts ? ['contacts'] : []),
     ...(own.enhancers ? ['enhancers'] : own.enhancersFrom && own.enhancersFrom !== 'none' ? [`${own.enhancersFrom} enhancers`] : []),
     ...(own.expression ? ['RNA-seq'] : []),
+    ...(own.tracks?.length ? [`${own.tracks.length} track${own.tracks.length === 1 ? '' : 's'}`] : []),
   ]
 }
 
@@ -45,6 +49,7 @@ export function ownField(own: OwnChoice): string {
     enhancers: own.enhancers?.id ?? null,
     loops_from: own.loops.length ? undefined : own.loopsFrom,
     enhancers_from: own.enhancers ? undefined : own.enhancersFrom,
+    tracks: own.tracks?.length ? own.tracks.map((t) => ({ upload: t.upload.id, name: t.name, colour: t.colour })) : undefined,
   })
 }
 

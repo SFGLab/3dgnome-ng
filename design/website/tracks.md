@@ -79,6 +79,12 @@ The token of a private job is the right to add, change and remove its tracks.
 | `PATCH /api/p/{token}/tracks/{id}` | the track with a new name, colour or range |
 | `DELETE /api/p/{token}/tracks/{id}` | nothing |
 
+## Form
+
+Step 6 of the form, Tracks, is optional. It lists the tracks of the request and opens the Your own data
+dialog at its Tracks step. The step has each file or link with its check, what the check found drawn over
+the region, a name and a colour. A new track takes the first colour that no other track of the job has.
+
 ## Page
 
 The Structure tab has a Tracks card in the column beside the model. The card is there for every finished
@@ -105,7 +111,15 @@ Add a track opens a dialog with the Tracks step of the Your own data dialog: a f
 bigWig, the check with what it found, a preview, the name and the colour. On a shared job the dialog says
 that the track goes to a private copy of the job, and the page moves to the copy and adds it to My jobs.
 
-A track takes one of six colours that are none of promoters, enhancers, CTCF and RNAPII.
+A track takes one of six colours that are none of promoters, enhancers, CTCF and RNAPII: magenta, green,
+indigo, amber, teal and brick. The six hold the checks of the palette validator for both themes, with
+neighbours apart for a reader with a colour vision deficiency. The low end of a ramp is the hue with 62% of
+white, which stays visible on the white view of the model, and the high end the hue with 30% of black.
+
+The pieces that the form and the job page share are under `components/`: `components/tracks/` has the
+colours, the strip that draws a track, the entries of a dialog and the picker, and `components/upload/`
+the file row, the check line and the stylesheet of the upload dialogs. `job/tracks/` has the card, the
+dialog of the job page and the rows under the loops, and `model/Tracks.tsx` the step of the form.
 
 ## Privacy
 

@@ -1,10 +1,10 @@
-/** The pieces the steps of the own data dialog share. */
+/** The pieces the upload dialogs share, the steps of the own data dialog and the tracks of a job. */
 import { CircleAlert, CircleCheck, FileText, LoaderCircle, Trash2, Upload } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { megabytes } from '../../lib/format'
 import type { Entry } from './entry'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from './upload.module.css'
 
 const cn = scoped(sheet)
 

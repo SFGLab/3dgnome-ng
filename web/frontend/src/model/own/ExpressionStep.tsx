@@ -1,8 +1,8 @@
 import type { OwnExpression } from '../upload'
-import type { Entry } from './entry'
-import { OneFile } from './parts'
+import type { Entry } from '../../components/upload/entry'
+import { OneFile } from '../../components/upload/parts'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet)
 

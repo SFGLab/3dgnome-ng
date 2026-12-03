@@ -14,7 +14,7 @@ const SECTIONS = [
 
 const STORED: [string, string, string][] = [
   ['Job requests', 'The region, the cell type, the loops and the settings of a job on hosted data. The link of a job is not secret. An example opens the same job for everyone.', 'no time limit'],
-  ['Uploaded files and their jobs', 'A VCF, loops, anchors, contacts or enhancers that you upload and the job made from them. The job is private and reachable only through its link.', '14 days, or until you delete the job on the My jobs page'],
+  ['Uploaded files and their jobs', 'A VCF, loops, anchors, contacts, enhancers, an expression table or tracks that you upload and the job made from them. The job is private and reachable only through its link. A track added to a job on hosted data is kept in a private copy of that job.', '14 days, or until you delete the job on the My jobs page'],
   ['Synced job lists', 'The links and the names of the jobs on a list that has a sync code. The links of private jobs are on it only if you chose so. A job that you remove leaves the list. The list keeps the link of a removed job and the time of the removal, which takes the job off your other computers.', 'until you ask for removal'],
   ['Links to contact maps', 'The address of a contact map that you give in place of an upload. The server reads the file from that address.', 'with the job'],
   ['Server log', 'The IP address, the time and the address of each request, written by the web servers of the faculty for the operation and the security of the service.', 'set by the faculty'],

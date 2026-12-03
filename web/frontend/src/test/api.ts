@@ -59,6 +59,8 @@ export function mockApi(extra: Route[] = []) {
     [/^\/api\/preview$/, () => [200, PREVIEW]],
     [/^\/api\/settings$/, () => [200, SCHEMA]],
     [/^\/api\/expression$/, () => [200, { options: [] }]],
+    // A job without tracks.
+    [/^\/api\/(jobs|p)\/[\w-]+\/tracks$/, () => [200, []]],
     // The states of a list of jobs, every job done.
     [/^\/api\/jobs\/states$/, (_u, init) => [200, { states: Object.fromEntries((JSON.parse(String(init?.body ?? '{}')).jobs ?? []).map((url: string) => [url, { state: 'done', stage: 'done' }])) }]],
   ]

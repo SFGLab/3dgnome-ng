@@ -5,27 +5,29 @@ import { readHicWindow } from '../hicLocal'
 import { guessFactor, NO_OWN, type OwnChoice, type OwnExpression } from '../upload'
 import { ContactsStep } from './ContactsStep'
 import { type EnhSource, EnhancersStep } from './EnhancersStep'
-import { type Entry, fromResult, named, passed, pending } from './entry'
+import { type Entry, fromResult, named, passed, pending } from '../../components/upload/entry'
 import { ExpressionStep } from './ExpressionStep'
 import { LoopsStep } from './LoopsStep'
-import { OneFile } from './parts'
+import { OneFile } from '../../components/upload/parts'
+import { chosen, useTrackEntries } from '../../components/tracks/entries'
+import { TrackPicker } from '../../components/tracks/TrackPicker'
 import { scoped } from '../../lib/css'
-import sheet1 from './owndata.module.css'
+import sheet1 from '../../components/upload/upload.module.css'
 import sheet2 from '../model.module.css'
 
 const cn = scoped(sheet1, sheet2)
 
-export type OwnTab = 'loops' | 'anchors' | 'contacts' | 'enhancers' | 'expression'
+export type OwnTab = 'loops' | 'anchors' | 'contacts' | 'enhancers' | 'expression' | 'tracks'
 /** The steps that take one file. */
 type Single = 'anchors' | 'contacts' | 'enhancers' | 'expression'
 
 const CONTACT_RES = 25_000
-const STEPS: OwnTab[] = ['loops', 'anchors', 'contacts', 'enhancers', 'expression']
-const STEP_TITLE: Record<OwnTab, string> = { loops: 'Loops', anchors: 'Anchors', contacts: 'Contacts', enhancers: 'Enhancers', expression: 'Expression' }
+const STEPS: OwnTab[] = ['loops', 'anchors', 'contacts', 'enhancers', 'expression', 'tracks']
+const STEP_TITLE: Record<OwnTab, string> = { loops: 'Loops', anchors: 'Anchors', contacts: 'Contacts', enhancers: 'Enhancers', expression: 'Expression', tracks: 'Tracks' }
 
 /**
- * The dialog for the own data of a job. It takes loops per factor, anchors, contacts, enhancers and an expression
- * table, each checked by the server on arrival. Use this data gives the checked uploads to the form.
+ * The dialog for the own data of a job. It takes loops per factor, anchors, contacts, enhancers, an expression
+ * table and tracks, each checked by the server on arrival. Use this data gives the checked uploads to the form.
  */
 export function OwnData({
   cell,
@@ -66,6 +68,7 @@ export function OwnData({
   // The samples the job takes from the expression table and the kind of its values.
   const [samples, setSamples] = useState<string[]>(start.expression?.columns ?? [])
   const [valueKind, setValueKind] = useState<OwnExpression['kind']>(start.expression?.kind ?? 'counts')
+  const tracks = useTrackEntries(where, start.tracks ?? [])
 
 
   /**
@@ -123,9 +126,14 @@ export function OwnData({
   }
 
   const kinds = enhSource === 'upload' ? (['anchors', 'contacts', 'enhancers'] as const) : (['anchors', 'contacts'] as const)
-  const blocking = [...loops.map((l) => [l, `${l.factor} file`] as const), ...kinds.map((k) => [single[k], `${k} file`] as const), [table, 'expression table'] as const].find(([e]) => !passed(e) && !pending(e))
-  const checking = loops.some(pending) || Object.values(single).some(pending)
-  const anything = loops.length > 0 || Object.values(single).some(Boolean) || (ownCell && enhSource === 'listed')
+  const blocking = [
+    ...loops.map((l) => [l, `${l.factor} file`] as const),
+    ...kinds.map((k) => [single[k], `${k} file`] as const),
+    [table, 'expression table'] as const,
+    ...tracks.entries.map((t) => [t, `track ${t.name}`] as const),
+  ].find(([e]) => !passed(e) && !pending(e))
+  const checking = loops.some(pending) || Object.values(single).some(pending) || tracks.entries.some(pending)
+  const anything = loops.length > 0 || Object.values(single).some(Boolean) || (ownCell && enhSource === 'listed') || tracks.entries.length > 0
   const noSample = !!table?.result?.ok && samples.length === 0
   const use = () =>
     onUse({
@@ -136,6 +144,7 @@ export function OwnData({
       loopsFrom: start.loopsFrom,
       enhancersFrom: ownCell ? (enhSource === 'listed' ? enhFrom : enhSource === 'none' ? 'none' : undefined) : undefined,
       expression: table?.result?.ok ? { upload: table.result, columns: samples, kind: valueKind } : null,
+      tracks: chosen(tracks.entries),
     })
 
   // The subtitle of each step states what the job will use from it.
@@ -145,6 +154,7 @@ export function OwnData({
     contacts: named(single.contacts) ?? (ownCell ? 'needed' : "the cell type's Hi-C"),
     enhancers: !ownCell ? (named(single.enhancers) ?? "the cell type's") : enhSource === 'upload' ? (named(single.enhancers) ?? 'none') : enhSource === 'listed' ? enhFrom : 'none',
     expression: named(table) ?? 'none',
+    tracks: tracks.entries.length ? `${tracks.entries.length} track${tracks.entries.length === 1 ? '' : 's'}` : 'none',
   }
   const at = STEPS.indexOf(active)
 
@@ -206,6 +216,7 @@ export function OwnData({
               }}
             />
           )}
+          {active === 'tracks' && <TrackPicker entries={tracks.entries} onFiles={tracks.addFiles} onLink={tracks.addLink} onChange={tracks.change} onRemove={tracks.remove} noRegion={!region} />}
         </div>
       </div>
       <footer className="dialog-foot">

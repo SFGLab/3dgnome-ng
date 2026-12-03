@@ -11,7 +11,7 @@ import type { Factors, FormState } from './form'
 import { type OwnChoice, ownField } from './upload'
 import { megabytes } from '../lib/format'
 import { scoped } from '../lib/css'
-import sheet1 from './own/owndata.module.css'
+import sheet1 from '../components/upload/upload.module.css'
 import sheet2 from './variants.module.css'
 import sheet3 from './model.module.css'
 

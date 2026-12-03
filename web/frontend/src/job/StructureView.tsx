@@ -2,15 +2,17 @@ import { Expand, Camera, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Annotations, Structure } from '../api'
 import { stretch } from './chain'
-import { readPalette, type Mode } from './colors'
+import { chromatinAt, readPalette, type Mode } from './colors'
+import { type Drawn, formatValue, rampAt, valueColour, valueText } from '../components/tracks/palette'
 import { bp as fmt } from '../lib/format'
 import { Scene, type Marker, type SceneHandle } from './Scene'
 import { saveDataUrl } from './export/savePng'
 import { chainColors, beadAt, chainAt, FOCUS_REACH, focusRanges } from './structure'
 import { scoped } from '../lib/css'
-import sheet from './job.module.css'
+import sheet1 from './job.module.css'
+import sheet2 from './tracks/tracks-card.module.css'
 
-const cn = scoped(sheet)
+const cn = scoped(sheet1, sheet2)
 
 export type HoverInfo = { lines: string[]; x: number; y: number; index: number }
 
@@ -38,8 +40,13 @@ type Props = {
   focusSpan?: [number, number] | null
   toolbarStart?: ReactNode
   toolbarEnd?: ReactNode
+  /** The tracks of the job. The box at the pointer has the value of each on the bead. */
+  tracks?: Drawn[]
+  /** The track the model is coloured by, in place of the mode. */
+  paint?: Drawn | null
 }
 
+const NO_TRACKS: Drawn[] = []
 const MODES: [Mode, string][] = [
   ['elements', 'Promoters and enhancers'],
   ['position', 'Genomic position'],
@@ -48,7 +55,7 @@ const MODES: [Mode, string][] = [
 const NO_BEADS: number[] = []
 
 /** The 3D view of the Structure tab, with the toolbar, the coloured chain, the hover box, the legend and the caption. */
-export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd }: Props) {
+export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd, tracks = NO_TRACKS, paint = null }: Props) {
   const scene = useRef<SceneHandle>(null)
   const box = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<HoverInfo | null>(null)
@@ -74,10 +81,12 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
   const points = useMemo(() => structure.chain.map(([x, y, z]) => [x, y, z] as [number, number, number]), [structure])
   // Keyed on the numbers of the region. A parent passes a new array each render and a new colour
   // array would rebuild every tube of the chain on every hover.
-  const colors = useMemo(
-    () => chainColors(structure, annotations, region, mode, palette),
-    [structure, annotations, region[0], region[1], mode, palette], // eslint-disable-line react-hooks/exhaustive-deps
-  )
+  const colors = useMemo(() => {
+    if (!paint) return chainColors(structure, annotations, region, mode, palette)
+    // A bead the track says nothing about has the grey of plain chromatin, toned by its position.
+    const span = Math.max(region[1] - region[0], 1)
+    return structure.chain.map((p) => valueColour(paint, paint.track.values[beadAt(structure.beads, p[3])]) ?? chromatinAt(palette.chromatin, Math.min(1, Math.max(0, (p[3] - region[0]) / span))))
+  }, [structure, annotations, region[0], region[1], mode, palette, paint]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const describe = (i: number): string[] => {
     const k = beadAt(structure.beads, structure.chain[i][3])
@@ -90,11 +99,24 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
       const factors = [...new Set(anchor.loops.map((l) => l.factor))].join(' and ')
       lines.push(`${factors} anchor, ${anchor.loops.length} loop${anchor.loops.length === 1 ? '' : 's'}`)
     }
+    // The track the model is coloured by is first.
+    for (const d of [...tracks].sort((a, b) => Number(b === paint) - Number(a === paint))) lines.push(`${d.track.name}: ${valueText(d.track, d.track.values[k])}`)
     return lines
   }
 
-  const legend: [string, string][] =
-    mode === 'elements'
+  const painted: [string, string][] = !paint
+    ? []
+    : paint.track.kind === 'signal'
+      ? [['no data', palette.chromatin]]
+      : paint.track.kind === 'intervals'
+        ? [
+            [paint.track.name, paint.colour],
+            ['outside', palette.chromatin],
+          ]
+        : [...paint.track.states.map((s, i) => [s.name, paint.states[i]] as [string, string]), ['no state', palette.chromatin]]
+  const legend: [string, string][] = paint
+    ? painted
+    : mode === 'elements'
       ? [
           ['promoters', palette.promoter],
           ['enhancers', palette.enhancer],
@@ -117,7 +139,7 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
         {toolbarStart}
         <div className="segmented" role="group" aria-label="Colour by">
           {MODES.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={mode === id} onClick={() => onMode(id)}>
+            <button key={id} type="button" aria-pressed={!paint && mode === id} onClick={() => onMode(id)}>
               {label}
             </button>
           ))}
@@ -168,7 +190,14 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
             ))}
           </div>
         )}
-        <ul className={cn('view-legend')}>
+        <ul className={cn('view-legend')} aria-label={paint ? `Colours of ${paint.track.name}` : 'Colours'}>
+          {paint?.track.kind === 'signal' && paint.track.range && (
+            <li>
+              {formatValue(paint.track.range[0])}
+              <span className={cn('legend-ramp')} style={{ background: `linear-gradient(to right, ${rampAt(paint.colour, 0)}, ${rampAt(paint.colour, 0.5)}, ${rampAt(paint.colour, 1)})` }} />
+              {`${formatValue(paint.track.range[1])} ${paint.track.name}`}
+            </li>
+          )}
           {legend.map(([label, color]) => (
             <li key={label}>
               <span className={cn('swatch')} style={{ background: color }} />

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockApi } from '../test/api'
 import { checkCopy } from '../test/copy'
@@ -24,7 +25,9 @@ function renderTab(onOpenGenes = vi.fn()) {
   const summary = { ...SUMMARY_DONE, structures: 5, region: 'chr1:11500000-12600000' }
   return render(
     <QueryClientProvider client={client}>
-      <StructureTab api={jobApi('jobs', KEY)} summary={summary} selected={2} onOpenGenes={onOpenGenes} />
+      <MemoryRouter>
+        <StructureTab api={jobApi('jobs', KEY)} summary={summary} selected={2} onOpenGenes={onOpenGenes} />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }

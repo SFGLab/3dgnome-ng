@@ -17,7 +17,7 @@ const OPTIONS: [ChainId, string, string][] = [
   ],
 ]
 
-/** The chain of the model at the top of step 6, two cards. */
+/** The chain of the model at the top of step 7, two cards. */
 export function Chain({ value, onChange }: { value: ChainId; onChange: (c: ChainId) => void }) {
   return (
     <div className={cn('options two')} role="radiogroup" aria-label="Chain">

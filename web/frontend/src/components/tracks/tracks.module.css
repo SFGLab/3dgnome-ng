@@ -1,0 +1,163 @@
+.track-strip {
+  display: block;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+/* The swatches of the six colours a track takes. */
+.swatches {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.swatch-button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  outline: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.swatch-button[aria-checked='true'] {
+  outline: 2px solid var(--ink);
+}
+
+.track-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.track-entry.bad {
+  border-color: var(--promoter);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entry-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.name-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.name-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.colour-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.strip-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.state-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.state-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.state-key .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.link-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.link-row button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13px var(--font);
+  cursor: pointer;
+}
+
+.link-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.or {
+  margin: 0;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -2,7 +2,7 @@ import { Unanswered } from '../components/Unanswered'
 import { askedOf } from '../api'
 import { useQuery } from '@tanstack/react-query'
 import { Ruler } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Annotations, JobApi, Loop, Structure, Summary } from '../api'
 import type { Mode } from './colors'
 import { FindGene } from './FindGene'
@@ -14,6 +14,9 @@ import { DistanceCard } from './Measure'
 import { StructureView } from './StructureView'
 import { beadAt, solidSpan } from './structure'
 import { parseRegion } from '../lib/region'
+import { drawn } from '../components/tracks/palette'
+import { TrackRows } from './tracks/TrackRows'
+import { TracksCard } from './tracks/TracksCard'
 import { scoped } from '../lib/css'
 import sheet from './job.module.css'
 
@@ -64,7 +67,8 @@ type Props = {
 
 /**
  * The Structure tab. It has the selected structure in 3D, its loops in two dimensions under it,
- * measurement between two beads over the ensemble and the card of a selected gene or loop.
+ * measurement between two beads over the ensemble, the card of a selected gene or loop and the
+ * tracks of the job, which colour the model and are rows under the loops.
  */
 export function StructureTab({ api, summary, selected, gene: geneProp, enhancer = null, onGene, onOpenGenes = () => {}, loop: loopProp, onLoop }: Props) {
   const [mode, setMode] = useState<Mode>('elements')
@@ -82,6 +86,11 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
   const structure = useQuery(askedOf(api).structure(selected))
   const annotations = useQuery(askedOf(api).annotations())
   const genes = useQuery(askedOf(api).genes())
+  const tracks = useQuery(askedOf(api).tracks())
+  const drawnTracks = useMemo(() => (tracks.data ?? []).map(drawn), [tracks.data])
+  // The track the model is coloured by, in place of the mode of the colour bar.
+  const [paintId, setPaintId] = useState<string | null>(null)
+  const paint = drawnTracks.find((d) => d.track.id === paintId) ?? null
   const row = genes.data?.find((r) => r.gene === gene)
   const s = structure.data
   // A selected loop is its two anchors, the beads that hold the middles of its two ends.
@@ -110,7 +119,12 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         index={selected}
         total={summary.structures}
         mode={mode}
-        onMode={setMode}
+        onMode={(m) => {
+          setMode(m)
+          setPaintId(null)
+        }}
+        tracks={drawnTracks}
+        paint={paint}
         markers={markers}
         focusBeads={pair}
         onPickBead={pick}
@@ -125,6 +139,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
               loops={loops}
               genes={annotations.data.genes}
               enhancers={annotations.data.enhancers}
+              more={drawnTracks.length > 0 && <TrackRows tracks={drawnTracks} beads={s.beads} view={part ?? [region.start, region.end]} paint={paintId} onPaint={setPaintId} />}
               gene={gene ?? undefined}
               pickableGenes={new Set((genes.data ?? []).map((r) => r.gene))}
               onGene={(g) => {
@@ -168,6 +183,14 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         )}
         {row && <GeneCard row={row} chrom={region.chrom} onOpenGenes={onOpenGenes} marked={named && pair[1] !== row.enhancer_bead ? enhancer! : undefined} />}
         {!row && loop && <LoopCard loop={loop} />}
+        <TracksCard
+          api={api}
+          tracks={drawnTracks}
+          where={{ cell: summary.request.cell_type, region: summary.request.region }}
+          label={`${summary.request.cell_type} ${summary.region ?? summary.request.region}`}
+          paint={paintId}
+          onPaint={setPaintId}
+        />
       </div>
     </div>
   )

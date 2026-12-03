@@ -1,7 +1,7 @@
-import type { Entry } from './entry'
-import { OneFile, Rule } from './parts'
+import type { Entry } from '../../components/upload/entry'
+import { OneFile, Rule } from '../../components/upload/parts'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet)
 

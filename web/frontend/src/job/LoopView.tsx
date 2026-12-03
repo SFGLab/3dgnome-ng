@@ -1,5 +1,5 @@
 import { RefreshCw, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import type { Loop } from '../api'
 import { FeatureTracks } from '../components/FeatureTracks'
 import type { TrackGene } from '../components/packGenes'
@@ -47,6 +47,8 @@ type Props = {
   onGene?: (name: string | null) => void
   /** The names of the genes that can be asked for. */
   pickableGenes?: Set<string>
+  /** Rows drawn under the enhancers, the tracks of a job. */
+  more?: ReactNode
 }
 
 /**
@@ -55,7 +57,7 @@ type Props = {
  * region. The view only reports both. The genes and the enhancers of the region are tracks under
  * the loops, on the same stretch.
  */
-export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes }: Props) {
+export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes, more }: Props) {
   const [start, end] = region
   const width = Math.max(end - start, 1)
   const x = (p: number) => ((p - start) / width) * W
@@ -219,7 +221,7 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
           ))}
         <span className={cn('unit')}>{`${chrom}, Mb`}</span>
       </div>
-      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} />}
+      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} more={more} />}
     </div>
   )
 }
