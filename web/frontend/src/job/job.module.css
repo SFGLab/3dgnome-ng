@@ -457,7 +457,11 @@
   left: 14px;
   bottom: 14px;
   display: flex;
-  gap: 14px;
+  /* A track of many states has many entries. They wrap inside the view. */
+  flex-wrap: wrap;
+  max-width: calc(100% - 28px);
+  box-sizing: border-box;
+  gap: 6px 14px;
   margin: 0;
   padding: 6px 10px;
   list-style: none;
