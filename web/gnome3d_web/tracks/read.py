@@ -209,6 +209,9 @@ def read_bigwig(source: str, chrom: str, start: int, end: int) -> Window:
     """
     import pyBigWig  # noqa: PLC0415
 
+    # A build of pyBigWig without libcurl takes an address for the path of a file.
+    if source.startswith(("http://", "https://")) and not pyBigWig.remote:
+        raise TrackError("This server cannot read a bigWig from a link.", "Upload the file.")
     try:
         bw = pyBigWig.open(source)
     except RuntimeError as e:

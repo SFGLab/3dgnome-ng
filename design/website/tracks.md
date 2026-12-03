@@ -30,7 +30,10 @@ order of the bases they cover over the file, the largest first. A file may be gz
 ## Reading
 
 A track reaches the server as an upload up to `UPLOAD_MAX_MB` or as the link of a bigWig. A link is read by
-range requests through the proxy and the child process of `remote.py`, as a linked contact map is. The
+range requests through the proxy and the child process of `remote.py`, as a linked contact map is.
+pyBigWig opens a link through libcurl. The Linux wheel of pyBigWig on PyPI is built without libcurl,
+`pyBigWig.remote` is 0 in it. The image and the CI compile pyBigWig against libcurl, the build of the image
+stops when `pyBigWig.remote` is 0 and a server without it refuses a link with the advice to upload the file. The
 server keeps the part of the track inside the region of the request, the window, as arrays of starts,
 ends and values or state numbers in reference coordinates. A check without a region is refused with the
 step that sets it.

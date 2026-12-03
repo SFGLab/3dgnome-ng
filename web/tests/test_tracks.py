@@ -93,6 +93,17 @@ def test_a_bigwig_is_read_from_its_window(tmp_path: Path) -> None:
         read_bigwig(str(tmp_path / "not.bw"), "chr1", 0, 100)
 
 
+def test_a_build_without_libcurl_refuses_a_link(monkeypatch: pytest.MonkeyPatch) -> None:
+    import pyBigWig
+
+    from gnome3d_web.tracks.read import TrackError, read_bigwig
+
+    monkeypatch.setattr(pyBigWig, "remote", 0)
+    with pytest.raises(TrackError) as e:
+        read_bigwig("http://127.0.0.1:9/signal.bigWig", "chr1", 0, 100)
+    assert e.value.found == "This server cannot read a bigWig from a link." and e.value.fix == "Upload the file.", "the refusal states the case and the fix: " + str(e.value)
+
+
 def bigwig(path: Path) -> Path:
     """Writes a bigWig with the signal of BEDGRAPH on chr1."""
     import pyBigWig
