@@ -194,6 +194,22 @@ describe('the tracks of a job', () => {
     expect([body.get('name'), body.get('colour'), body.get('lo'), body.get('hi')]).toEqual(['CpG', '3', '0', '1.4'])
   })
 
+  it('offers no colour for a track of states and shows the states with the colours of the file', async () => {
+    const { container } = renderTab('p', [SIGNAL, STATES])
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
+    fireEvent.click(await within(card).findByRole('button', { name: 'Edit ChromHMM' }))
+    const editor = within(card).getByRole('group', { name: 'Edit ChromHMM' })
+    expect(within(editor).queryByRole('radiogroup')).not.toBeInTheDocument()
+    const key = within(editor).getByRole('list', { name: 'States' })
+    expect([...key.querySelectorAll('li')].map((li) => [li.textContent, (li.querySelector('.dot') as HTMLElement).style.background])).toEqual([['Quiet', 'rgb(127, 163, 42)'], ['Active', 'rgb(255, 0, 0)']])
+    // The mark of the row has a stripe for each state. The mark of a signal has the colour of its track.
+    expect(within(card).getByRole('radio', { name: /ChromHMM/ }).querySelector('.track-dot')!.className).toContain('striped')
+    expect(within(card).getByRole('radio', { name: /methylation/ }).querySelector('.track-dot')!.className).not.toContain('striped')
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit methylation' }))
+    expect(within(within(card).getByRole('group', { name: 'Edit methylation' })).getByRole('radiogroup', { name: 'Colour of methylation' })).toBeInTheDocument()
+    expect(checkCopy(container)).toEqual([])
+  })
+
   it('removes a track after a second step', async () => {
     const { fetched } = renderTab('p', [SIGNAL], [[/\/tracks\/track00001$/, () => [204, {}]]])
     const card = await screen.findByRole('region', { name: 'Colour the model by' })

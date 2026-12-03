@@ -193,7 +193,7 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
             ))}
           </div>
         )}
-        <ul className={cn('view-legend')} aria-label={paint ? `Colours of ${paint.track.name}` : 'Colours'}>
+        <ul className={cn(legend.length > 4 ? 'view-legend column' : 'view-legend')} aria-label={paint ? `Colours of ${paint.track.name}` : 'Colours'}>
           {paint?.track.kind === 'signal' && paint.track.range && (
             <li>
               {formatValue(paint.track.range[0])}

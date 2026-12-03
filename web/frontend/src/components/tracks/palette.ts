@@ -45,6 +45,17 @@ export function stateColours(states: TrackState[], slot: number): string[] {
   return states.map((s) => s.rgb ?? trackColour(next++))
 }
 
+/**
+ * Returns the background of the mark of a track in a list. A signal and intervals have the colour
+ * of the track. States have no colour of their own and the mark has a stripe for each of the
+ * first four.
+ */
+export function markOf(kind: Track['kind'], colour: string, states: string[]): string {
+  if (kind !== 'states' || states.length === 0) return colour
+  const shown = states.slice(0, 4)
+  return `linear-gradient(90deg, ${shown.map((c, i) => `${c} ${(i / shown.length) * 100}% ${((i + 1) / shown.length) * 100}%`).join(', ')})`
+}
+
 /** A track with the colours the page draws it in. */
 export type Drawn = { track: Track; colour: string; states: string[] }
 

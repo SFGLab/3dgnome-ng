@@ -6,9 +6,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { type ApiError, carryAnswers, changeTrack, type JobApi, removeTrack, type Track } from '../../api'
 import { recentJobs, rememberJob } from '../../myjobs/recent'
 import { MAX_TRACKS } from '../../components/tracks/entries'
-import { type Drawn, formatValue, kindText } from '../../components/tracks/palette'
+import { type Drawn, formatValue, kindText, markOf } from '../../components/tracks/palette'
 import { MODES, type Mode, readPalette } from '../colors'
-import { ColourChoice } from '../../components/tracks/TrackPicker'
+import { ColourChoice, StateKey } from '../../components/tracks/TrackPicker'
 import { AddTrackDialog } from './AddTrackDialog'
 import { scoped } from '../../lib/css'
 import sheet1 from '../job.module.css'
@@ -17,7 +17,7 @@ import sheet2 from './tracks-card.module.css'
 const cn = scoped(sheet1, sheet2)
 
 /** The fields of a track that its job lets a visitor change, with the removal of the track after a second step. */
-function TrackEditor({ url, track, onDone }: { url: string; track: Track; onDone: (changed: boolean) => void }) {
+function TrackEditor({ url, track, states, onDone }: { url: string; track: Track; states: string[]; onDone: (changed: boolean) => void }) {
   const [name, setName] = useState(track.name)
   const [colour, setColour] = useState(track.colour)
   const [lo, setLo] = useState(track.range ? String(track.range[0]) : '')
@@ -44,10 +44,18 @@ function TrackEditor({ url, track, onDone }: { url: string; track: Track; onDone
         Name
         <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
       </label>
-      <div className={cn('editor-row')}>
-        <span className={cn('track-sub')}>Colour</span>
-        <ColourChoice value={colour} onChange={setColour} label={`Colour of ${track.name}`} />
-      </div>
+      {/* States have the colours of their file. The editor shows them and offers no colour. */}
+      {track.kind === 'states' ? (
+        <div className={cn('editor-states')}>
+          <span className={cn('track-sub')}>The states and their colours, as the file gives them</span>
+          <StateKey names={track.states.map((s) => s.name)} colours={states} />
+        </div>
+      ) : (
+        <div className={cn('editor-row')}>
+          <span className={cn('track-sub')}>Colour</span>
+          <ColourChoice value={colour} onChange={setColour} label={`Colour of ${track.name}`} />
+        </div>
+      )}
       {signal && (
         <>
           <fieldset className={cn('range-fields')}>
@@ -205,14 +213,14 @@ export function TracksCard({
             <div key={t.id}>
               <div className={cn(`track-row${on ? ' on' : ''}`)}>
                 <button type="button" role="radio" aria-checked={on} className={cn('track-pick')} onClick={() => onPaint(t.id)}>
-                  <span className={cn('track-dot')} style={{ background: d.colour }} aria-hidden />
+                  <span className={cn(t.kind === 'states' ? 'track-dot striped' : 'track-dot')} style={{ background: markOf(t.kind, d.colour, d.states) }} aria-hidden />
                   <span className={cn('track-text')}>
                     <span className={cn('track-title')}>{t.name}</span>
                     <span className={cn('track-sub')}>{kindText(t)}</span>
                   </span>
                 </button>
                 {own && (
-                  <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title="Name, colour, scale and removal" onClick={() => setEditing(editing === t.id ? null : t.id)}>
+                  <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title={t.kind === 'signal' ? 'Name, colour, scale and removal' : t.kind === 'states' ? 'Name and removal' : 'Name, colour and removal'} onClick={() => setEditing(editing === t.id ? null : t.id)}>
                     <Pencil size={14} aria-hidden />
                   </button>
                 )}
@@ -221,6 +229,7 @@ export function TracksCard({
                 <TrackEditor
                   url={api.url}
                   track={t}
+                  states={d.states}
                   onDone={(changed) => {
                     setEditing(null)
                     if (changed) refresh()
@@ -240,7 +249,7 @@ export function TracksCard({
           </button>
         </>
       )}
-      {adding && <AddTrackDialog url={api.url} where={where} has={tracks.map((d) => d.track.colour)} hostedHas={tracks.flatMap((d) => (d.track.hosted ? [d.track.hosted] : []))} onAdded={added} onClose={() => setAdding(false)} />}
+      {adding && <AddTrackDialog url={api.url} where={where} has={tracks.filter((d) => d.track.kind !== 'states').map((d) => d.track.colour)} hostedHas={tracks.flatMap((d) => (d.track.hosted ? [d.track.hosted] : []))} onAdded={added} onClose={() => setAdding(false)} />}
     </section>
   )
 }

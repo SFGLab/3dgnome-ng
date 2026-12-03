@@ -1,6 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import type { TrackChoice } from '../components/tracks/entries'
-import { kindText, trackColour } from '../components/tracks/palette'
+import { kindText, markOf, stateColours, trackColour } from '../components/tracks/palette'
 import { scoped } from '../lib/css'
 import sheet from './model.module.css'
 
@@ -18,7 +18,7 @@ export function Tracks({ tracks, onOpen, onRemove }: { tracks: TrackChoice[]; on
       </p>
       {tracks.map((t, i) => (
         <div key={t.upload.id} className={cn('upload chosen own-table')}>
-          <span className={cn('track-dot')} style={{ background: trackColour(t.colour) }} aria-hidden />
+          <span className={cn('track-dot')} style={{ background: markOf(t.upload.track?.kind ?? 'signal', trackColour(t.colour), stateColours(t.upload.track?.states ?? [], t.colour)) }} aria-hidden />
           <span>{`${t.name || t.upload.name}, ${t.upload.track ? kindText({ kind: t.upload.track.kind, range: t.upload.track.range, states: t.upload.track.states }) : 'track'}`}</span>
           <button type="button" className="icon-button" aria-label={`Remove ${t.name || t.upload.name}`} onClick={() => onRemove(i)}>
             <X size={14} aria-hidden />

@@ -191,6 +191,17 @@
   border-radius: 3px;
 }
 
+/* The mark of a track of states, a stripe a state. A thin line keeps a white state apart from the card. */
+.track-dot.striped {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+.editor-states {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .track-text {
   display: flex;
   flex: 1;

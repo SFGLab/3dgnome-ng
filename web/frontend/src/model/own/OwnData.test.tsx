@@ -282,7 +282,8 @@ describe('Your own data dialog', () => {
     addTracks('methylation.bedGraph.gz', 'chromhmm.bed')
     const second = await screen.findByRole('group', { name: 'Track chromhmm.bed' })
     expect(await within(second).findByText('Quiet')).toBeInTheDocument()
-    expect(within(second).getByRole('radio', { name: 'green' })).toBeChecked()
+    // States have the colours of their file and the track has no colour to choose.
+    expect(within(second).queryByRole('radiogroup')).not.toBeInTheDocument()
     const first = screen.getByRole('group', { name: 'Track methylation.bedGraph.gz' })
     fireEvent.change(await within(first).findByLabelText('Name'), { target: { value: 'CpG methylation' } })
     fireEvent.click(within(first).getByRole('radio', { name: 'teal' }))
@@ -351,7 +352,7 @@ describe('Your own data dialog', () => {
     const row = await screen.findByRole('group', { name: 'Track Chromatin states, ChromHMM' })
     expect(await within(row).findByText('2 states from a BED file. 12 stretches are in the region.')).toBeInTheDocument()
     expect(within(row).getByLabelText('Name')).toHaveValue('Chromatin states, ChromHMM')
-    expect(within(row).getByRole('radio', { name: 'indigo' })).toBeChecked()
+    expect(within(row).queryByRole('radiogroup')).not.toBeInTheDocument()
     expect(within(screen.getByRole('group', { name: 'Tracks of GM12878' })).getByRole('button', { name: /Chromatin states, ChromHMM/ })).toBeDisabled()
     expect(within(screen.getByRole('group', { name: 'Tracks of GM12878' })).getByRole('button', { name: /CpG methylation, WGBS/ })).toBeEnabled()
     const sent = fetched.mock.calls.find(([u]) => String(u) === '/api/uploads/hosted')![1]!.body as FormData

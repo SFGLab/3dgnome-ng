@@ -35,7 +35,8 @@ export function useTrackEntries(where: { cell: string; region: string }, initial
   const follow = (name: string, size: number, work: () => Promise<UploadResult>, held?: HostedTrack) => {
     const key = next.current++
     setEntries((now) => {
-      const used = [...taken, ...now.map((e) => e.colour)]
+      // A track of states has the colours of its states and takes no colour from the others.
+      const used = [...taken, ...now.filter((e) => e.result?.track?.kind !== 'states').map((e) => e.colour)]
       // A track of the site keeps its own colour while no other track of the job has it.
       const colour = held && !used.includes(held.colour) ? held.colour : freeSlot(used)
       return [...now, { key, factor: '', name, size, label: held ? held.label : labelOf(name), colour, hosted: held?.id }]

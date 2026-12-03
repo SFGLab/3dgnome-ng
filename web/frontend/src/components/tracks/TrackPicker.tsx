@@ -22,6 +22,20 @@ export function ColourChoice({ value, onChange, label }: { value: number; onChan
   )
 }
 
+/** The states of a track, each a dot in its colour with its name. */
+export function StateKey({ names, colours }: { names: string[]; colours: string[] }) {
+  return (
+    <ul className={cn('state-key')} aria-label="States">
+      {names.map((name, i) => (
+        <li key={name}>
+          <span className={cn('dot')} style={{ background: colours[i] }} />
+          {name}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** One track of the picker: its file, its check, what the check found drawn over the region, its name and its colour. */
 function EntryRow({ entry, onChange, onRemove }: { entry: TrackEntry; onChange: (patch: Partial<TrackEntry>) => void; onRemove: () => void }) {
   const found = entry.result?.ok ? entry.result.track : null
@@ -48,24 +62,20 @@ function EntryRow({ entry, onChange, onRemove }: { entry: TrackEntry; onChange: 
             </p>
           )}
           {found.kind === 'states' && (
-            <ul className={cn('state-key')}>
-              {found.states.map((s, i) => (
-                <li key={s.name}>
-                  <span className={cn('dot')} style={{ background: stateColours(found.states, entry.colour)[i] }} />
-                  {s.name}
-                </li>
-              ))}
-            </ul>
+            <StateKey names={found.states.map((s) => s.name)} colours={stateColours(found.states, entry.colour)} />
           )}
           <div className={cn('entry-fields')}>
             <label className={cn('name-field')}>
               <span>Name</span>
               <input value={entry.label} maxLength={60} onChange={(e) => onChange({ label: e.target.value })} />
             </label>
-            <span className={cn('colour-field')}>
-              <span>Colour</span>
-              <ColourChoice value={entry.colour} onChange={(colour) => onChange({ colour })} label={`Colour of ${entry.label || entry.name}`} />
-            </span>
+            {/* States have the colours of their file. A track of states has no colour to choose. */}
+            {found.kind !== 'states' && (
+              <span className={cn('colour-field')}>
+                <span>Colour</span>
+                <ColourChoice value={entry.colour} onChange={(colour) => onChange({ colour })} label={`Colour of ${entry.label || entry.name}`} />
+              </span>
+            )}
           </div>
         </>
       )}

@@ -114,7 +114,10 @@ for one question. The bar showed no choice while a track was in use.
 
 A track row has the colour, the name and the kind with its range or its number of states. On a private job
 it has a button that opens the fields of the track: the name, the colour, the two ends of the colour scale
-and the removal, which takes a second step. Without a track the card says what a track is and has the
+and the removal, which takes a second step. A track of states has the colours of its states and no colour
+of its own. Its fields have the name, the states with their colours and the removal. Its mark in a list
+has a stripe for each of its first four states. The dialogs offer no colour for it and it takes no colour
+slot from the other tracks. Without a track the card says what a track is and has the
 button Add a track.
 
 - A signal is a ramp of one hue from light at the low end of its range to dark at the high end. The range
@@ -123,7 +126,8 @@ button Add a track.
 - Intervals colour the beads they touch. The rest is chromatin.
 - States colour each bead by its state.
 
-The legend of the model has the ramp with the two ends of the range and no data, or the states. The box at
+The legend of the model has the ramp with the two ends of the range and no data, or the states. A legend
+of more than four entries, the states of a track, is a column at the left side of the model. The box at
 the pointer has a line for each track with its value on the bead.
 
 Under the loops every track is a row below genes and enhancers, drawn from the values on the beads and

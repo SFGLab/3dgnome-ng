@@ -490,6 +490,15 @@
   z-index: 2;
 }
 
+/* A legend of many entries, the states of a track, is a column at the side of the model. */
+.view-legend.column {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 3px;
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+}
+
 .view-legend li {
   display: inline-flex;
   align-items: center;
