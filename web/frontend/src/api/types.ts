@@ -44,6 +44,11 @@ export type Contacts = Shapes['ContactMaps']
  * `shared_enhancers` that the two have.
  */
 export type Compare = Shapes['DistanceChanges']
+/** The listed pairs of places with their distances in two jobs, and the lines of the list that gave no pair. */
+export type PairChanges = Shapes['PairChanges']
+export type PairChange = Shapes['PairChange']
+/** The stretches of an intervals or states track. */
+export type TrackIntervals = Shapes['TrackIntervals']
 /** The enhancer to promoter distance of one gene in each structure of two jobs. */
 export type GeneDistances = Shapes['GeneDistances']
 /**

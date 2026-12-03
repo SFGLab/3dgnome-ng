@@ -217,7 +217,7 @@ describe('Compare', () => {
     expect(screen.getByRole('region', { name: 'Change of TNFRSF8' })).toHaveTextContent('8.0 times lower expression in the other job')
     // The tables are two tabs. The 3D distance is shown first.
     const tabs = screen.getByRole('tablist', { name: 'Tables of the comparison' })
-    expect(within(tabs).getAllByRole('tab').map((x) => x.textContent)).toEqual(['3D distance 1', 'Expression 3'])
+    expect(within(tabs).getAllByRole('tab').map((x) => x.textContent)).toEqual(['3D distance 1', 'Expression 3', 'Your pairs 0'])
     expect(screen.queryByRole('table', { name: 'Changes in expression' })).toBeNull()
     fireEvent.click(within(tabs).getByRole('tab', { name: 'Expression 3' }))
     expect(screen.queryByRole('table', { name: 'Changes in enhancer to promoter distance' })).toBeNull()

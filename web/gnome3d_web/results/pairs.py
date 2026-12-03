@@ -74,6 +74,9 @@ def parse(text: str, tss: dict[str, tuple[str, int]]) -> tuple[list[tuple[int, P
                 name = w[6] if len(w) > 6 and _whole(w[6]) is None else ""
             elif len(w) >= 2:
                 first, second, name = _place(w[0], tss), _place(w[1], tss), " ".join(w[2:])
+                # A pair without a name that has a gene is shown by the words of its two places.
+                if not name and not (_REGION.fullmatch(w[0]) and _REGION.fullmatch(w[1])):
+                    name = f"{w[0]} to {w[1]}"
             else:
                 raise NoPlace("A line has two places")
         except NoPlace as e:

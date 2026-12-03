@@ -26,6 +26,7 @@ def test_a_line_is_two_places_and_a_name() -> None:
         (6, ("chr1", 1), ("chr1", 7), ""),
     ], "a gene is its TSS, a region its middle, a BEDPE line its two regions and a count in column seven no name: " + str(pairs)
     assert skipped == [], "comments and empty lines are no lines of the list"
+    assert [name for _, _, _, name in parse("ALPHA BETA\nalpha chr1:5\nchr1:5 chr1:9\n", TSS)[0]] == ["ALPHA to BETA", "alpha to chr1:5", ""], "a pair without a name that has a gene is shown by its two places"
     pairs, skipped = parse("NOPE chr1:5\nonly\nchr1:9-3 chr1:5\n", TSS)
     assert pairs == [] and [(s["line"], s["reason"]) for s in skipped] == [
         (1, "NOPE is neither a position, as chr1:12,063,000, nor a gene of the cell type."),

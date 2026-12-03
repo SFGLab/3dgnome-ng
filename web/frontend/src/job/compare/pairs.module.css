@@ -1,0 +1,124 @@
+/* The list of pairs of a visitor under the comparison of two jobs. */
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.pairs.embedded {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pairs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pairs-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pairs-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pairs-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.pairs-tools,
+.pairs-run,
+.pairs-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pairs-tools :global(.action),
+.pairs-track :global(.action),
+.pairs-run :global(.action) {
+  cursor: pointer;
+  font: 500 12.5px var(--font);
+  color: var(--ink);
+}
+
+.pairs-run :global(.action).dark {
+  color: var(--bg);
+}
+
+.pairs-run :global(.action):disabled,
+.pairs-track :global(.action):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pairs-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pairs-track label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pairs-track select,
+.pairs-track input {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pairs-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pairs-note.bad {
+  color: var(--promoter);
+}
+
+.pairs-skipped ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pairs-skipped :global(.mono) {
+  color: var(--ink);
+}

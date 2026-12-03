@@ -170,6 +170,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
           <DistanceCard
             d={distance.data}
             current={selected}
+            list={{ url: api.url, chrom: region.chrom, name: row ? `${row.gene} to its enhancer` : loop ? `${loop.factor} loop` : '' }}
             labels={
               row
                 ? [`${row.gene} TSS, ${region.chrom}:${bp(distance.data.a.bp)}`, `enhancer, ${region.chrom}:${bp(distance.data.b.bp)}`]

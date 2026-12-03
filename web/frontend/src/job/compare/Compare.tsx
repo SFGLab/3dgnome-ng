@@ -2,8 +2,10 @@ import { Unanswered } from '../../components/Unanswered'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { recentJobs } from '../../myjobs/recent'
-import { askedOf, compareExpression, compareJobs, jobApi, type JobApi, type Summary } from '../../api'
+import { askedOf, compareExpression, compareJobs, jobApi, type JobApi, type PairChange, type Summary } from '../../api'
 import { CompareResults } from './CompareResults'
+import { PairsSection } from './PairsSection'
+import { usePairCount } from './usePairCount'
 import { sideNames } from './names'
 import { makeCameraLink } from '../cameraLink'
 import { parseJobUrl } from '../../routes'
@@ -47,6 +49,9 @@ export function Compare({
     onOther?.(o ? `/${o.kind}/${o.key}` : null)
   }
   const [linked, setLinked] = useState(true)
+  // A pair of the visitor's list that is marked in both structures, in place of a gene.
+  const [pickedPair, setPickedPair] = useState<PairChange | null>(null)
+  const pairCount = usePairCount(api.url)
   const link = useMemo(makeCameraLink, [])
   const otherApi = useMemo(() => (other ? jobApi(other.kind, other.key) : null), [other])
   const otherSummary = useQuery({ queryKey: ['summary', otherApi?.base], queryFn: () => otherApi!.summary(), enabled: !!otherApi })
@@ -101,7 +106,17 @@ export function Compare({
         </button>
       </div>
       <div className={cn('compare-panels')}>
-        <Panel api={api} label="this job" structure={selected} gene={gene} enhancer={enhancer} link={linked ? link : undefined} linkId="a" pair={chosen ? { bead: chosen.enhancer_bead_a, ...chosen.a } : absent} />
+        <Panel
+          api={api}
+          label="this job"
+          structure={selected}
+          gene={gene}
+          enhancer={enhancer}
+          link={linked ? link : undefined}
+          linkId="a"
+          pair={chosen ? { bead: chosen.enhancer_bead_a, ...chosen.a } : absent}
+          places={pickedPair ? { a: pickedPair.a_bp, b: pickedPair.b_bp, ...pickedPair.a } : null}
+        />
         {otherApi && otherPicks.isPending ? (
           <div className={cn('compare-panel')}>
             <div className={cn('view-box compare-box')} aria-busy="true" />
@@ -117,6 +132,7 @@ export function Compare({
             link={linked ? link : undefined}
             linkId="b"
             pair={chosen ? { bead: chosen.enhancer_bead_b, ...chosen.b } : absent}
+            places={pickedPair ? { a: pickedPair.a_bp, b: pickedPair.b_bp, ...pickedPair.b } : null}
             choices={choices}
             onPick={pick}
           />
@@ -139,8 +155,17 @@ export function Compare({
           expression={expressed.data}
           expressionState={bothExpressed ? (expressed.isPending ? 'wait' : expressed.isError ? (expressed.error as Error).message : '') : summary.expression || otherSummary.data.expression ? 'one' : ''}
           gene={gene}
-          onGene={onGene}
+          onGene={(g) => {
+            setPickedPair(null)
+            onGene?.(g)
+          }}
+          pairs={<PairsSection key={otherApi.url} api={api} other={otherApi} names={sideNames(summary, otherSummary.data)} gene={gene} picked={pickedPair} onPick={setPickedPair} embedded />}
+          pairCount={pairCount}
         />
+      )}
+      {/* Two jobs with no gene in common have no table of genes. The list of pairs is then on its own. */}
+      {cmp.data && cmp.data.rows.length === 0 && otherApi && otherSummary.data && (
+        <PairsSection key={otherApi.url} api={api} other={otherApi} names={sideNames(summary, otherSummary.data)} gene={gene} picked={pickedPair} onPick={setPickedPair} />
       )}
     </div>
   )

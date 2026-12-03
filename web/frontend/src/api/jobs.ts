@@ -1,7 +1,7 @@
 /** The routes of a job page and of the comparison of two jobs. */
 import { served } from '../base'
 import { call, callText, posted, query as q } from './http'
-import type { Annotations, Compare, Contacts, Distance, ExpressionCompare, GeneDistances, GeneRow, Loop, Picks, Structure, Summary, Track, TrackAdded } from './types'
+import type { Annotations, Compare, Contacts, Distance, ExpressionCompare, GeneDistances, GeneRow, Loop, PairChanges, Picks, Structure, Summary, Track, TrackAdded, TrackIntervals } from './types'
 
 /**
  * Returns the whole of a symmetric map from the form the server sends, each pair of bins once. Row
@@ -67,5 +67,11 @@ const pair = (a: string, b: string, shared: boolean, more: Record<string, string
 export const compareJobs = (a: string, b: string, shared = false) => call<Compare>(`/api/compare?${pair(a, b, shared)}`)
 /** Returns the enhancer to promoter distance of one gene in each structure of two jobs. */
 export const compareGene = (a: string, b: string, gene: string, shared = false) => call<GeneDistances>(`/api/compare/gene?${pair(a, b, shared, { gene })}`)
+
+/** Returns the distance of each pair of places of a list in the structures of two jobs. */
+export const comparePairs = (a: string, b: string, text: string) => call<PairChanges>('/api/compare/pairs', posted({ a, b, text }))
+
+/** Returns the stretches of an intervals or states track of a private job. */
+export const trackIntervals = (url: string, id: string) => call<TrackIntervals>(`/api${url}/tracks/${id}/intervals`)
 
 export const compareExpression = (a: string, b: string, shared = false) => call<ExpressionCompare>(`/api/compare/expression?${pair(a, b, shared)}`)
