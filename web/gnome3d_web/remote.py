@@ -72,7 +72,7 @@ def _checked(host: str, port: int) -> list[str]:
         raise RemoteError(f"{host} does not resolve.", "Check the address of the link.") from e
     for a in addrs:
         if not ipaddress.ip_address(a).is_global:
-            raise RemoteError(f"{host} is a private address.", "Give a link the public internet reaches.")
+            raise RemoteError(f"{host} is a private address.", "Give a link that can be reached from the public internet.")
     return addrs
 
 
@@ -148,7 +148,7 @@ def check_link(url: str, allow_private: bool) -> str:
         raise RemoteError("The link must start with http or https.", "Give the web address of the file, for example a 4DN, ENCODE or GEO download link.")
     kind = next((k for k in KINDS if u.path.lower().endswith(k)), None)
     if kind is None:
-        raise RemoteError("The link must point to a .hic or .mcool file.", "A BEDPE of the region goes in through BEDPE of the region.")
+        raise RemoteError("The link must point to a .hic or .mcool file.", "Upload a BEDPE file with the option BEDPE of the region.")
     if not allow_private:
         _public(url)
     return kind
@@ -172,7 +172,7 @@ def probe(url: str, allow_private: bool, timeout: float = HEAD_SECONDS) -> tuple
             if r.status != 206 or "/" not in span:
                 raise RemoteError(
                     f"{_host(url)} does not answer range requests",
-                    "The server would have to download the whole file. Host the file where range requests work, or choose Local .hic file and the page reads your region in the browser.",
+                    "The server would have to download the whole file. Host the file where range requests work, or choose Local .hic file. The page then reads your region in the browser.",
                 )
             total = span.rsplit("/", 1)[1]
             if not total.isdigit():

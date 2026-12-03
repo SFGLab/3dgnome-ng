@@ -74,7 +74,7 @@ const SKETCHES: Record<string, { text: string; before?: ReactNode; after?: React
     ),
   },
   'anchor:Background spring': {
-    text: 'Holds two nearby anchors without a loop at the distance the law gives for their separation.',
+    text: 'Keeps two nearby anchors without a loop at the distance that the distance law gives for their separation.',
     before: <Chain open anchors="all" hot={[1, 2]} pts={[[8, 56], [39, 40], [49, 46], [82, 28]]} />,
     after: (
       <>
@@ -85,7 +85,7 @@ const SKETCHES: Record<string, { text: string; before?: ReactNode; after?: React
     ),
   },
   'anchor:Window size': {
-    text: 'Keeps the anchors of a genomic window as spread out as the law gives for its length.',
+    text: 'Keeps the anchors of a genomic window as spread out as the distance law gives for its length.',
     before: (
       <>
         <circle className="sk-mark" cx={45} cy={42} r={25} />

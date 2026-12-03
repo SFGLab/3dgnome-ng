@@ -319,7 +319,7 @@ export function VariantsDialog(props: {
         )}
       </div>
       <footer className="dialog-foot">
-        <p className={cn('foot-note')}>The haplotype of a phased genotype decides which variants apply. An unphased variant goes to the first haplotype.</p>
+        <p className={cn('foot-note')}>For a phased genotype, the haplotype that you choose decides the variants that are applied. An unphased variant is applied to the first haplotype.</p>
         <button type="button" className="secondary" onClick={onClose}>
           Cancel
         </button>

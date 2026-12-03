@@ -26,7 +26,7 @@ export function GeneCard({ row, chrom, onOpenGenes, marked }: { row: GeneRow; ch
         <dt>Range over structures</dt>
         <dd>{`${row.min.toFixed(1)} to ${row.max.toFixed(1)}`}</dd>
         <dt>Loop between them</dt>
-        <dd>{row.joined_by ? `${row.joined_by} loop` : row.promoter_loops ? `none, the promoter anchors ${row.promoter_loops} loops` : 'none'}</dd>
+        <dd>{row.joined_by ? `${row.joined_by} loop` : row.promoter_loops ? `none, the promoter is an anchor of ${row.promoter_loops} loop${row.promoter_loops === 1 ? '' : 's'}` : 'none'}</dd>
       </dl>
       {marked !== undefined && (
         <p className={cn('card-text')}>{`B in the structure marks the enhancer of the example, at ${chrom}:${bp(marked)}. The numbers of this card are for the nearest enhancer of the gene.`}</p>

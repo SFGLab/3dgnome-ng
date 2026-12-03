@@ -171,7 +171,7 @@ describe('Structural variants dialog', () => {
   it('keeps to the writing rules', async () => {
     const { container } = renderDialog()
     await screen.findByRole('table')
-    expect(screen.getByText('The haplotype of a phased genotype decides which variants apply. An unphased variant goes to the first haplotype.')).toBeInTheDocument()
+    expect(screen.getByText('For a phased genotype, the haplotype that you choose decides the variants that are applied. An unphased variant is applied to the first haplotype.')).toBeInTheDocument()
     expect(checkCopy(container)).toEqual([])
   })
 })

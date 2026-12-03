@@ -95,7 +95,7 @@ def check_loops(path: Path, region: tuple[str, int, int] | None) -> Check:
     if inter:
         tail.append(f"{_n(inter, 'loop', 'loops')} between chromosomes {'is' if inter == 1 else 'are'} skipped")
     if long:
-        tail.append(f"{_n(long, 'loop', 'loops')} longer than 1 Mb {'goes' if long == 1 else 'go'} to the coarse contact map")
+        tail.append(f"{_n(long, 'loop', 'loops')} longer than 1 Mb {'is' if long == 1 else 'are'} counted in the coarse contact map instead")
     if tail:
         parts.append(" and ".join(tail) + ".")
     return Check(True, " ".join(parts))
@@ -171,7 +171,7 @@ def check_expression(path: Path) -> Check:
     samples = list(table.data.columns)
     whole = bool((table.data >= 0).all().all() and (table.data == table.data.round()).all().all())
     by = "Ensembl id" if table.key == "gene_id" else "name"
-    values = "Its values are whole numbers, as read counts are." if whole else "Its values are not whole numbers and are read as normalised."
+    values = "Its values are whole numbers, as read counts are." if whole else "Its values are not whole numbers and are treated as normalised values."
     return Check(True, f"{_n(len(table.data), 'gene', 'genes')} by {by} and {_n(len(samples), 'sample', 'samples')}. {values}", samples=samples, counts=whole)
 
 

@@ -14,7 +14,7 @@ from .shapes import SharedList
 from .store import MAX_BODY, normalise
 
 BAD_CODE = "A sync code has 16 letters and digits, like K7M2-9QXD-4THP-W3RZ."
-NO_LIST = "No list has this code. Compare it with the computer that shows it."
+NO_LIST = "No list has this code. Check it against the computer that shows it."
 router = APIRouter(responses=REFUSALS)
 
 

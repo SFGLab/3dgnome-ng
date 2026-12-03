@@ -281,7 +281,7 @@ def test_a_table_by_ensembl_id_and_a_table_by_name_are_compared_by_name(tmp_path
         expression.write_job(job, read, cols, {"source": job.name, "label": job.name, "kind": "counts", "unit": ""})
     assert expression.job_meta(a)["key"] == "name" and expression.job_meta(b)["key"] == "gene_id", "the two tables name their genes in two ways"
     refused = expression.contrast(a, b, tmp_path / "cache")
-    assert refused["mode"] == "none" and "Ensembl id and the other by name" in refused["reason"], "without the names of the ids the two are not compared"
+    assert refused["mode"] == "none" and "Ensembl id and the other by gene name" in refused["reason"], "without the names of the ids the two are not compared"
     names = {i: n for n, i in ids.items()}
     out = expression.contrast(a, b, tmp_path / "cache", lambda: names)
     assert out["mode"] in ("deseq2", "ratio") and out["key"] == "name", "with the names of the ids they are compared by name: " + str(out["mode"])

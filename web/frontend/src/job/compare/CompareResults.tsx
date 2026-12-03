@@ -58,7 +58,7 @@ export function CompareResults({
   // The open figures. Undefined is the figure the view starts with.
   const [opened, setOpened] = useState<Fig[] | undefined>(undefined)
   const [A, B] = names
-  const against = `${B} against ${A}`
+  const against = `${B} compared with ${A}`
   const pick = (name: string) => onGene?.(name === gene ? null : name)
   const row = cmp.rows.find((r) => r.gene === gene)
   const expressed = expression && expression.mode !== 'none' && expression.rows.length > 0 ? expression : null
@@ -143,7 +143,7 @@ export function CompareResults({
           <p className={cn('compare-note')}>
             {cmp.shared
               ? `Each gene is measured to its nearest enhancer among the ${cmp.shared_enhancers} that both jobs have.`
-              : `Each job measures a gene to its own nearest enhancer. ${cmp.differ} of ${cmp.rows.length} genes have another enhancer in ${B} than in ${A}.`}
+              : `Each job measures a gene to its own nearest enhancer. ${cmp.differ} of ${cmp.rows.length} genes have a different nearest enhancer in ${B} than in ${A}.`}
           </p>
         )}
         {shown === 'pairs' ? null : shown === 'distance' ? (
@@ -190,7 +190,7 @@ export function CompareResults({
               <BoxPlot gene={row.gene} names={names} a={one.data.a} b={one.data.b} />
             ) : (
               <p className={cn('figure-empty')}>
-                {row ? (one.isError ? one.error.message : 'Loading the distances.') : 'Select a gene in a table or a plot for the box plot of its distance in the structures of the two jobs.'}
+                {row ? (one.isError ? one.error.message : 'Loading the distances.') : 'Select a gene in a table or a plot to see the box plot of its distance in the structures of the two jobs.'}
               </p>
             )}
           </Figure>
@@ -217,7 +217,7 @@ export function CompareResults({
           {expressed && volcano && (
             <Figure title="Volcano plot of the change of expression" file="expression_volcano" open={open.includes('volcano')} onToggle={() => toggle('volcano')}>
               <Frame
-                label={`Volcano plot of ${tested.length} genes of the region among the genes of the test`}
+                label={`Volcano plot of the ${tested.length} genes of the region that are in the test`}
                 xr={[-vx, vx]}
                 yr={[0, top]}
                 xTitle={`Expression, log2 of ${B} over ${A}`}
@@ -277,8 +277,8 @@ export function CompareResults({
               )}
               <p className={cn('card-text')}>
                 {expressed.rho !== null
-                  ? `Of the change of expression with the change of distance over ${expressed.rows.length} genes, ${against}.`
-                  : `${expressed.rows.length} genes have expression in both jobs. Five or more give a rank correlation.`}{' '}
+                  ? `The correlation is between the change of expression and the change of distance of ${expressed.rows.length} genes, ${against}.`
+                  : `${expressed.rows.length} genes have expression in both jobs. A rank correlation needs five genes or more.`}{' '}
                 {expressed.mode === 'deseq2' ? 'Tested with DESeq2.' : expressed.reason}
               </p>
             </section>
@@ -289,7 +289,7 @@ export function CompareResults({
                 ? 'Comparing the expression of the two jobs.'
                 : expressionState === 'one'
                   ? 'One of the two jobs has no expression data. Both need it for a comparison of expression.'
-                  : expressionState || (expression?.mode === 'none' ? expression.reason : 'The two jobs share no gene with expression in both.')}
+                  : expressionState || (expression?.mode === 'none' ? expression.reason : 'No gene has expression in both jobs.')}
             </p>
           )}
         </div>

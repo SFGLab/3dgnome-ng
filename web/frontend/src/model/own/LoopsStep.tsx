@@ -26,7 +26,7 @@ export function LoopsStep({
 }) {
   return (
     <div className={cn('own-tab')}>
-      <Rule text="One BEDPE file per factor. The first factor is read as CTCF and its loops get the motif orientation term." columns="chr1 start1 end1 chr2 start2 end2 count" />
+      <Rule text="Upload one BEDPE file per factor. The first factor is treated as CTCF and its loops get the motif orientation term." columns="chr1 start1 end1 chr2 start2 end2 count" />
       {loops.map((l, i) => (
         <div key={l.key} className={cn(`factor-row${l.failure || l.result?.ok === false ? ' bad' : ''}`)} role="group" aria-label={`Loops of factor ${i + 1}`}>
           <div className={cn('row-head')}>

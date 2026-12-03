@@ -52,7 +52,7 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
         vcf = upload_store.data_file(upload_store.usable(uploads, fields["vcf_upload"], "vcf", "vcf_upload"))
     if cell_type == "own":
         if not own_dirs.get("loops") and not own_dirs.get("loops_from"):
-            raise Refused("Your own data needs loops, uploaded or a listed set.", "loops")
+            raise Refused("Your own data needs loops. Upload them or choose a listed set.", "loops")
         if "contacts" not in own_dirs:
             raise Refused("Your own data needs contacts, as .hic, .mcool or BEDPE.", "contacts")
         base = own_dirs.get("loops_from") or next(iter(catalog.cell_types))
@@ -70,7 +70,7 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
     if chain not in CHAINS:
         raise Refused(f"unknown chain {chain!r}. It is {' or '.join(CHAINS)}.", "chain")
     if chain == "uniform" and not site.config.get().features["uniform_chain"]:
-        raise Refused("The chain of one bead per kilobase is not turned on on this server. Ask for the chain anchors.", "chain")
+        raise Refused("The chain of one bead per kilobase is not available on this server. Use the chain of loop anchors.", "chain")
     try:
         r = parse_region(fields.get("region", ""), catalog.cell_types[base].genes(), site.max_span())
     except RegionError as e:

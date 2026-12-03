@@ -23,7 +23,7 @@ const STORED: [string, string, string][] = [
 /** The privacy notice, with the data the site stores, its place, its retention and the rights under the GDPR. */
 export function Privacy() {
   return (
-    <DocPage title="Privacy" sections={SECTIONS} lead={<>This notice says what the site stores about you and your data, for how long and what your rights are under the General Data Protection Regulation of the EU, the GDPR.</>}>
+    <DocPage title="Privacy" sections={SECTIONS} lead={<>This notice explains what the site stores about you and your data and for how long. It also lists your rights under the General Data Protection Regulation of the EU, the GDPR.</>}>
 
       <section id="short">
         <h2>In short</h2>
@@ -69,7 +69,7 @@ export function Privacy() {
       <section id="genetic">
         <h2>Genetic data</h2>
         <p>
-          A VCF of a person holds genetic data, a special category under the GDPR. Upload such a file only if you have the right to process it and prefer a file without a link to an identified person. The site reads the file to build your job and for nothing else and deletes it with the job
+          A VCF of a person contains genetic data, which is a special category under the GDPR. Upload such a file only if you have the right to process it. Prefer a file that cannot be linked to an identified person. The site reads the file only to build your job and deletes it with the job
           after 14 days.
         </p>
       </section>

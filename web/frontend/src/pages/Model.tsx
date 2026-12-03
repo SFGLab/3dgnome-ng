@@ -151,7 +151,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
         )}
         {source && sourceJob.isError && (
           <p className={cn('filled-from')} role="alert">
-            The job of this link was not found and the form is not filled.
+            The job of this link was not found. The form was not filled in.
           </p>
         )}
         <Step n={1} title="Cell type and region">

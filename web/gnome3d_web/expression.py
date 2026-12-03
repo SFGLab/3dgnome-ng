@@ -116,7 +116,7 @@ def check_counts(table: Table, columns: list[str], name: str) -> None:
     part = table.data[columns]
     if (part < 0).any().any() or not np.allclose(part.to_numpy(), np.round(part.to_numpy())):
         raise ExpressionError(
-            f"{name} holds values that are not whole numbers. Read counts are whole numbers. Upload the counts, or state that the table is normalised."
+            f"{name} has values that are not whole numbers. Read counts are whole numbers. Upload the counts, or state that the table is normalised."
         )
 
 
@@ -273,12 +273,12 @@ def contrast(a: Path, b: Path, cache: Path, names: Callable[[], dict[str, str]] 
         return {**base, "mode": "none", "reason": "One job has read counts and the other normalised values. The two cannot be compared."}
     mixed = ma["key"] != mb["key"]
     if mixed and names is None:
-        return {**base, "mode": "none", "reason": "One table names its genes by Ensembl id and the other by name."}
+        return {**base, "mode": "none", "reason": "One table lists its genes by Ensembl id and the other by gene name."}
     if mixed:
         base["key"] = "name"
     counts = ma["kind"] == "counts"
     if not counts and (ma.get("source"), ma.get("unit")) != (mb.get("source"), mb.get("unit")):
-        return {**base, "mode": "none", "reason": "The normalised values of the two jobs come from two sources with units of their own."}
+        return {**base, "mode": "none", "reason": "The normalised values of the two jobs come from two sources with different units."}
     digest = hashlib.sha256((a / TABLE).read_bytes() + b"|" + (b / TABLE).read_bytes() + (b"|by name" if mixed else b"")).hexdigest()[:24]
     kept = cache / f"{digest}.json"
     if kept.is_file():

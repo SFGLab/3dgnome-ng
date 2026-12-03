@@ -81,7 +81,7 @@ describe('Model a region page', () => {
     const { container } = renderModel()
     const field = await screen.findByLabelText('Region, chr:start-end or a gene name')
     fireEvent.change(field, { target: { value: 'chr11:37,615,000-71,922,000' } })
-    expect(await screen.findByRole('status')).toHaveTextContent('This region is 34.3 Mb long and a job takes 20 Mb at most. Drag an edge inwards to shorten it.')
+    expect(await screen.findByRole('status')).toHaveTextContent('This region is 34.3 Mb long. A job can cover up to 20 Mb. Drag an edge inwards to shorten the region.')
     // The line under the loops is the one message. The field is marked and does not repeat it.
     expect(screen.queryByText(/over the 20,000,000 bp limit/)).toBeNull()
     expect(container.querySelector('.region-input')).toHaveClass('error')
@@ -139,7 +139,7 @@ describe('Model a region page', () => {
     await waitFor(() => expect(screen.getByLabelText('Region, chr:start-end or a gene name')).toHaveValue('TNFRSF8'))
     first.unmount()
     renderModel(`/model?from=${encodeURIComponent('/jobs/gone000000000000')}`)
-    expect(await screen.findByText('The job of this link was not found and the form is not filled.')).toBeInTheDocument()
+    expect(await screen.findByText('The job of this link was not found. The form was not filled in.')).toBeInTheDocument()
     // A link that is not a job of this site asks for nothing.
     expect(screen.getByLabelText('Region, chr:start-end or a gene name')).toHaveValue('')
   })
@@ -161,7 +161,7 @@ describe('Model a region page', () => {
     expect(screen.queryByText(/is of a lymphoblastoid cell line/)).toBeNull()
     // A person's lymphoblastoid line beside another cell type gets a warning when it is chosen.
     fireEvent.click(within(group).getByRole('radio', { name: /MAGE of HG00512/ }))
-    expect(screen.getByText('This RNA-seq is of a lymphoblastoid cell line. GM12878 is another cell type and its expression differs.')).toBeInTheDocument()
+    expect(screen.getByText('This RNA-seq was measured on a lymphoblastoid cell line. GM12878 is a different cell type and its expression differs.')).toBeInTheDocument()
     fireEvent.click(within(group).getByRole('radio', { name: /ENCODE RNA-seq/ }))
     expect(screen.queryByText(/is of a lymphoblastoid cell line/)).toBeNull()
     expect(checkCopy(container)).toEqual([])

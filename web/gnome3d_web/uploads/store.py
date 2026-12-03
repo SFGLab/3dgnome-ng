@@ -35,7 +35,7 @@ def store(stream: BinaryIO, name: str, kind: str, root: Path, cap: int, extra: d
             while chunk := stream.read(CHUNK):
                 size += len(chunk)
                 if size > cap:
-                    raise UploadTooLarge(f"{name} is more than {cap // (1 << 20)} MB, the largest upload this server takes")
+                    raise UploadTooLarge(f"{name} is larger than {cap // (1 << 20)} MB, the largest upload that this server accepts")
                 out.write(chunk)
     except UploadTooLarge:
         shutil.rmtree(d)

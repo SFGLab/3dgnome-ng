@@ -68,7 +68,7 @@ describe('GenesTab', () => {
     renderTab({ rows: [{ ...GENES[1], gene: 'CYB561D1', linear_bp: 352, joined_by: '', promoter_loops: 21 }] })
     const cells = within(screen.getAllByRole('row')[1]).getAllByRole('cell')
     expect(cells[2].textContent).toBe('352 bp')
-    expect(cells[5].textContent).toBe('none, the promoter anchors 21 loops')
+    expect(cells[5].textContent).toBe('none, the promoter is an anchor of 21 loops')
   })
 
   it('filters by name and by the loop joining the pair', () => {
@@ -78,7 +78,7 @@ describe('GenesTab', () => {
     fireEvent.change(screen.getByPlaceholderText('Filter genes'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Joined by a loop' }))
     expect(names()).toEqual(['DHRS3', 'NPPA', 'TNFRSF8'])
-    fireEvent.click(screen.getByRole('button', { name: 'Joined by RNAPII only' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Joined by an RNAPII loop only' }))
     expect(names()).toEqual(['TNFRSF8'])
   })
 

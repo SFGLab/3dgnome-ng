@@ -60,7 +60,7 @@ export function ContactsStep({
   const span = region ? `${region.chrom}:${region.start}-${region.end}` : 'chr1:11500000-12600000'
   return (
     <div className={cn('own-tab')}>
-      <Rule text={`A contact map at 25 kb is used for the contacts between loops. The server reads only the bins of your region, up to ${maxMb} Mb and thins a deep map to the density the cell type maps use.`} />
+      <Rule text={`A contact map at 25 kb is used for the contacts between loops. The server reads only the bins of your region, up to ${maxMb} Mb. It downsamples a deep map to the read density of the hosted maps.`} />
       <div className={cn('routes')} role="radiogroup" aria-label="Contact map from">
         {ROUTES.map(([id, title, sub, Icon]) => (
           <button key={id} type="button" role="radio" aria-checked={route === id} className={cn('route')} onClick={() => setRoute(id)}>
@@ -97,7 +97,7 @@ export function ContactsStep({
             </button>
           </div>
           <p className={cn('hint')}>
-            The server must answer range requests. 4DN, ENCODE, GEO and S3 links do. The file is not copied and the server keeps only the bins of your region.
+            The host of the file must support range requests. 4DN, ENCODE, GEO and S3 links do. The file is not copied and the server keeps only the bins of your region.
           </p>
         </form>
       )}

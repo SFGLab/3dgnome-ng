@@ -46,7 +46,7 @@ def test_the_summary_counts_loops_between_chromosomes_and_over_1_mb(site: Simple
     up = site.up
     mixed = "chr1\t100000\t101000\tchr1\t300000\t301000\t5\nchr1\t1000000\t1001000\tchr2\t300000\t301000\t3\nchr1\t100000\t101000\tchr1\t1500000\t1501000\t4\n"
     j = up("loops", "mixed.bedpe", mixed.encode()).json()
-    assert j["summary"] == "3 loops read. 1 loop between chromosomes is skipped and 1 loop longer than 1 Mb goes to the coarse contact map.", "the summary counts loops between chromosomes and over 1 Mb: " + str(j["summary"])
+    assert j["summary"] == "3 loops read. 1 loop between chromosomes is skipped and 1 loop longer than 1 Mb is counted in the coarse contact map instead.", "the summary counts loops between chromosomes and over 1 Mb: " + str(j["summary"])
 
 
 def test_a_ten_column_loop_file_is_refused_with_the_design_s_message(site: SimpleNamespace) -> None:

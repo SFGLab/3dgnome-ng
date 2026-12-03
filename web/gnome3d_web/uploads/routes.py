@@ -36,7 +36,7 @@ async def api_upload(site: Here, request: Request, kind: str = Form(...), file: 
     s = site.settings
     cap = s.upload_max_mb << 20
     if int(request.headers.get("content-length", "0")) > cap + (1 << 16):
-        return JSONResponse({"error": f"{file.filename} is more than {s.upload_max_mb} MB, the largest upload this server takes"}, 413)
+        return JSONResponse({"error": f"{file.filename} is larger than {s.upload_max_mb} MB, the largest upload that this server accepts"}, 413)
     if kind not in checks.KINDS:
         return JSONResponse({"error": f"{kind!r} is not one of {', '.join(checks.KINDS)}", "field": "kind"}, 400)
     try:
