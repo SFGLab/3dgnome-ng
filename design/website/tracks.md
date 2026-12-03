@@ -87,13 +87,16 @@ the region, a name and a colour. A new track takes the first colour that no othe
 
 ## Page
 
-The Structure tab has a Tracks card in the column beside the model. The card is there for every finished
-job. Without a track it says what a track is, the formats and has the button Add a track. With tracks it
-lists them. A row has the colour, the name, the kind with its range or its number of states, a button that
-colours the model by the track and a menu with rename, colour, range and remove.
+The Structure tab has one card in the column beside the model, Colour the model by. It is one list with one
+choice: the three colourings every job has, promoters and enhancers, genomic position and loop factor, then
+the tracks of the job under Your tracks. The model is coloured by the row in use. The 3D view of this tab
+has no colour bar of its own. A bar with three choices and a list of tracks beside it were two controls
+for one question, and the bar showed no choice while a track was in use.
 
-The model is coloured by one thing at a time. The three modes of the colour bar and the tracks are one
-choice: a track in use sets the bar to none of its modes and a mode of the bar lets the track go.
+A track row has the colour, the name and the kind with its range or its number of states. On a private job
+it has a button that opens the fields of the track: the name, the colour, the two ends of the colour scale
+and the removal, which takes a second step. Without a track the card says what a track is and has the
+button Add a track.
 
 - A signal is a ramp of one hue from light at the low end of its range to dark at the high end. The range
   is the values at 2% and 98% until the visitor sets it. A bead without a value has the grey of plain

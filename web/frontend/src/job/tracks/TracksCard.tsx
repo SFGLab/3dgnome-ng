@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Paintbrush, Pencil, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { Pencil, Plus } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { type ApiError, changeTrack, type JobApi, removeTrack, type Track } from '../../api'
 import { recentJobs, rememberJob } from '../../myjobs/recent'
 import { MAX_TRACKS } from '../../components/tracks/entries'
 import { type Drawn, formatValue, kindText } from '../../components/tracks/palette'
+import { MODES, type Mode, readPalette } from '../colors'
 import { ColourChoice } from '../../components/tracks/TrackPicker'
 import { AddTrackDialog } from './AddTrackDialog'
 import { scoped } from '../../lib/css'
@@ -48,30 +49,31 @@ function TrackEditor({ url, track, onDone }: { url: string; track: Track; onDone
       </div>
       {signal && (
         <>
-          <div className={cn('range-fields')}>
+          <fieldset className={cn('range-fields')}>
+            <legend>Colour scale</legend>
             <label>
-              Light end of the scale
+              Light end
               <input inputMode="decimal" value={lo} onChange={(e) => setLo(e.target.value)} />
             </label>
             <label>
-              Dark end of the scale
+              Dark end
               <input inputMode="decimal" value={hi} onChange={(e) => setHi(e.target.value)} />
             </label>
-          </div>
+          </fieldset>
           {track.limits && (
-            <div className={cn('editor-row')}>
-              <span className={cn('track-sub')}>{`The values go from ${formatValue(track.limits[0])} to ${formatValue(track.limits[1])}.`}</span>
+            <p className={cn('track-sub scale-note')}>
+              {`The values of the track go from ${formatValue(track.limits[0])} to ${formatValue(track.limits[1])}. `}
               <button
                 type="button"
-                className={cn('text-button')}
+                className={cn('inline-link')}
                 onClick={() => {
                   setLo(String(track.limits![0]))
                   setHi(String(track.limits![1]))
                 }}
               >
-                Use all of it
+                Set the scale to these
               </button>
-            </div>
+            </p>
           )}
         </>
       )}
@@ -93,7 +95,7 @@ function TrackEditor({ url, track, onDone }: { url: string; track: Track; onDone
         </div>
       ) : (
         <div className={cn('editor-row')}>
-          <button type="button" className={cn('text-button quiet')} onClick={() => setAsking(true)}>
+          <button type="button" className={cn('text-button outline-danger')} onClick={() => setAsking(true)}>
             Remove
           </button>
           <span className={cn('spacer')} />
@@ -109,20 +111,48 @@ function TrackEditor({ url, track, onDone }: { url: string; track: Track; onDone
   )
 }
 
+/** What each colouring of every job shows, under its name. */
+const ABOUT: Record<Mode, string> = {
+  elements: 'marked on plain chromatin',
+  position: 'light at the start of the region, dark at its end',
+  factor: 'the anchors of CTCF and RNAPII loops',
+}
+
 /**
- * The tracks of a job beside its model. A row colours the model by its track and, on a private
- * job, opens the fields of the track. The card adds tracks through a dialog. A track added to a
- * shared job is in a private copy of the job and the page moves there.
+ * The card beside the model that says what colours it. It is one list with one choice: the three
+ * colourings every job has, then the tracks of the job. On a private job a track also opens its
+ * fields. The card adds tracks through a dialog. A track added to a shared job is in a private copy
+ * of the job and the page moves there.
+ * @param mode the colouring in use when no track is
+ * @param paint the id of the track the model is coloured by, null for a colouring of every job
  * @param where the cell type and the region of the job, which the server checks a new track against
  * @param label the words My jobs shows a private copy of this job by
- * @param paint the id of the track the model is coloured by
  */
-export function TracksCard({ api, tracks, where, label, paint, onPaint }: { api: JobApi; tracks: Drawn[]; where: { cell: string; region: string }; label: string; paint: string | null; onPaint: (id: string | null) => void }) {
+export function TracksCard({
+  api,
+  tracks,
+  where,
+  label,
+  mode,
+  onMode,
+  paint,
+  onPaint,
+}: {
+  api: JobApi
+  tracks: Drawn[]
+  where: { cell: string; region: string }
+  label: string
+  mode: Mode
+  onMode: (m: Mode) => void
+  paint: string | null
+  onPaint: (id: string | null) => void
+}) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
+  const palette = useMemo(readPalette, [])
   const own = api.url.startsWith('/p/')
   const copied = (location.state as { copied?: boolean } | null)?.copied === true
   const refresh = () => void client.invalidateQueries({ queryKey: ['tracks', api.base] })
@@ -134,64 +164,75 @@ export function TracksCard({ api, tracks, where, label, paint, onPaint }: { api:
     rememberJob({ url, label: `${listed?.label ?? label}, with tracks`, name: listed?.name ?? '', at: Date.now() })
     navigate(`${url}${location.search}`, { state: { copied: true } })
   }
+  const swatches: Record<Mode, string[]> = { elements: [palette.promoter, palette.enhancer], position: ['#D6E6F8', '#1C3F7A'], factor: [palette.ctcf, palette.rnapii] }
   return (
-    <section className={cn('side-card tracks-card')} aria-label="Tracks">
-      <div className={cn('card-head')}>
-        <h3>Tracks</h3>
-        {tracks.length > 0 && tracks.length < MAX_TRACKS && (
-          <button type="button" className={cn('add-track')} onClick={() => setAdding(true)}>
-            <Plus size={14} aria-hidden /> Add a track
-          </button>
-        )}
-      </div>
+    <section className={cn('side-card tracks-card')} aria-label="Colour the model by">
+      <h3 id="colour-by-title">Colour the model by</h3>
       {copied && <p className={cn('card-note copy-note')}>This is your private copy of the job, with your tracks. Anyone with its link sees it. It is deleted after 14 days, or sooner from My jobs.</p>}
-      {tracks.length === 0 ? (
+      <div className={cn('track-list')} role="radiogroup" aria-labelledby="colour-by-title">
+        {MODES.map(([id, name]) => {
+          const on = paint === null && mode === id
+          return (
+            <div key={id} className={cn(`track-row${on ? ' on' : ''}`)}>
+              <button type="button" role="radio" aria-checked={on} className={cn('track-pick')} onClick={() => onMode(id)}>
+                <span className={cn('track-dot pair')} style={{ background: `linear-gradient(135deg, ${swatches[id][0]} 50%, ${swatches[id][1]} 50%)` }} aria-hidden />
+                <span className={cn('track-text')}>
+                  <span className={cn('track-title')}>{name}</span>
+                  <span className={cn('track-sub')}>{ABOUT[id]}</span>
+                </span>
+              </button>
+            </div>
+          )
+        })}
+        <div className={cn('list-head')}>
+          <span>Your tracks</span>
+          {tracks.length > 0 && tracks.length < MAX_TRACKS && (
+            <button type="button" className={cn('add-track')} onClick={() => setAdding(true)}>
+              <Plus size={14} aria-hidden /> Add a track
+            </button>
+          )}
+        </div>
+        {tracks.map((d) => {
+          const t = d.track
+          const on = paint === t.id
+          return (
+            <div key={t.id}>
+              <div className={cn(`track-row${on ? ' on' : ''}`)}>
+                <button type="button" role="radio" aria-checked={on} className={cn('track-pick')} onClick={() => onPaint(t.id)}>
+                  <span className={cn('track-dot')} style={{ background: d.colour }} aria-hidden />
+                  <span className={cn('track-text')}>
+                    <span className={cn('track-title')}>{t.name}</span>
+                    <span className={cn('track-sub')}>{kindText(t)}</span>
+                  </span>
+                </button>
+                {own && (
+                  <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title="Name, colour, scale and removal" onClick={() => setEditing(editing === t.id ? null : t.id)}>
+                    <Pencil size={14} aria-hidden />
+                  </button>
+                )}
+              </div>
+              {own && editing === t.id && (
+                <TrackEditor
+                  url={api.url}
+                  track={t}
+                  onDone={(changed) => {
+                    setEditing(null)
+                    if (changed) refresh()
+                  }}
+                />
+              )}
+            </div>
+          )
+        })}
+      </div>
+      {tracks.length === 0 && (
         <>
-          <p className={cn('card-note')}>Add your own data along the genome, such as a methylation level, a histone mark or chromatin states. The page draws a track on the model and under the loops.</p>
+          <p className={cn('card-note')}>Add your own data along the genome, such as a methylation level, a histone mark or chromatin states. A track joins this list and is drawn under the loops.</p>
           <button type="button" className={cn('add-track primary')} onClick={() => setAdding(true)}>
             <Plus size={14} aria-hidden /> Add a track
           </button>
         </>
-      ) : (
-        <ul className={cn('track-list')}>
-          {tracks.map((d) => {
-            const t = d.track
-            const on = paint === t.id
-            return (
-              <li key={t.id}>
-                <div className={cn(`track-row${on ? ' on' : ''}`)}>
-                  <span className={cn('track-dot')} style={{ background: d.colour }} aria-hidden />
-                  <span className={cn('track-text')}>
-                    <span className={cn('track-title')} title={t.source}>
-                      {t.name}
-                    </span>
-                    <span className={cn('track-sub')}>{kindText(t)}</span>
-                  </span>
-                  <button type="button" className={cn('row-button')} aria-pressed={on} aria-label={`Colour the model by ${t.name}`} title={on ? 'The model is coloured by this track' : 'Colour the model by this track'} onClick={() => onPaint(on ? null : t.id)}>
-                    <Paintbrush size={15} aria-hidden />
-                  </button>
-                  {own && (
-                    <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title="Name, colour, scale and removal" onClick={() => setEditing(editing === t.id ? null : t.id)}>
-                      <Pencil size={14} aria-hidden />
-                    </button>
-                  )}
-                </div>
-                {own && editing === t.id && (
-                  <TrackEditor
-                    url={api.url}
-                    track={t}
-                    onDone={(changed) => {
-                      setEditing(null)
-                      if (changed) refresh()
-                    }}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ul>
       )}
-      {tracks.length > 0 && <p className={cn('card-note')}>The brush colours the model by a track. A row under the loops does the same.</p>}
       {adding && <AddTrackDialog url={api.url} where={where} has={tracks.map((d) => d.track.colour)} onAdded={added} onClose={() => setAdding(false)} />}
     </section>
   )

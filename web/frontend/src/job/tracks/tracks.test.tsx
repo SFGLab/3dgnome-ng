@@ -62,29 +62,41 @@ describe('the tracks of a job', () => {
     localStorage.clear()
   })
 
-  it('offers a first track on a job without one', async () => {
+  it('lists the three colourings of every job and offers a first track', async () => {
     const { container } = renderTab('jobs', [])
-    const card = await screen.findByRole('region', { name: 'Tracks' })
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
+    const choices = within(card).getAllByRole('radio')
+    expect(choices.map((c) => c.querySelector('.track-title')?.textContent)).toEqual(['Promoters and enhancers', 'Genomic position', 'Loop factor'])
+    expect(choices[0]).toBeChecked()
     expect(within(card).getByText(/Add your own data along the genome, such as a methylation level/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /Add a track/ })).toBeInTheDocument()
-    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
+    // The colouring is chosen in the card. The view has no bar of its own.
+    expect(screen.queryByRole('group', { name: 'Colour by' })).not.toBeInTheDocument()
+    const before = screen.getByTestId('scene').getAttribute('data-colors')
+    fireEvent.click(choices[1])
+    expect(choices[1]).toBeChecked()
+    expect(choices[0]).not.toBeChecked()
+    expect(screen.getByTestId('scene').getAttribute('data-colors')).not.toBe(before)
     expect(checkCopy(container)).toEqual([])
   })
 
-  it('lists the tracks, draws each as a row under the loops and colours the model by one', async () => {
+  it('lists the tracks with the other colourings, draws each as a row under the loops and colours the model by one', async () => {
     const { container } = renderTab('p', [SIGNAL, STATES])
-    const card = await screen.findByRole('region', { name: 'Tracks' })
-    expect(await within(card).findByText('methylation')).toBeInTheDocument()
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
+    const methylation = await within(card).findByRole('radio', { name: /methylation/ })
+    const hmm = within(card).getByRole('radio', { name: /ChromHMM/ })
+    const elements = within(card).getByRole('radio', { name: /Promoters and enhancers/ })
+    expect(within(card).getAllByRole('radio')).toHaveLength(5)
     expect(within(card).getByText('signal, 0 to 1')).toBeInTheDocument()
     expect(within(card).getByText('2 states')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'methylation over the view' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'ChromHMM over the view' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Promoters and enhancers' })).toHaveAttribute('aria-pressed', 'true')
+    expect(elements).toBeChecked()
     const before = screen.getByTestId('scene').getAttribute('data-colors')
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Colour the model by methylation' }))
-    expect(within(card).getByRole('button', { name: 'Colour the model by methylation' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Promoters and enhancers' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(methylation)
+    expect(methylation).toBeChecked()
+    expect(elements).not.toBeChecked()
     const colours = screen.getByTestId('scene').getAttribute('data-colors')!.split(' ')
     expect(colours.slice(0, 2)).toEqual([rampAt(TRACK_COLOURS[0], 0), rampAt(TRACK_COLOURS[0], 1)])
     expect(colours[2]).not.toBe(colours[1])
@@ -93,24 +105,27 @@ describe('the tracks of a job', () => {
     expect(legend.querySelector('li')).toHaveTextContent('01 methylation')
     expect(legend.querySelector('.legend-ramp')).toHaveStyle({ background: `linear-gradient(to right, ${rampAt(TRACK_COLOURS[0], 0)}, ${rampAt(TRACK_COLOURS[0], 0.5)}, ${rampAt(TRACK_COLOURS[0], 1)})` })
 
-    // A row under the loops colours the model by its track too.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Colour the model by ChromHMM' })[0])
+    // A row under the loops colours the model by its track too, and the card follows.
+    fireEvent.click(screen.getByRole('button', { name: 'Colour the model by ChromHMM' }))
+    expect(hmm).toBeChecked()
+    expect(methylation).not.toBeChecked()
     const states = screen.getByRole('list', { name: 'Colours of ChromHMM' })
     expect(within(states).getByText('Quiet')).toBeInTheDocument()
     expect(within(states).getByText('Active')).toBeInTheDocument()
     expect(within(states).getByText('no state')).toBeInTheDocument()
     expect(screen.getByTestId('scene').getAttribute('data-colors')!.split(' ')[0]).toBe('#FF0000')
 
-    // A mode of the colour bar lets the track go.
-    fireEvent.click(screen.getByRole('button', { name: 'Promoters and enhancers' }))
+    // A colouring of every job takes the place of the track.
+    fireEvent.click(elements)
     expect(screen.getByTestId('scene').getAttribute('data-colors')).toBe(before)
-    expect(within(card).getByRole('button', { name: 'Colour the model by ChromHMM' })).toHaveAttribute('aria-pressed', 'false')
+    expect(elements).toBeChecked()
+    expect(hmm).not.toBeChecked()
     expect(checkCopy(container)).toEqual([])
   })
 
   it('says the value of every track on the bead under the pointer', async () => {
     renderTab('p', [SIGNAL, STATES])
-    await within(await screen.findByRole('region', { name: 'Tracks' })).findByText('methylation')
+    await within(await screen.findByRole('region', { name: 'Colour the model by' })).findByRole('radio', { name: /methylation/ })
     fireEvent.click(screen.getByRole('button', { name: 'point 1' }))
     expect(await screen.findByText('methylation: 1')).toBeInTheDocument()
     expect(screen.getByText('ChromHMM: no data')).toBeInTheDocument()
@@ -118,14 +133,15 @@ describe('the tracks of a job', () => {
 
   it('changes the name, the colour and the scale of a track of a private job', async () => {
     const { fetched } = renderTab('p', [SIGNAL], [[/\/tracks\/track00001$/, (_u, init) => (init?.method === 'PATCH' ? [200, { ...SIGNAL, name: 'CpG' }] : [204, {}])]])
-    const card = await screen.findByRole('region', { name: 'Tracks' })
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
     fireEvent.click(await within(card).findByRole('button', { name: 'Edit methylation' }))
     const editor = within(card).getByRole('group', { name: 'Edit methylation' })
     fireEvent.change(within(editor).getByLabelText('Name'), { target: { value: 'CpG' } })
     fireEvent.click(within(editor).getByRole('radio', { name: 'amber' }))
-    expect(within(editor).getByText('The values go from 0 to 1.4.')).toBeInTheDocument()
-    fireEvent.click(within(editor).getByRole('button', { name: 'Use all of it' }))
-    expect(within(editor).getByLabelText('Dark end of the scale')).toHaveValue('1.4')
+    expect(within(editor).getByText(/The values of the track go from 0 to 1.4\./)).toBeInTheDocument()
+    expect(within(editor).getByRole('group', { name: 'Colour scale' })).toBeInTheDocument()
+    fireEvent.click(within(editor).getByRole('button', { name: 'Set the scale to these' }))
+    expect(within(editor).getByLabelText('Dark end')).toHaveValue('1.4')
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(within(card).queryByRole('group', { name: 'Edit methylation' })).not.toBeInTheDocument())
     const sent = fetched.mock.calls.find(([, init]) => init?.method === 'PATCH')!
@@ -136,7 +152,7 @@ describe('the tracks of a job', () => {
 
   it('removes a track after a second step', async () => {
     const { fetched } = renderTab('p', [SIGNAL], [[/\/tracks\/track00001$/, () => [204, {}]]])
-    const card = await screen.findByRole('region', { name: 'Tracks' })
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
     fireEvent.click(await within(card).findByRole('button', { name: 'Edit methylation' }))
     fireEvent.click(within(card).getByRole('button', { name: 'Remove' }))
     expect(within(card).getByText('The track and its file leave this job.')).toBeInTheDocument()
@@ -147,8 +163,8 @@ describe('the tracks of a job', () => {
 
   it('has no fields of a track on a shared job', async () => {
     renderTab('jobs', [SIGNAL])
-    const card = await screen.findByRole('region', { name: 'Tracks' })
-    expect(await within(card).findByText('methylation')).toBeInTheDocument()
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
+    expect(await within(card).findByRole('radio', { name: /methylation/ })).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: 'Edit methylation' })).not.toBeInTheDocument()
   })
 

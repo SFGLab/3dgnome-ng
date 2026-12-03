@@ -2,7 +2,7 @@ import { Expand, Camera, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Annotations, Structure } from '../api'
 import { stretch } from './chain'
-import { chromatinAt, readPalette, type Mode } from './colors'
+import { chromatinAt, MODES, readPalette, type Mode } from './colors'
 import { type Drawn, formatValue, rampAt, valueColour, valueText } from '../components/tracks/palette'
 import { bp as fmt } from '../lib/format'
 import { Scene, type Marker, type SceneHandle } from './Scene'
@@ -44,18 +44,15 @@ type Props = {
   tracks?: Drawn[]
   /** The track the model is coloured by, in place of the mode. */
   paint?: Drawn | null
+  /** False for a view whose colouring is chosen elsewhere on the page. The toolbar then has no colour bar. */
+  bar?: boolean
 }
 
 const NO_TRACKS: Drawn[] = []
-const MODES: [Mode, string][] = [
-  ['elements', 'Promoters and enhancers'],
-  ['position', 'Genomic position'],
-  ['factor', 'Loop factor'],
-]
 const NO_BEADS: number[] = []
 
 /** The 3D view of the Structure tab, with the toolbar, the coloured chain, the hover box, the legend and the caption. */
-export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd, tracks = NO_TRACKS, paint = null }: Props) {
+export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd, tracks = NO_TRACKS, paint = null, bar = true }: Props) {
   const scene = useRef<SceneHandle>(null)
   const box = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<HoverInfo | null>(null)
@@ -137,13 +134,15 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
     <div className={cn(above ? 'structure-view with-above' : 'structure-view')}>
       <div className={cn('view-toolbar')}>
         {toolbarStart}
-        <div className="segmented" role="group" aria-label="Colour by">
-          {MODES.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={!paint && mode === id} onClick={() => onMode(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        {bar && (
+          <div className="segmented" role="group" aria-label="Colour by">
+            {MODES.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={!paint && mode === id} onClick={() => onMode(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {toolbarEnd}
         {/* One group. The three wrap together and none is left alone on a row. */}
         <div className={cn('tool-group')}>

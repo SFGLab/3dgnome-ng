@@ -20,11 +20,18 @@
   font-weight: 600;
 }
 
-.tracks-card .card-head {
+/* The line between the colourings of every job and the tracks of this one. */
+.list-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 34px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .tracks-card h3 {
@@ -59,13 +66,52 @@
 .track-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 4px;
+  gap: 4px;
   border-radius: 8px;
 }
 
 .track-row.on {
   background: var(--accent-soft);
+}
+
+/* The track as a button. A click colours the model by it. */
+.track-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track-pick:hover,
+.track-pick:focus-visible {
+  background: var(--accent-soft);
+}
+
+/* The mark of the one row in use, a ring as a radio button has. */
+.track-pick::after {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+  content: '';
+}
+
+.track-pick[aria-checked='true']::after {
+  border: 4px solid var(--accent);
+}
+
+.track-dot.pair {
+  border-radius: 50%;
 }
 
 .track-dot {
@@ -180,6 +226,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.range-fields legend {
+  grid-column: 1 / -1;
+  padding: 0 0 4px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .editor-row {
@@ -215,10 +272,26 @@
   color: #FFFFFF;
 }
 
-.text-button.quiet {
-  border-color: transparent;
+/* The first step of a removal. It is a button as the others are, with the red of an action that takes something away. */
+.text-button.outline-danger {
+  border-color: #A11B12;
+  color: #A11B12;
+}
+
+.scale-note {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* An action inside a sentence, drawn as a link. */
+.inline-link {
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--promoter);
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .text-button:disabled {

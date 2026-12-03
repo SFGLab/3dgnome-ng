@@ -119,10 +119,8 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         index={selected}
         total={summary.structures}
         mode={mode}
-        onMode={(m) => {
-          setMode(m)
-          setPaintId(null)
-        }}
+        onMode={setMode}
+        bar={false}
         tracks={drawnTracks}
         paint={paint}
         markers={markers}
@@ -188,7 +186,12 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
           tracks={drawnTracks}
           where={{ cell: summary.request.cell_type, region: summary.request.region }}
           label={`${summary.request.cell_type} ${summary.region ?? summary.request.region}`}
-          paint={paintId}
+          mode={mode}
+          onMode={(m) => {
+            setMode(m)
+            setPaintId(null)
+          }}
+          paint={paint ? paintId : null}
           onPaint={setPaintId}
         />
       </div>
