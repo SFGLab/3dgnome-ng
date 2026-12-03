@@ -28,7 +28,7 @@ const FORMATS = [
   ['Structural variants, VCF', 'standard VCF, bgzip', 'See the next section.'],
   ['Gene expression, table', 'gene  length  sample_1  sample_2', 'Optional. Read counts or normalised values of RNA-seq, tab or comma separated. The length column is optional. See the Gene expression section.'],
   ['Track, signal', 'chr start end value', 'A number over each stretch, such as a methylation level: bedGraph, the coverage file of Bismark or a bigWig. A bedMethyl file gives its eleventh column, the percentage of methylated reads. Optional, drawn on the model.'],
-  ['Track, intervals or states', 'chr start end name', 'BED. With at most 12 different names the stretches are states, such as a chromatin segmentation, each in its colour. The ninth column gives the colour when it is there. With three columns or more names they are intervals.'],
+  ['Track, intervals or states', 'chr start end name', 'BED. With at most 30 different names the stretches are states, such as a chromatin segmentation, each in its colour. The ninth column gives the colour when it is there. With three columns or more names they are intervals.'],
 ]
 
 const EXAMPLES = [
@@ -201,7 +201,8 @@ export function Help() {
           The 10 column loop files of 3D-GNOME 2.0 and 3.0, with motif orientations and the factor in the loop file, are not read. Move the orientations to the anchors file and write one loop file per factor.
         </p>
         <p>
-          A track is your own data along the genome. It does not change the structures. Step 6 of the form takes tracks and the Tracks card of a finished job takes more. A file is up to 200 MB and may be gzip compressed. A larger bigWig goes in by its
+          A track is data along the genome that the job page draws on the model. It does not change the structures. Step 6 of the form takes tracks and the card beside the model of a finished job takes more. The site holds two tracks for its cell lines, the DNA methylation of
+          GM12878 and H1 and the chromatin states of GM12878, H1 and HFFc6. Add a track offers them beside your own files. A file is up to 200 MB and may be gzip compressed. A larger bigWig goes in by its
           link and the server reads the region from it. The job page draws a track as a row under the loops and colours the model by it: a signal from light at its low values to dark at its high values, intervals and states in their colours.
         </p>
         <p>

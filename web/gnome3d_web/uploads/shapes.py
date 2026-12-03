@@ -13,7 +13,8 @@ Kind = Literal["loops", "anchors", "contacts", "enhancers", "vcf", "expression",
 
 class Meta(TypedDict):
     """meta.json of an upload. A check adds `ok`. A contact map read by a link has the link, the
-    name and the size of the remote file. Loops have their factor."""
+    name and the size of the remote file. Loops have their factor. A track of the site has the
+    place of its file in place of an uploaded one."""
 
     id: str
     kind: Kind
@@ -25,6 +26,9 @@ class Meta(TypedDict):
     link: NotRequired[str]
     link_name: NotRequired[str]
     link_size: NotRequired[str]
+    # A track of the site: the place of its file and its id in the catalog.
+    hosted: NotRequired[str]
+    hosted_id: NotRequired[str]
 
 
 class ProblemFound(TypedDict):

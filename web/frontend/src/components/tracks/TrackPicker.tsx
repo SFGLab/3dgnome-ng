@@ -1,5 +1,6 @@
-import { Link2, Trash2, Upload } from 'lucide-react'
+import { Link2, Plus, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
+import type { HostedTrack } from '../../api'
 import { CheckLine, FileChip, Rule } from '../upload/parts'
 import { MAX_TRACKS, type TrackEntry } from './entries'
 import { COLOUR_NAMES, formatValue, stateColours, TRACK_COLOURS } from './palette'
@@ -75,6 +76,9 @@ function EntryRow({ entry, onChange, onRemove }: { entry: TrackEntry; onChange: 
 /**
  * The tracks of a dialog. It has the rule of a track, each file or link with its check and what it
  * holds over the region, a field to choose files and a field for the link of a bigWig.
+ * @param hosted the tracks the site holds for the cell type of the job, offered as buttons
+ * @param hostedHas the ids of those the job already holds
+ * @param cell the name of the cell type, for the words over those buttons
  * @param has the tracks the job already holds, which count towards the most a job takes
  * @param noRegion true while the form has no region. The server keeps the part of a track inside the region.
  * @param maxMb the largest upload the server takes
@@ -85,6 +89,10 @@ export function TrackPicker({
   onLink,
   onChange,
   onRemove,
+  hosted = [],
+  hostedHas = [],
+  onHosted,
+  cell = '',
   has = 0,
   noRegion = false,
   maxMb = 200,
@@ -94,6 +102,10 @@ export function TrackPicker({
   onLink: (url: string) => void
   onChange: (key: number, patch: Partial<TrackEntry>) => void
   onRemove: (key: number) => void
+  hosted?: HostedTrack[]
+  hostedHas?: string[]
+  onHosted?: (track: HostedTrack) => void
+  cell?: string
   has?: number
   noRegion?: boolean
   maxMb?: number
@@ -113,6 +125,25 @@ export function TrackPicker({
         <Rule text={`A job has at most ${MAX_TRACKS} tracks.`} />
       ) : (
         <>
+          {hosted.length > 0 && onHosted && (
+            <div className={cn('presets')} role="group" aria-label={`Tracks of ${cell}`}>
+              <p className={cn('or')}>{`Tracks of ${cell} that the site holds`}</p>
+              {hosted.map((t) => {
+                const there = hostedHas.includes(t.id) || entries.some((e) => e.hosted === t.id)
+                return (
+                  <button key={t.id} type="button" className={cn('preset')} disabled={there} onClick={() => onHosted(t)}>
+                    <Plus size={14} aria-hidden />
+                    <span className={cn('preset-text')}>
+                      <span className={cn('preset-title')}>{t.label}</span>
+                      {t.note && <span className={cn('preset-note')}>{t.note}</span>}
+                    </span>
+                    {there && <span className={cn('preset-there')}>added</span>}
+                  </button>
+                )
+              })}
+              <p className={cn('or')}>Or your own file</p>
+            </div>
+          )}
           <label
             className={cn('add-file')}
             onDragOver={(e) => e.preventDefault()}

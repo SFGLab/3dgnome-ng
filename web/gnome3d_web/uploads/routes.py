@@ -119,6 +119,28 @@ def read_link(site: Site, url: str, cell: str, region: str) -> JSONResponse:
     return JSONResponse(store.result(d, c), 201)
 
 
+@router.post("/api/uploads/hosted", response_model=UploadResult, status_code=201)
+def api_upload_hosted(site: Here, cell: str = Form(...), track: str = Form(...), region: str = Form("")) -> JSONResponse:
+    """Reads the region from a track the site holds for a cell type and stores its window as the
+    upload of a track. A job takes it as it takes an uploaded track."""
+    s = site.settings
+    try:
+        reg = region_of(site, cell, region)
+    except RegionError as e:
+        return JSONResponse({"error": str(e), "field": "region"}, 400)
+    if reg is None:
+        return JSONResponse({"error": "Enter the region first.", "fix": "The server keeps the part of the track inside the region.", "field": "region"}, 400)
+    listed = site.catalog.cell_types.get(cell)
+    held = listed.tracks.get(track) if listed else None
+    if held is None:
+        return JSONResponse({"error": f"The site has no track {track!r} for {cell}.", "field": "track"}, 404)
+    extra = {"hosted": str(held.path), "hosted_id": held.id, "link_name": held.label, "link_size": str(held.path.stat().st_size)}
+    d = store.store(io.BytesIO(b""), f"{held.id}.hosted", "track", s.uploads_dir, s.upload_max_mb << 20, extra)
+    c = track_uploads.check(d, reg, s.link_allow_private)
+    store.record_check(d, c)
+    return JSONResponse(store.result(d, c), 201)
+
+
 @router.get("/api/uploads/{uid}/preview", response_model=list[LoopDrawn])
 def api_upload_preview(site: Here, uid: str, region: str, cell: str = "") -> JSONResponse:
     d = store.find(site.settings.uploads_dir, uid)

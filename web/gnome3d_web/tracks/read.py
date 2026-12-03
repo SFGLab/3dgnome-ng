@@ -12,8 +12,9 @@ import pandas as pd
 
 from .shapes import Kind, State
 
-# A BED file with more names in its fourth column holds intervals, not states.
-MAX_STATES = 12
+# A BED file with more names in its fourth column holds intervals, not states. The chromatin state
+# models in use have 15, 18 or 25 states.
+MAX_STATES = 30
 # The lines read to find the columns of a text file.
 SNIFF = 2000
 CHUNK = 500_000

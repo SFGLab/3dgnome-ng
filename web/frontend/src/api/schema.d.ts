@@ -759,6 +759,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/uploads/hosted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Upload Hosted
+         * @description Reads the region from a track the site holds for a cell type and stores its window as the
+         *     upload of a track. A job takes it as it takes an uploaded track.
+         */
+        post: operations["api_upload_hosted_api_uploads_hosted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/uploads/link": {
         parameters: {
             query?: never;
@@ -902,6 +923,18 @@ export interface components {
              */
             region: string;
         };
+        /** Body_api_upload_hosted_api_uploads_hosted_post */
+        Body_api_upload_hosted_api_uploads_hosted_post: {
+            /** Cell */
+            cell: string;
+            /**
+             * Region
+             * @default
+             */
+            region: string;
+            /** Track */
+            track: string;
+        };
         /** Body_api_upload_link_api_uploads_link_post */
         Body_api_upload_link_api_uploads_link_post: {
             /**
@@ -1039,6 +1072,8 @@ export interface components {
             lymphoblastoid: boolean;
             /** Note */
             note: string;
+            /** Tracks */
+            tracks: components["schemas"]["HostedTrackInfo"][];
         };
         /** ContactMaps */
         ContactMaps: {
@@ -1268,6 +1303,21 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HostedTrackInfo
+         * @description A track the site holds for a cell type, which a job may take. `colour` is the slot of the
+         *     colour it gets at first.
+         */
+        HostedTrackInfo: {
+            /** Colour */
+            colour: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
         };
         /** IniOverrides */
         IniOverrides: {
@@ -1706,6 +1756,8 @@ export interface components {
             created: number;
             /** Format */
             format: string;
+            /** Hosted */
+            hosted?: string;
             /** Id */
             id: string;
             /**
@@ -1793,6 +1845,8 @@ export interface components {
             created: number;
             /** Format */
             format: string;
+            /** Hosted */
+            hosted?: string;
             /** Id */
             id: string;
             /**
@@ -4162,6 +4216,75 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["Body_api_upload_api_uploads_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    api_upload_hosted_api_uploads_hosted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_api_upload_hosted_api_uploads_hosted_post"];
             };
         };
         responses: {

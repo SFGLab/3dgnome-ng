@@ -7,12 +7,23 @@ from typing import Literal
 from typing_extensions import NotRequired, TypedDict
 
 
+class HostedTrackInfo(TypedDict):
+    """A track the site holds for a cell type, which a job may take. `colour` is the slot of the
+    colour it gets at first."""
+
+    id: str
+    label: str
+    note: str
+    colour: int
+
+
 class CellTypeInfo(TypedDict):
     label: str
     description: str
     data: list[str]
     lymphoblastoid: bool
     note: str
+    tracks: list[HostedTrackInfo]
 
 
 class CallSetInfo(TypedDict):

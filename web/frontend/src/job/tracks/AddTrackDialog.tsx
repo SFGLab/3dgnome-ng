@@ -1,5 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { addTrack, type ApiError } from '../../api'
+import { addTrack, type ApiError, asked } from '../../api'
 import { Dialog } from '../../components/Dialog'
 import { pending } from '../../components/upload/entry'
 import { chosen, useTrackEntries } from '../../components/tracks/entries'
@@ -16,10 +17,28 @@ const cn = scoped(sheet)
  * @param url the page path of the job
  * @param where the cell type and the region of the job, which the server checks a track against
  * @param has the colours of the tracks the job holds
+ * @param hostedHas the ids of the tracks of the site that the job holds
  * @param onAdded takes the page path of the job that holds the new tracks
  */
-export function AddTrackDialog({ url, where, has, onAdded, onClose }: { url: string; where: { cell: string; region: string }; has: number[]; onAdded: (url: string) => void; onClose: () => void }) {
+export function AddTrackDialog({
+  url,
+  where,
+  has,
+  hostedHas = [],
+  onAdded,
+  onClose,
+}: {
+  url: string
+  where: { cell: string; region: string }
+  has: number[]
+  hostedHas?: string[]
+  onAdded: (url: string) => void
+  onClose: () => void
+}) {
   const shared = url.startsWith('/jobs/')
+  // The tracks the site holds for the cell type of the job. Your own cell type has none.
+  const catalog = useQuery(asked.catalog())
+  const hosted = catalog.data?.cell_types[where.cell]?.tracks ?? []
   const tracks = useTrackEntries(where, [], has)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -50,7 +69,7 @@ export function AddTrackDialog({ url, where, has, onAdded, onClose }: { url: str
       inBody
     >
       <div className="dialog-body">
-        <TrackPicker entries={tracks.entries} onFiles={tracks.addFiles} onLink={tracks.addLink} onChange={tracks.change} onRemove={tracks.remove} has={has.length} />
+        <TrackPicker entries={tracks.entries} onFiles={tracks.addFiles} onLink={tracks.addLink} onChange={tracks.change} onRemove={tracks.remove} hosted={hosted} hostedHas={hostedHas} onHosted={tracks.addHosted} cell={where.cell} has={has.length} />
       </div>
       <footer className="dialog-foot">
         <p className={cn(`foot-note${error || blocked ? ' bad' : ''}`)} role={error ? 'alert' : undefined}>

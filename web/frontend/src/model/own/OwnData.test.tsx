@@ -48,6 +48,10 @@ function mock() {
         ? [400, { error: 'example.org does not answer range requests', fix: 'The server would have to download the whole file. Host the file where range requests work, or choose Local .hic file and the page reads your region in the browser.' }]
         : [201, LINK_OK]
     }],
+    [/^\/api\/uploads\/hosted$/, (_u, init) => {
+      const track = String((init!.body as FormData).get('track'))
+      return [201, { id: `hosted${track}`, kind: 'track', name: track === 'states' ? 'Chromatin states, ChromHMM' : 'CpG methylation, WGBS', size: 5_000_000, samples: [], counts: false, ok: true, error: null, summary: track === 'states' ? '2 states from a BED file. 12 stretches are in the region.' : 'A signal from a bigWig file. 4,210 rows are in the region, with values from 0 to 1.', track: track === 'states' ? STATES : SIGNAL }]
+    }],
     [/^\/api\/uploads\/[\w-]+\/preview$/, () => [200, [[11_600_000, 11_900_000, 7]]]],
   ])
 }
@@ -326,5 +330,46 @@ describe('Your own data dialog', () => {
     )
     expect(screen.getByText('Enter the region in step 1 first. The server keeps the part of a track inside the region.')).toBeInTheDocument()
     expect(screen.queryByLabelText(/Choose a BED, bedGraph or bigWig file/)).not.toBeInTheDocument()
+  })
+
+  it('offers the tracks the site holds for the cell type and takes one with its name and its colour', async () => {
+    const fetched = mock()
+    const onUse = vi.fn()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const hosted = [
+      { id: 'methylation', label: 'CpG methylation, WGBS', note: 'ENCODE ENCSR890UQO', colour: 0 },
+      { id: 'states', label: 'Chromatin states, ChromHMM', note: 'ENCODE ENCSR310DFZ, 15 states', colour: 2 },
+    ]
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <OwnData cell="GM12878" region={{ chrom: 'chr1', start: 11_500_000, end: 12_600_000, label: 'chr1:11,500,000-12,600,000, 1.1 Mb' }} initial={null} tab="tracks" hostedTracks={hosted} onClose={vi.fn()} onUse={onUse} />
+      </QueryClientProvider>,
+    )
+    const presets = screen.getByRole('group', { name: 'Tracks of GM12878' })
+    expect(within(presets).getByText('ENCODE ENCSR890UQO')).toBeInTheDocument()
+    fireEvent.click(within(presets).getByRole('button', { name: /Chromatin states, ChromHMM/ }))
+    const row = await screen.findByRole('group', { name: 'Track Chromatin states, ChromHMM' })
+    expect(await within(row).findByText('2 states from a BED file. 12 stretches are in the region.')).toBeInTheDocument()
+    expect(within(row).getByLabelText('Name')).toHaveValue('Chromatin states, ChromHMM')
+    expect(within(row).getByRole('radio', { name: 'indigo' })).toBeChecked()
+    expect(within(screen.getByRole('group', { name: 'Tracks of GM12878' })).getByRole('button', { name: /Chromatin states, ChromHMM/ })).toBeDisabled()
+    expect(within(screen.getByRole('group', { name: 'Tracks of GM12878' })).getByRole('button', { name: /CpG methylation, WGBS/ })).toBeEnabled()
+    const sent = fetched.mock.calls.find(([u]) => String(u) === '/api/uploads/hosted')![1]!.body as FormData
+    expect([sent.get('track'), sent.get('cell'), sent.get('region')]).toEqual(['states', 'GM12878', 'chr1:11500000-12600000'])
+    expect(checkCopy(container)).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Use this data' }))
+    expect(onUse.mock.calls[0][0].tracks).toEqual([expect.objectContaining({ name: 'Chromatin states, ChromHMM', colour: 2, hosted: 'states' })])
+  })
+
+  it('offers no track of the site on your own cell type', () => {
+    mock()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <OwnData cell="GM12878" region={{ chrom: 'chr1', start: 11_500_000, end: 12_600_000, label: 'chr1:11,500,000-12,600,000, 1.1 Mb' }} initial={null} tab="tracks" ownCell cells={['GM12878']} hostedTracks={[{ id: 'states', label: 'Chromatin states', note: '', colour: 2 }]} onClose={vi.fn()} onUse={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    expect(screen.queryByRole('group', { name: 'Tracks of GM12878' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Choose a BED, bedGraph or bigWig file/)).toBeInTheDocument()
   })
 })

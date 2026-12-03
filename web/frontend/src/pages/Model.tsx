@@ -277,6 +277,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
           maxMb={catalog.data?.max_region_mb ?? 20}
           ownCell={dialog.cell || ownCell}
           cells={cells}
+          hostedTracks={catalog.data?.cell_types[lookup]?.tracks ?? []}
           onClose={() => setDialog(null)}
           onUse={(own) => {
             set(withOwn(form, own, dialog, cells))

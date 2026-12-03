@@ -10,7 +10,7 @@ on the 3D chain and under the loops. The server reads every file. The browser re
 |---|---|---|---|
 | signal | a number over a stretch | bedGraph, a Bismark coverage file, bedMethyl, bigWig | the mean over the bases of the bead that the track covers, none when it covers no base |
 | intervals | stretches | BED without a small set of names | the share of the bead inside a stretch |
-| states | stretches with one of a few names | BED whose fourth column has at most 12 different names | the state that covers most of the bead, none when no state covers it |
+| states | stretches with one of a few names | BED whose fourth column has at most 30 different names | the state that covers most of the bead, none when no state covers it |
 
 The kind follows from the file and the check states it:
 
@@ -19,12 +19,12 @@ The kind follows from the file and the check states it:
   is bedGraph and the coverage file of Bismark.
 - A text file with eleven columns or more whose columns ten and eleven are numbers is bedMethyl. Its
   signal is column eleven, the percentage of methylated reads.
-- Any other text file with three columns or more is BED. With a fourth column of at most 12 different
+- Any other text file with three columns or more is BED. With a fourth column of at most 30 different
   names over the file it holds states. Otherwise it holds intervals.
 
 A line whose end is not after its start is one base at its start. Bismark writes a cytosine that way. A
 chromosome reads with or without the prefix `chr`. A state has the colour of column nine of its first line
-when that column is `r,g,b`, and the next colour of the palette of states otherwise. The states are in the
+when that column is `r,g,b`. Otherwise it has the next colour of the palette of states. The states are in the
 order of the bases they cover over the file, the largest first. A file may be gzip compressed.
 
 ## Reading
@@ -42,6 +42,24 @@ build or the region. A job takes no such track either.
 
 The upload keeps its file or its link. The window is cut again from it when the region of the request is
 not the one of the check.
+
+## Tracks of the site
+
+The catalog gives a cell type tracks of its own under `tracks`, an id each with a label, a file in the
+directory of the cell type, the slot of a colour and a note. The site has the DNA methylation of GM12878
+and H1 from the whole genome bisulfite experiments of ENCODE, ENCSR890UQO and ENCSR617FKV. It has the 15
+state ChromHMM model of GM12878, H1 and HFFc6, ENCSR310DFZ, ENCSR573PZS and ENCSR200QWZ. ENCODE has no
+methylation of HFFc6 or of another foreskin fibroblast and HFFc6 has the states alone.
+
+`web/scripts/make_methylation_track.py` writes the methylation as a bigWig: the share of methylated
+reads at each cytosine with five reads or more, from a bedMethyl file. `web/scripts/add_hosted_track.py`
+copies a file into a cell type and adds it to the catalog.
+
+The picker of a dialog offers the tracks of the cell type of the job as buttons over the field for a
+file. `POST /api/uploads/hosted` reads the region from the file of the site and answers the upload of a
+track, which a job then takes as it takes an uploaded one: a job of the form is private and a shared job
+gets a private copy. The record of such a track has the id of the track of the site and the job keeps no
+file of it. Your own cell type is offered none.
 
 ## In a job
 
@@ -73,6 +91,7 @@ The token of a private job is the right to add, change and remove its tracks.
 |---|---|
 | `POST /api/uploads` with the kind `track`, a cell and a region | the upload with what the check found |
 | `POST /api/uploads/link` with the kind `track` | the same for the link of a bigWig |
+| `POST /api/uploads/hosted` with a cell, a track of it and a region | the same for a track of the site |
 | `own.tracks` of `POST /api/jobs`, a list of upload, name and colour | the tracks of a new job |
 | `GET /api/{jobs,p}/{key}/tracks` | the tracks with their values on the beads |
 | `POST /api/{jobs,p}/{key}/tracks` with upload, name and colour | the url of the job that has the track and the id of the track |
@@ -91,7 +110,7 @@ The Structure tab has one card in the column beside the model, Colour the model 
 choice: the three colourings every job has, promoters and enhancers, genomic position and loop factor, then
 the tracks of the job under Your tracks. The model is coloured by the row in use. The 3D view of this tab
 has no colour bar of its own. A bar with three choices and a list of tracks beside it were two controls
-for one question, and the bar showed no choice while a track was in use.
+for one question. The bar showed no choice while a track was in use.
 
 A track row has the colour, the name and the kind with its range or its number of states. On a private job
 it has a button that opens the fields of the track: the name, the colour, the two ends of the colour scale
@@ -112,19 +131,19 @@ following the part of the region in view. A signal is a row of bars, intervals a
 
 Add a track opens a dialog with the Tracks step of the Your own data dialog: a file or the link of a
 bigWig, the check with what it found, a preview, the name and the colour. On a shared job the dialog says
-that the track goes to a private copy of the job, and the page moves to the copy and adds it to My jobs.
+that the track goes to a private copy of the job. The page then moves to the copy and adds it to My jobs.
 
 A track takes one of six colours that are none of promoters, enhancers, CTCF and RNAPII: magenta, green,
 indigo, amber, teal and brick. The six hold the checks of the palette validator for both themes, with
 neighbours apart for a reader with a colour vision deficiency. The low end of a ramp is the hue with 62% of
-white, which stays visible on the white view of the model, and the high end the hue with 30% of black.
+white, which stays visible on the white view of the model. The high end is the hue with 30% of black.
 
 The pieces that the form and the job page share are under `components/`: `components/tracks/` has the
-colours, the strip that draws a track, the entries of a dialog and the picker, and `components/upload/`
+colours, the strip that draws a track, the entries of a dialog and the picker. `components/upload/` has
 the file row, the check line and the stylesheet of the upload dialogs. `job/tracks/` has the card, the
-dialog of the job page and the rows under the loops, and `model/Tracks.tsx` the step of the form.
+dialog of the job page and the rows under the loops. `model/Tracks.tsx` is the step of the form.
 
 ## Privacy
 
-A track is a file of the visitor. It is kept and deleted as the other uploads of a private job are, and the
+A track is a file of the visitor. It is kept and deleted as the other uploads of a private job are. The
 export of My jobs has its file under `uploads/`.

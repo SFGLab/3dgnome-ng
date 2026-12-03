@@ -267,6 +267,18 @@ export const DATA_SOURCES: DataSource[] = [
     label: 'ENCODE, Nature 2020', ref: 'encode2020',
   },
   {
+    data: 'DNA methylation, whole genome bisulfite sequencing of GM12878 and H1', usedFor: 'a track a job may take',
+    accessions: ['ENCSR890UQO', 'ENCFF570TIL', 'ENCSR617FKV', 'ENCFF434CNG'].map(encode),
+    note: 'The share of methylated reads at each cytosine with five reads or more, from the methylation state at CpG of one replicate. ENCODE has no such experiment for HFFc6.',
+    label: 'ENCODE, Nature 2020', ref: 'encode2020',
+  },
+  {
+    data: 'Chromatin states, the 15 state ChromHMM model of GM12878, H1 and HFFc6', usedFor: 'a track a job may take',
+    accessions: ['ENCSR310DFZ', 'ENCFF140VIG', 'ENCSR573PZS', 'ENCFF008ABY', 'ENCSR200QWZ', 'ENCFF393FSC'].map(encode),
+    note: 'The states and their colours are those of the files.',
+    label: 'ENCODE, Nature 2020', ref: 'encode2020',
+  },
+  {
     data: 'Gene expression, mRNA-seq of the nine people of three 1000 Genomes trios', usedFor: 'expression of a job',
     accessions: [{ id: 'PRJEB11271', url: 'https://www.ebi.ac.uk/ena/browser/view/PRJEB11271' }],
     note: 'Read counts of one library a person, on their lymphoblastoid cell lines. The people are HG00512 to HG00514, HG00731 to HG00733 and NA19238 to NA19240.',

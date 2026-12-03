@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ApiError, type Region, type UploadResult, uploadFile, uploadLink } from '../../api'
+import { ApiError, type HostedTrack, type Region, type UploadResult, uploadFile, uploadLink } from '../../api'
 import { Dialog } from '../../components/Dialog'
 import { readHicWindow } from '../hicLocal'
 import { guessFactor, NO_OWN, type OwnChoice, type OwnExpression } from '../upload'
@@ -37,6 +37,7 @@ export function OwnData({
   maxMb = 20,
   ownCell = false,
   cells = [],
+  hostedTracks = [],
   onClose,
   onUse,
 }: {
@@ -47,6 +48,8 @@ export function OwnData({
   maxMb?: number
   ownCell?: boolean
   cells?: string[]
+  /** The tracks the site holds for the cell type, offered in the tracks step. */
+  hostedTracks?: HostedTrack[]
   onClose: () => void
   onUse: (own: OwnChoice) => void
 }) {
@@ -216,7 +219,9 @@ export function OwnData({
               }}
             />
           )}
-          {active === 'tracks' && <TrackPicker entries={tracks.entries} onFiles={tracks.addFiles} onLink={tracks.addLink} onChange={tracks.change} onRemove={tracks.remove} noRegion={!region} />}
+          {active === 'tracks' && (
+            <TrackPicker entries={tracks.entries} onFiles={tracks.addFiles} onLink={tracks.addLink} onChange={tracks.change} onRemove={tracks.remove} hosted={ownCell ? [] : hostedTracks} onHosted={tracks.addHosted} cell={cell} noRegion={!region} />
+          )}
         </div>
       </div>
       <footer className="dialog-foot">

@@ -233,7 +233,7 @@ export function TracksCard({
           </button>
         </>
       )}
-      {adding && <AddTrackDialog url={api.url} where={where} has={tracks.map((d) => d.track.colour)} onAdded={added} onClose={() => setAdding(false)} />}
+      {adding && <AddTrackDialog url={api.url} where={where} has={tracks.map((d) => d.track.colour)} hostedHas={tracks.flatMap((d) => (d.track.hosted ? [d.track.hosted] : []))} onAdded={added} onClose={() => setAdding(false)} />}
     </section>
   )
 }

@@ -336,3 +336,86 @@ def test_a_linked_bigwig_is_read_by_range_requests(site: SimpleNamespace, tmp_pa
         assert c.post("/api/uploads/link", data={"url": f"{base}/signal.bigWig", "kind": "loops", **WHERE}).status_code == 400, "a link of a kind that no link gives is refused"
     finally:
         server.shutdown()
+
+
+def test_a_chromatin_state_file_of_fifteen_states_holds_states(tmp_path: Path) -> None:
+    from gnome3d_web.tracks.read import read_text
+
+    names = ["Quies", "TxWk", "TssFlnkD", "TssFlnkU", "Het", "TssFlnk", "Tx", "Tss", "Enh2", "ReprPC", "ZNF/Rpts", "EnhG2", "Biv", "EnhG1", "Enh1"]
+    (tmp_path / "hmm.bed").write_text("".join(f"chr1\t{i * 1000}\t{(i + 1) * 1000 + (15 - i)}\t{n}\t1\t.\t0\t0\t{10 * i},0,200\n" for i, n in enumerate(names)))
+    w = read_text(tmp_path / "hmm.bed", "chr1", 0, 20_000)
+    assert w.kind == "states" and [s["name"] for s in w.states] == names and w.states[1]["rgb"] == "#0A00C8", "a file of fifteen names holds fifteen states with their colours: " + str([s["name"] for s in w.states])
+
+
+def test_a_methylation_file_becomes_a_bigwig_of_the_share_of_methylated_reads(tmp_path: Path) -> None:
+    import subprocess
+
+    from gnome3d_web.tracks.read import read_bigwig
+
+    lines = [
+        ("chr1", 100, "+", 10, 80), ("chr1", 101, "-", 4, 100), ("chr1", 300, "+", 5, 20), ("chr1", 300, "-", 9, 60),
+        ("chrUn_x", 5, "+", 50, 50), ("chr2", 40, "+", 6, 0),
+    ]  # fmt: skip
+    text = "".join(f'{c}\t{s}\t{s + 1}\t"0"\t{n}\t{strand}\t{s}\t{s + 1}\t255,0,0\t{n}\t{pct}\tCG\tCG\t9\n' for c, s, strand, n, pct in lines)
+    import gzip as gz
+
+    with gz.open(tmp_path / "wgbs.bed.gz", "wt") as f:
+        f.write(text)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "make_methylation_track.py"
+    r = subprocess.run([sys.executable, str(script), str(tmp_path / "wgbs.bed.gz"), str(tmp_path / "m.bw")], capture_output=True, text=True, check=False)
+    assert r.returncode == 0 and "3 cytosines on 2 chromosomes" in r.stdout, "the script writes the cytosines with five reads or more: " + r.stdout + r.stderr
+    w = read_bigwig(str(tmp_path / "m.bw"), "chr1", 0, 1000)
+    assert w.start.tolist() == [100, 300] and w.end.tolist() == [101, 301] and np.allclose(w.value, [0.8, 0.2]), "a cytosine has the share of its methylated reads, the first of two lines on one base: " + str((w.start, w.value))
+    assert np.allclose(read_bigwig(str(tmp_path / "m.bw"), "chr2", 0, 1000).value, [0.0]) and w.chroms == ["chr1", "chr2"], "a chromosome outside the first 22, X and Y is left out"
+
+
+def test_a_hosted_track_is_added_to_a_cell_type_and_taken_by_a_job(tmp_path: Path) -> None:
+    import subprocess
+
+    data = make_data(tmp_path / "data")
+    (tmp_path / "hmm.bed").write_text(STATES)
+    bigwig(tmp_path / "methylation.bw")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "add_hosted_track.py"
+
+    def add(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run([sys.executable, str(script), str(data), *args], capture_output=True, text=True, check=False)
+
+    r = add("GMX", "states", str(tmp_path / "hmm.bed"), "--label", "Chromatin states, ChromHMM", "--colour", "2", "--note", "ENCODE")
+    assert r.returncode == 0 and "2 states: Quiet, Active" in r.stdout, "the script says what the file holds: " + r.stdout + r.stderr
+    assert add("GMX", "methylation", str(tmp_path / "methylation.bw"), "--label", "CpG methylation, WGBS").returncode == 0, "a bigWig is taken too"
+    catalog = json.loads((data / "catalog.json").read_text())
+    assert catalog["cell_types"]["GMX"]["tracks"]["states"] == {"label": "Chromatin states, ChromHMM", "file": "tracks/hmm.bed", "colour": 2, "note": "ENCODE"}, "the catalog has the track: " + str(catalog["cell_types"]["GMX"]["tracks"])
+    assert (data / "cell_types" / "GMX" / "tracks" / "hmm.bed").is_file() and (data / "catalog.json.before-track-GMX-states").is_file(), "the file is in the cell type and the catalog before is kept"
+    assert add("GMX", "states", str(tmp_path / "hmm.bed"), "--label", "again").returncode != 0, "a track of an id the cell type has is refused"
+    (tmp_path / "bad.bed").write_text("chr1\tx\t5\n")
+    r = add("GMX", "bad", str(tmp_path / "bad.bed"), "--label", "bad")
+    assert r.returncode != 0 and "Line 1 is not chr start end" in r.stderr and "bad" not in json.loads((data / "catalog.json").read_text())["cell_types"]["GMX"]["tracks"], "a file the site cannot read is refused and the catalog stays: " + r.stderr
+    assert add("NOSUCH", "x", str(tmp_path / "hmm.bed"), "--label", "x").returncode != 0, "a cell type the catalog lacks is refused"
+
+    os.environ.update(
+        DATA_DIR=str(data), RESULTS_DIR=str(tmp_path / "results"), QUEUE="inline", FRONTEND_DIST=str(tmp_path / "missing"), BASE_PATH="",
+        ENGINE_CMD=f"{sys.executable} {Path(__file__).resolve().parent / 'fake_engine.py'}",
+    )  # fmt: skip
+    from fastapi.testclient import TestClient
+
+    from gnome3d_web.app import create_app
+
+    c = TestClient(create_app())
+    listed = c.get("/api/catalog").json()["cell_types"]["GMX"]["tracks"]
+    assert listed == [{"id": "states", "label": "Chromatin states, ChromHMM", "note": "ENCODE", "colour": 2}, {"id": "methylation", "label": "CpG methylation, WGBS", "note": "", "colour": 0}], "the catalog of the form lists the tracks of the cell type: " + str(listed)
+    r = c.post("/api/uploads/hosted", data={"cell": "GMX", "track": "methylation", "region": "chr1:0-3000000"})
+    up = r.json()
+    assert r.status_code == 201 and up["ok"] and up["kind"] == "track" and up["name"] == "CpG methylation, WGBS" and up["track"]["format"] == "bigwig", "a track of the site becomes the upload of a track: " + r.text[:300]
+    states = c.post("/api/uploads/hosted", data={"cell": "GMX", "track": "states", "region": "chr1:0-3000000"}).json()
+    shared = c.post("/api/jobs", data=FORM).json()["url"]
+    url = c.post(f"/api{shared}/tracks", data={"upload": up["id"], "name": "", "colour": "0"}).json()["url"]
+    assert c.post(f"/api{url}/tracks", data={"upload": states["id"], "name": "States", "colour": "2"}).status_code == 201, "the copy takes the second track"
+    tracks = c.get(f"/api{url}/tracks").json()
+    assert [(t["name"], t["kind"], t.get("hosted"), t["source"]) for t in tracks] == [("CpG methylation, WGBS", "signal", "methylation", "CpG methylation, WGBS"), ("States", "states", "states", "Chromatin states, ChromHMM")], "the job has both with the ids of the tracks of the site: " + str([(t["name"], t.get("hosted")) for t in tracks])
+    job = tmp_path / "results" / "private" / url.split("/")[-1]
+    assert sorted(p.name for p in (job / "tracks" / tracks[0]["id"]).iterdir()) == ["beads.json", "track.json", "window.npz"], "a track of the site has no file in the job"
+    assert set(tracks[0]["values"]) >= {0.0, 1.0, 2.0}, "with its values on the beads"
+    assert c.post("/api/uploads/hosted", data={"cell": "GMX", "track": "nosuch", "region": "chr1:0-3000000"}).status_code == 404, "a track the cell type lacks is a 404"
+    assert c.post("/api/uploads/hosted", data={"cell": "own", "track": "states", "region": "chr1:0-3000000"}).status_code == 404, "your own cell type has no track of the site"
+    assert c.post("/api/uploads/hosted", data={"cell": "GMX", "track": "states"}).status_code == 400, "a track without a region is refused"
+

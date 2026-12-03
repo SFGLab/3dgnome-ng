@@ -37,6 +37,7 @@ ROUTES = sorted(
         ("GET", "/p/{key}/files/{name}"),
         ("POST", "/api/uploads"),
         ("POST", "/api/uploads/link"),
+        ("POST", "/api/uploads/hosted"),
         ("GET", "/api/uploads/{uid}/preview"),
         ("POST", "/api/variants/check"),
         ("POST", "/api/lists"),

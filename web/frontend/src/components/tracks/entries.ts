@@ -1,13 +1,13 @@
 /** The tracks a visitor is adding, in the Your own data dialog and on a job page. */
 import { useRef, useState } from 'react'
-import { ApiError, type UploadResult, uploadFile, uploadLink } from '../../api'
+import { ApiError, type HostedTrack, type UploadResult, uploadFile, uploadHosted, uploadLink } from '../../api'
 import type { Entry } from '../upload/entry'
 import { TRACK_COLOURS } from './palette'
 
-/** A track file or link in a dialog, with the name and the colour its track will have. */
-export type TrackEntry = Entry & { label: string; colour: number }
-/** A checked track upload with the name and the colour of its track. */
-export type TrackChoice = { upload: UploadResult; name: string; colour: number }
+/** A track file, link or track of the site in a dialog, with the name and the colour its track will have. `hosted` is the id of a track of the site. */
+export type TrackEntry = Entry & { label: string; colour: number; hosted?: string }
+/** A checked track upload with the name and the colour of its track, and the id of a track of the site. */
+export type TrackChoice = { upload: UploadResult; name: string; colour: number; hosted?: string }
 
 /** The most tracks a job holds, as the server has it. */
 export const MAX_TRACKS = 8
@@ -30,11 +30,16 @@ export const labelOf = (file: string) => file.replace(/\.gz$/i, '').replace(/\.(
  */
 export function useTrackEntries(where: { cell: string; region: string }, initial: TrackChoice[] = [], taken: number[] = []) {
   const next = useRef(1000)
-  const [entries, setEntries] = useState<TrackEntry[]>(() => initial.map((t, i) => ({ key: 900 + i, factor: '', name: t.upload.name, size: t.upload.size, result: t.upload, label: t.name, colour: t.colour })))
+  const [entries, setEntries] = useState<TrackEntry[]>(() => initial.map((t, i) => ({ key: 900 + i, factor: '', name: t.upload.name, size: t.upload.size, result: t.upload, label: t.name, colour: t.colour, hosted: t.hosted })))
   const change = (key: number, patch: Partial<TrackEntry>) => setEntries((now) => now.map((e) => (e.key === key ? { ...e, ...patch } : e)))
-  const follow = (name: string, size: number, work: () => Promise<UploadResult>) => {
+  const follow = (name: string, size: number, work: () => Promise<UploadResult>, held?: HostedTrack) => {
     const key = next.current++
-    setEntries((now) => [...now, { key, factor: '', name, size, label: labelOf(name), colour: freeSlot([...taken, ...now.map((e) => e.colour)]) }])
+    setEntries((now) => {
+      const used = [...taken, ...now.map((e) => e.colour)]
+      // A track of the site keeps its own colour while no other track of the job has it.
+      const colour = held && !used.includes(held.colour) ? held.colour : freeSlot(used)
+      return [...now, { key, factor: '', name, size, label: held ? held.label : labelOf(name), colour, hosted: held?.id }]
+    })
     work().then(
       (result) => change(key, { result }),
       (e: Error) => change(key, { failure: e.message, fix: e instanceof ApiError ? (e.fix ?? '') : '' }),
@@ -46,8 +51,9 @@ export function useTrackEntries(where: { cell: string; region: string }, initial
     remove: (key: number) => setEntries((now) => now.filter((e) => e.key !== key)),
     addFiles: (files: FileList | File[] | null) => Array.from(files ?? []).forEach((file) => follow(file.name, file.size, () => uploadFile('track', file, where))),
     addLink: (url: string) => follow(url.split('?')[0].split('/').pop() || url, 0, () => uploadLink(url, where, 'track')),
+    addHosted: (held: HostedTrack) => follow(held.label, 0, () => uploadHosted(held.id, where), held),
   }
 }
 
 /** Returns the checked tracks of a list of entries. */
-export const chosen = (entries: TrackEntry[]): TrackChoice[] => entries.filter((e) => e.result?.ok).map((e) => ({ upload: e.result!, name: e.label.trim(), colour: e.colour }))
+export const chosen = (entries: TrackEntry[]): TrackChoice[] => entries.filter((e) => e.result?.ok).map((e) => ({ upload: e.result!, name: e.label.trim(), colour: e.colour, hosted: e.hosted }))

@@ -78,6 +78,9 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> SimpleNamespace:
     (data / "expression" / "lines.tsv").write_text("gene\tlength\ta1\ta2\n" + "".join(f"G{i}\t1000\t{40 + i}\t{44 + i}\n" for i in range(30)) + "ALPHA\t1000\t40\t44\nBETA\t1200\t77\t79\n")
     catalog = json.loads((data / "catalog.json").read_text())
     catalog["expression"] = {"LINES": {"label": "Lines RNA-seq", "file": "expression/lines.tsv", "kind": "counts", "cell_types": {"GMX": ["a1", "a2"]}}}
+    (data / "cell_types" / "GMX" / "tracks").mkdir()
+    (data / "cell_types" / "GMX" / "tracks" / "hmm.bed").write_text("chr1\t0\t1500000\tQuiet\nchr1\t1500000\t3000000\tActive\n")
+    catalog["cell_types"]["GMX"]["tracks"] = {"states": {"label": "Chromatin states", "file": "tracks/hmm.bed", "colour": 2}}
     (data / "catalog.json").write_text(json.dumps(catalog))
     for name in ("with_variants", "with_expression"):
         shutil.copytree(HELD / name, root / "results" / "jobs" / name)
@@ -223,6 +226,9 @@ def test_the_track_routes_answer_in_their_shapes(site: SimpleNamespace, jobs: Si
     states = ask("post", "/api/uploads", "/api/uploads", 201, data=where, files={"file": ("s.bed", b"chr1\t0\t1500000\tQuiet\nchr1\t1500000\t3000000\tActive\t0\t.\t0\t0\t255,0,0\n")})
     assert signal["track"]["kind"] == "signal" and states["track"]["kind"] == "states", "the check of a track has what it found: " + str((signal["summary"], states["summary"]))
     ask("post", "/api/uploads", "/api/uploads", 400, data={"kind": "track", "cell": "GMX"}, files={"file": ("m.bedGraph", b"chr1\t0\t5\t1\n")})
+    held = ask("post", "/api/uploads/hosted", "/api/uploads/hosted", 201, data={"cell": "GMX", "track": "states", "region": "chr1:0-3000000"})
+    assert held["ok"] and held["track"]["kind"] == "states", "a track of the site is checked as an upload is: " + str(held["summary"])
+    ask("post", "/api/uploads/hosted", "/api/uploads/hosted", 404, data={"cell": "GMX", "track": "nosuch", "region": "chr1:0-3000000"})
     assert ask("get", "/api/jobs/{key}/tracks", f"/api{jobs.plain}/tracks", 200) == [], "a shared job has no track"
     added = ask("post", "/api/jobs/{key}/tracks", f"/api{jobs.plain}/tracks", 201, data={"upload": signal["id"], "name": "methylation", "colour": "2"})
     url = added["url"]

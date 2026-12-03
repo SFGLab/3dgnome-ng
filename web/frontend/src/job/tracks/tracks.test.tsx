@@ -194,4 +194,19 @@ describe('the tracks of a job', () => {
     expect(viewValues(d, STRUCTURE.beads, [12_000_000, 12_500_000], 1)).toEqual([0.6])
     expect(viewValues(drawn(track({ values: [] })), STRUCTURE.beads, [12_000_000, 12_500_000], 3)).toEqual([null, null, null])
   })
+
+  it('offers the tracks of the cell type in the dialog and marks the one the job has', async () => {
+    const held = track({ id: 'track00009', name: 'CpG methylation, WGBS', hosted: 'methylation', source: 'CpG methylation, WGBS' })
+    const { fetched } = renderTab('p', [held], [[/^\/api\/uploads\/hosted$/, () => [201, { id: 'hostedstates', kind: 'track', name: 'Chromatin states, ChromHMM', size: 5_000_000, ok: true, error: null, samples: [], counts: false, summary: '2 states from a BED file. 12 stretches are in the region.', track: { ...FOUND, kind: 'states', format: 'bed', limits: null, range: null, states: [{ name: 'Quiet', rgb: null }, { name: 'Active', rgb: '#FF0000' }], preview: [0, 1] } }]]])
+    fireEvent.click(await screen.findByRole('button', { name: /Add a track/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Add a track' })
+    const presets = await within(dialog).findByRole('group', { name: 'Tracks of GM12878' })
+    expect(within(presets).getByRole('button', { name: /CpG methylation, WGBS/ })).toBeDisabled()
+    fireEvent.click(within(presets).getByRole('button', { name: /Chromatin states, ChromHMM/ }))
+    expect(await within(dialog).findByText('2 states from a BED file. 12 stretches are in the region.')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add the track' }))
+    await waitFor(() => expect(fetched.mock.calls.some(([u, init]) => init?.method === 'POST' && String(u) === `/api/p/${KEY}/tracks`)).toBe(true))
+    const added = fetched.mock.calls.find(([u, init]) => init?.method === 'POST' && String(u) === `/api/p/${KEY}/tracks`)![1]!.body as FormData
+    expect([added.get('upload'), added.get('name')]).toEqual(['hostedstates', 'Chromatin states, ChromHMM'])
+  })
 })

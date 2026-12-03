@@ -8,6 +8,8 @@ type Shapes = components['schemas']
 
 export type Catalog = Shapes['CatalogInfo']
 export type CellType = Shapes['CellTypeInfo']
+/** A track the site holds for a cell type, which a job may take. */
+export type HostedTrack = Shapes['HostedTrackInfo']
 /** A gene the region field suggests. */
 export type GeneHit = Shapes['GeneHit']
 export type Region = Shapes['RegionInfo']

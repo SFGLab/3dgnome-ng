@@ -122,6 +122,29 @@
     "title": "Body_api_upload_api_uploads_post",
     "type": "object"
    },
+   "Body_api_upload_hosted_api_uploads_hosted_post": {
+    "properties": {
+     "cell": {
+      "title": "Cell",
+      "type": "string"
+     },
+     "region": {
+      "default": "",
+      "title": "Region",
+      "type": "string"
+     },
+     "track": {
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cell",
+     "track"
+    ],
+    "title": "Body_api_upload_hosted_api_uploads_hosted_post",
+    "type": "object"
+   },
    "Body_api_upload_link_api_uploads_link_post": {
     "properties": {
      "cell": {
@@ -396,6 +419,13 @@
      "note": {
       "title": "Note",
       "type": "string"
+     },
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/HostedTrackInfo"
+      },
+      "title": "Tracks",
+      "type": "array"
      }
     },
     "required": [
@@ -403,7 +433,8 @@
      "description",
      "data",
      "lymphoblastoid",
-     "note"
+     "note",
+     "tracks"
     ],
     "title": "CellTypeInfo",
     "type": "object"
@@ -1085,6 +1116,35 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HostedTrackInfo": {
+    "description": "A track the site holds for a cell type, which a job may take. `colour` is the slot of the\ncolour it gets at first.",
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "note",
+     "colour"
+    ],
+    "title": "HostedTrackInfo",
     "type": "object"
    },
    "IniOverrides": {
@@ -2269,6 +2329,10 @@
       "title": "Format",
       "type": "string"
      },
+     "hosted": {
+      "title": "Hosted",
+      "type": "string"
+     },
      "id": {
       "title": "Id",
       "type": "string"
@@ -2510,6 +2574,10 @@
      },
      "format": {
       "title": "Format",
+      "type": "string"
+     },
+     "hosted": {
+      "title": "Hosted",
       "type": "string"
      },
      "id": {
@@ -6241,6 +6309,93 @@
      }
     },
     "summary": "Api Upload"
+   }
+  },
+  "/api/uploads/hosted": {
+   "post": {
+    "description": "Reads the region from a track the site holds for a cell type and stores its window as the\nupload of a track. A job takes it as it takes an uploaded track.",
+    "operationId": "api_upload_hosted_api_uploads_hosted_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_api_upload_hosted_api_uploads_hosted_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Api Upload Hosted Api Uploads Hosted Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Request Entity Too Large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Api Upload Hosted"
    }
   },
   "/api/uploads/link": {

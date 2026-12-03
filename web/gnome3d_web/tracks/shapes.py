@@ -48,9 +48,11 @@ class TrackRecord(TypedDict):
     range: tuple[float, float] | None
     limits: tuple[float, float] | None
     states: list[State]
-    # The name of the uploaded file or the link the track was read from.
+    # The name of the uploaded file, the link the track was read from or the label of a track of the site.
     source: str
     link: NotRequired[str]
+    # The id of a track of the site in the catalog, for a track that is one.
+    hosted: NotRequired[str]
     created: float
 
 

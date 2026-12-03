@@ -82,7 +82,7 @@ def add(job: Path, upload: Path, name: str, colour: int, region: Region, allow_p
     if len(have) >= MAX_TRACKS:
         raise Refused(f"A job has at most {MAX_TRACKS} tracks. Remove one first.", "tracks")
     w, f = uploads.window_for(upload, region, allow_private)
-    shown, link = uploads.source(upload)
+    shown, link, hosted = uploads.source(upload)
     if f["rows"] == 0:
         raise Refused(f"{shown} has no row in {region[0]}:{region[1]:,}-{region[2]:,}. Check the genome build of the file and the region.", "tracks")
     tid = secrets.token_urlsafe(9)
@@ -106,6 +106,8 @@ def add(job: Path, upload: Path, name: str, colour: int, region: Region, allow_p
     }
     if link:
         record["link"] = link
+    if hosted:
+        record["hosted"] = hosted
     write_whole(d / RECORD, json.dumps(record, indent=1))
     listed = store.read_json(job / store.UPLOADS).get("uploads", [])
     store.write_json(job / store.UPLOADS, {"uploads": sorted({*listed, upload.name})})

@@ -61,15 +61,17 @@ def empty(f: TrackFound, region: Region) -> Problem:
 
 
 def cut(d: Path, region: Region, allow_private: bool) -> Window:
-    """Reads the window of the track of an upload for a region, from its file or from its link.
+    """Reads the window of the track of an upload for a region, from its file, from its link or from
+    the file of a track of the site.
 
     @raises TrackError for a file that is no track
     @raises remote.RemoteError for a link that cannot be read
     """
-    link = store.meta(d).get("link")
+    m = store.meta(d)
+    link, hosted = m.get("link"), m.get("hosted")
     if link:
         return remote.track_window(link, *region, allow_private)
-    return read_file(store.data_file(d), *region)
+    return read_file(Path(hosted) if hosted else store.data_file(d), *region)
 
 
 def keep(d: Path, w: Window, region: Region) -> TrackFound:
@@ -107,15 +109,17 @@ def window_for(d: Path, region: Region, allow_private: bool) -> tuple[Window, Tr
     return w, found(w, region)
 
 
-def source(d: Path) -> tuple[str, str]:
-    """Returns the name a track of an upload is shown by and its link, empty for a file."""
+def source(d: Path) -> tuple[str, str, str]:
+    """Returns the name a track of an upload is shown by, its link and the id of a track of the
+    site, each empty for a track that has none."""
     m = store.meta(d)
-    return str(m.get("link_name", m["name"])), str(m.get("link", ""))
+    return str(m.get("link_name", m["name"])), str(m.get("link", "")), str(m.get("hosted_id", ""))
 
 
 def source_file(d: Path) -> Path | None:
-    """Returns the uploaded file of a track, None for a track read from a link."""
-    return None if store.meta(d).get("link") else store.data_file(d)
+    """Returns the uploaded file of a track, None for a track read from a link or held by the site."""
+    m = store.meta(d)
+    return None if m.get("link") or m.get("hosted") else store.data_file(d)
 
 
 __all__ = ["BINS", "check", "cut", "is_bigwig", "source", "source_file", "window_for"]

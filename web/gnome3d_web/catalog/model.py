@@ -48,6 +48,23 @@ def _no_strings() -> dict[str, str]:
 
 
 @dataclass
+class HostedTrack:
+    """A track the site holds for a cell type, a methylation level or a set of chromatin states. A
+    visitor adds it to a job as a track of their own is added."""
+
+    id: str
+    label: str
+    path: Path
+    # The slot of the colour a job gives the track at first.
+    colour: int = 0
+    note: str = ""
+
+
+def _no_tracks() -> dict[str, HostedTrack]:
+    return {}
+
+
+@dataclass
 class CellType:
     name: str
     label: str
@@ -62,6 +79,7 @@ class CellType:
     hic_name: str = ""
     contact_map: str = ""
     data: list[str] = field(default_factory=list)
+    tracks: dict[str, HostedTrack] = field(default_factory=_no_tracks)
 
     def path(self, key: str) -> Path:
         """Returns the absolute path of one of the single files of the cell type, by its key in the catalog."""
@@ -184,6 +202,10 @@ class Catalog:
                 contact_map=c.get("contact_map", ""),
                 description=c.get("description", c.get("label", name).partition(", ")[2]),
                 data=list(c.get("data", [*c["clusters"], "Hi-C", *(["enhancers"] if c.get("enhancers") else [])])),
+                tracks={
+                    tid: HostedTrack(id=tid, label=str(t.get("label", tid)), path=root / c["dir"] / t["file"], colour=int(t.get("colour", 0)), note=str(t.get("note", "")))
+                    for tid, t in c.get("tracks", {}).items()
+                },
             )
         svs = {
             name: SVSet(
