@@ -14,7 +14,7 @@ export function Tracks({ tracks, onOpen, onRemove }: { tracks: TrackChoice[]; on
   return (
     <>
       <p className={cn('catalog-note')}>
-        Your own data along the genome, such as a methylation level, a histone mark or chromatin states. The job page draws a track on the model and under the loops. A track does not change the model and can also be added on the page of a finished job. A job with a track is private.
+        A track is your own data along the genome, such as a methylation level, a histone mark or chromatin states. The job page shows it as colour on the model and as a row under the loops. A track does not change the structures. You can also add one later on the page of a finished job. A job with a track is private.
       </p>
       {tracks.map((t, i) => (
         <div key={t.upload.id} className={cn('upload chosen own-table')}>

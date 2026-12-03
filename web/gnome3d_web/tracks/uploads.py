@@ -50,14 +50,14 @@ def summary(f: TrackFound) -> str:
         lo, hi = f["limits"] or (0.0, 0.0)
         return f"A signal from a {name} file. {_n(f['rows'], 'row is', 'rows are')} in the region, with values from {lo:g} to {hi:g}."
     if f["kind"] == "states":
-        return f"{_n(len(f['states']), 'state', 'states')} from a {name} file. {_n(f['rows'], 'stretch is', 'stretches are')} in the region."
+        return f"{_n(len(f['states']), 'state', 'states')} from a {name} file. {_n(f['rows'], 'interval is', 'intervals are')} in the region."
     return f"Intervals from a {name} file. {_n(f['rows'], 'interval is', 'intervals are')} in the region."
 
 
 def empty(f: TrackFound, region: Region) -> Problem:
     """Returns the refusal of a track with no row in the region."""
     seen = ", ".join(f["chroms"][:5])
-    return Problem(0, f"No row of the file is in {region[0]}:{region[1]:,}-{region[2]:,}.", f"The file has rows on {seen}. Check the genome build of the file and the region." if seen else "Check the genome build of the file and the region.")
+    return Problem(0, f"The file has no data in {region[0]}:{region[1]:,}-{region[2]:,}.", f"The file has data on {seen}. Check the genome build of the file and the region." if seen else "Check the genome build of the file and the region.")
 
 
 def cut(d: Path, region: Region, allow_private: bool) -> Window:

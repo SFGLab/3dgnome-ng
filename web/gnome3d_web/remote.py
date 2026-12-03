@@ -388,7 +388,7 @@ def _asked(target, args: tuple, url: str, token: str, what: str, seconds: float,
     send.close()
     try:
         if not recv.poll(seconds):
-            raise RemoteError(f"The read of {_host(url)} took longer than {int(seconds) // 60} minutes.", late)
+            raise RemoteError(f"Reading the file at {_host(url)} took longer than {int(seconds) // 60} minutes.", late)
         try:
             answer = recv.recv()
         except EOFError as e:
@@ -436,7 +436,7 @@ def probe_track(url: str, allow_private: bool) -> tuple[int, str]:
     if u.scheme not in ("http", "https") or not u.hostname:
         raise RemoteError("The link must start with http or https.", "Give the web address of the file, for example an ENCODE or 4DN download link.")
     if not u.path.lower().endswith(TRACK_KINDS):
-        raise RemoteError("The link must point to a bigWig file, .bw or .bigWig.", "A BED or bedGraph file goes in as an upload.")
+        raise RemoteError("The link must point to a bigWig file, .bw or .bigWig.", "Upload a BED or bedGraph file instead.")
     if not allow_private:
         _public(url)
     return probe(url, allow_private)

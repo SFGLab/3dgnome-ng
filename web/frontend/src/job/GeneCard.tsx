@@ -29,7 +29,7 @@ export function GeneCard({ row, chrom, onOpenGenes, marked }: { row: GeneRow; ch
         <dd>{row.joined_by ? `${row.joined_by} loop` : row.promoter_loops ? `none, the promoter anchors ${row.promoter_loops} loops` : 'none'}</dd>
       </dl>
       {marked !== undefined && (
-        <p className={cn('card-text')}>{`B in the structure is the enhancer of the example at ${chrom}:${bp(marked)}. This card is about the nearest enhancer of the gene.`}</p>
+        <p className={cn('card-text')}>{`B in the structure marks the enhancer of the example, at ${chrom}:${bp(marked)}. The numbers of this card are for the nearest enhancer of the gene.`}</p>
       )}
       <button type="button" className="link-button" onClick={() => onOpenGenes(row.gene)}>
         All enhancers of this gene <ArrowRight size={13} aria-hidden />

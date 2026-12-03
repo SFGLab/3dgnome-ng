@@ -352,11 +352,11 @@ export function Method() {
             <div className="equations">
               <Equation name="cell_test" />
             </div>
-            <P>{"A count of rare events varies by about the square root of its expected value, which makes z the number of such deviations between the count and its expectation. A cell holds its pair when z is beyond 3 on either side and the expected count is above 9. A cell with an expected count of 16 is enriched at 29 contacts or more and depleted at 3 or fewer."}</P>
+            <P>{"A count of rare events varies by about the square root of its expected value, which makes z the number of such deviations between the count and its expectation. A cell sets a target for its pair when z is above 3 or below -3 and the expected count is above 9. A cell with an expected count of 16 is enriched at 29 contacts or more and depleted at 3 or fewer."}</P>
             <div className="equations">
               <Equation name="cell_target" />
             </div>
-            <P>{`The two nodes of an enriched cell get a target under the background distance and those of a depleted cell a target over it. The half contact added to both counts keeps the ratio finite for a cell without contacts. The target is no shorter than one bead and no longer than 2.5 times the background distance. The background spring holds the pair at it. In the example of figure ${F.nodes}b the cells hold 14 of the 465 pairs of nodes, 11 of them closer and 3 further apart.`}</P>
+            <P>{`The two nodes of an enriched cell get a target under the background distance and those of a depleted cell a target over it. The half contact added to both counts keeps the ratio finite for a cell without contacts. The target is no shorter than one bead and no longer than 2.5 times the background distance. The background spring keeps the pair at this target. In the example of figure ${F.nodes}b the cells set a target for 14 of the 465 pairs of nodes, 11 of them closer than the background distance and 3 farther.`}</P>
             <P>{"The cells are read with the Hi-C background of the cell type. A job with structural variants, with your own contacts, with a predicted background or with no background has no cells."}</P>
 
             <h4>Stretches of 100 kb</h4>

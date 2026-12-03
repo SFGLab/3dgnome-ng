@@ -51,7 +51,7 @@ export function DistanceCard({ d, current, labels, list }: { d: Distance; curren
           </button>
           {added?.line === line && (
             <p className={cn('card-text')} role="status">
-              {added.fresh ? 'Added. Compare with another job measures the pairs of your list in both jobs.' : 'This pair is in your list.'}
+              {added.fresh ? 'Added to your list. Open Compare with another job to see the distance of each pair of the list in both jobs.' : 'This pair is already in your list.'}
             </p>
           )}
         </>

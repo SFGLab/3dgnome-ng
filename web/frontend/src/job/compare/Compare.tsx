@@ -120,7 +120,7 @@ export function Compare({
         {otherApi && otherPicks.isPending ? (
           <div className={cn('compare-panel')}>
             <div className={cn('view-box compare-box')} aria-busy="true">
-              <Waiting label="Reading the other job." />
+              <Waiting label="Loading the other job." />
             </div>
           </div>
         ) : otherApi ? (

@@ -104,7 +104,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
   const region = parseRegion(summary.region)
   // The rows a visitor hid under the loops of this job.
   const [hidden, showRow] = useHiddenRows(api.url)
-  if (!s || !annotations.data || !region) return <Unanswered of={[structure, annotations]} className={cn('view-box')} label={`Reading structure ${selected}.`} />
+  if (!s || !annotations.data || !region) return <Unanswered of={[structure, annotations]} className={cn('view-box')} label={`Loading structure ${selected}.`} />
   const markers = pair.map((k, i) => ({ label: 'AB'[i], at: [s.beads[k][2], s.beads[k][3], s.beads[k][4]] as [number, number, number] }))
   const loops = annotations.data.loops
   // A built-in colouring takes the model from a track.
@@ -137,7 +137,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         mode={mode}
         onMode={setMode}
         bar={false}
-        busy={structure.isPlaceholderData ? `Reading structure ${selected}.` : undefined}
+        busy={structure.isPlaceholderData ? `Loading structure ${selected}.` : undefined}
         tracks={drawnTracks}
         paint={paint}
         markers={markers}
@@ -173,7 +173,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
                 setLoop(i === null ? null : loops[i])
               }}
               cursor={cursor}
-              hint={part ? 'This part of the region stays solid in the model. Click a loop to mark its two anchors and the chain between them, or a gene to mark it and its nearest enhancer. Scroll to zoom.' : 'Click a loop to mark its two anchors and the chain between them in the model, or a gene to mark it and its nearest enhancer. Scroll or drag along the loops to look at a part of the region.'}
+              hint={part ? 'The model keeps this part of the region solid and makes the rest see-through. Click a loop to mark its two anchors and the chain between them, or click a gene to mark it and its nearest enhancer. Scroll to zoom.' : 'Click a loop to mark its two anchors and the chain between them in the model, or click a gene to mark it and its nearest enhancer. Scroll or drag along the loops to zoom in on a part of the region.'}
             />
           )
         }
@@ -187,7 +187,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
       <div className={cn('side-cards')}>
         {!distance.data && distance.isFetching && (
           <section className={cn('side-card')}>
-            <Waiting kind="line" label="Reading the distance in every structure." />
+            <Waiting kind="line" label="Measuring the distance in every structure." />
           </section>
         )}
         {distance.data && pair.length === 2 && (

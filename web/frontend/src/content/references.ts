@@ -267,15 +267,15 @@ export const DATA_SOURCES: DataSource[] = [
     label: 'ENCODE, Nature 2020', ref: 'encode2020',
   },
   {
-    data: 'DNA methylation, whole genome bisulfite sequencing of GM12878 and H1', usedFor: 'a track a job may take',
+    data: 'DNA methylation, whole genome bisulfite sequencing of GM12878 and H1', usedFor: 'a track that you can add to a job',
     accessions: ['ENCSR890UQO', 'ENCFF570TIL', 'ENCSR617FKV', 'ENCFF434CNG'].map(encode),
-    note: 'The share of methylated reads at each cytosine with five reads or more, from the methylation state at CpG of one replicate. ENCODE has no such experiment for HFFc6.',
+    note: 'The share of methylated reads at each cytosine covered by five reads or more, from the CpG methylation file of one replicate. ENCODE has no such experiment for HFFc6.',
     label: 'ENCODE, Nature 2020', ref: 'encode2020',
   },
   {
-    data: 'Chromatin states, the 15 state ChromHMM model of GM12878, H1 and HFFc6', usedFor: 'a track a job may take',
+    data: 'Chromatin states, the 15 state ChromHMM model of GM12878, H1 and HFFc6', usedFor: 'a track that you can add to a job',
     accessions: ['ENCSR310DFZ', 'ENCFF140VIG', 'ENCSR573PZS', 'ENCFF008ABY', 'ENCSR200QWZ', 'ENCFF393FSC'].map(encode),
-    note: 'The states and their colours are those of the files.',
+    note: 'The states and their colours are taken from the files.',
     label: 'ENCODE, Nature 2020', ref: 'encode2020',
   },
   {

@@ -61,7 +61,7 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
         <p className={cn('job-message')}>{summary.error.message}</p>
       </div>
     )
-  if (!summary.data) return <Unanswered of={summary} className={cn('job-page waiting-page')} label="Reading the job." />
+  if (!summary.data) return <Unanswered of={summary} className={cn('job-page waiting-page')} label="Loading the job." />
   const s = summary.data
   const selected = chosen ?? picks.data?.medoid ?? 1
   // The first view waits for the medoid. A view of structure 1 that then turns into another would load two structures.
@@ -84,7 +84,7 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
             <div className={cn('tab-body')} role="tabpanel">
               {!settled && (
                 <div className={cn('view-box')} aria-busy="true">
-                  <Waiting label="Reading the structures." />
+                  <Waiting label="Loading the structures." />
                 </div>
               )}
               {settled && comparing && (

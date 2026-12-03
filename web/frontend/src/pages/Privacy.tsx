@@ -14,8 +14,8 @@ const SECTIONS = [
 
 const STORED: [string, string, string][] = [
   ['Job requests', 'The region, the cell type, the loops and the settings of a job on hosted data. The link of a job is not secret. An example opens the same job for everyone.', 'no time limit'],
-  ['Uploaded files and their jobs', 'A VCF, loops, anchors, contacts, enhancers, an expression table or tracks that you upload and the job made from them. The job is private and reachable only through its link. A track added to a job on hosted data is kept in a private copy of that job.', '14 days, or until you delete the job on the My jobs page'],
-  ['Synced job lists', 'The links and the names of the jobs on a list that has a sync code. The links of private jobs are on it only if you chose so. A job that you remove leaves the list. The list keeps the link of a removed job and the time of the removal, which takes the job off your other computers.', 'until you ask for removal'],
+  ['Uploaded files and their jobs', 'A VCF, loops, anchors, contacts, enhancers, an expression table or tracks that you upload and the job made from them. The job is private and can be opened only through its link. A track that you add to a job on hosted data is stored in a private copy of that job.', '14 days, or until you delete the job on the My jobs page'],
+  ['Synced job lists', 'The links and the names of the jobs on a list that has a sync code. Links to private jobs are included only if you chose to include them. If you remove a job, the list keeps its link and the time of the removal. Your other computers use this record to remove the job from their lists too.', 'until you ask for removal'],
   ['Links to contact maps', 'The address of a contact map that you give in place of an upload. The server reads the file from that address.', 'with the job'],
   ['Server log', 'The IP address, the time and the address of each request, written by the web servers of the faculty for the operation and the security of the service.', 'set by the faculty'],
 ]
@@ -30,8 +30,8 @@ export function Privacy() {
         <ul className={cn('privacy-points')}>
           <li>The site sets no cookies and does no tracking or analytics.</li>
           <li>It asks for no name and no e-mail address and it has no accounts.</li>
-          <li>Files that you upload are private and are deleted after 14 days. The My jobs page deletes them sooner.</li>
-          <li>The My jobs page gives you a copy of your data as one file.</li>
+          <li>Files that you upload are private and are deleted after 14 days. You can delete them earlier on the My jobs page.</li>
+          <li>You can download a copy of your data as one file on the My jobs page.</li>
           <li>The pages load no fonts, scripts or images from other companies.</li>
         </ul>
       </section>
@@ -39,8 +39,7 @@ export function Privacy() {
       <section id="browser">
         <h2>In your browser</h2>
         <p>
-          The site keeps three things in the storage of your browser, on your own computer. They are the theme you chose, the list on the My jobs page with the jobs that you took off it and the sync code of that list if you made one. The pages need them to work. They stay on your computer and the list goes to the server only
-          if you make a sync code. Clearing the site data in your browser removes all three.
+          The site stores three things in your browser, on your own computer. They are the theme you chose, the list of the My jobs page with the jobs that you removed from it and the sync code of that list if you made one. The pages need them to work. They stay on your computer and the list is sent to the server only if you make a sync code. Clearing the site data in your browser removes all three.
         </p>
       </section>
 
@@ -81,8 +80,7 @@ export function Privacy() {
           The controller of the data is Warsaw University of Technology, Politechnika Warszawska, Pl. Politechniki 1, 00-661 Warszawa, Poland. The site is run by the Laboratory of Functional and Structural Genomics at its Faculty of Mathematics and Information Science.
         </p>
         <p>
-          The My jobs page gives you two of these rights without a request. Its Remove button takes a job off your list. A job built from your uploads is then deleted from the server with its results and the uploaded files. Its Export my data button gives one ZIP file with your list, the
-          request and the result files of every job and the files that you uploaded. A job on hosted data holds no file of yours and stays on the server.
+          You can use two of these rights on the My jobs page without sending a request. The Remove button removes a job from your list. A job that was built from your uploads is then also deleted from the server, with its results and the uploaded files. The Export my data button downloads one ZIP file with your list, the request and the result files of every job and the files that you uploaded. A job on hosted data contains none of your files and stays on the server.
         </p>
         <p>
           You can ask for access to the data that concerns you, for its correction, for its deletion or for a limit on its use. You can object to its use. To have a synced list or a job on hosted data deleted, send its code or its link. Write to the Data Protection Officer of the university at{' '}

@@ -47,7 +47,7 @@ function TrackEditor({ url, track, states, onDone }: { url: string; track: Track
       {/* States have the colours of their file. The editor shows them and offers no colour. */}
       {track.kind === 'states' ? (
         <div className={cn('editor-states')}>
-          <span className={cn('track-sub')}>The states and their colours, as the file gives them</span>
+          <span className={cn('track-sub')}>The colours of the states come from the file.</span>
           <StateKey names={track.states.map((s) => s.name)} colours={states} />
         </div>
       ) : (
@@ -71,7 +71,7 @@ function TrackEditor({ url, track, states, onDone }: { url: string; track: Track
           </fieldset>
           {track.limits && (
             <p className={cn('track-sub scale-note')}>
-              {`The values of the track go from ${formatValue(track.limits[0])} to ${formatValue(track.limits[1])}. `}
+              {`The values in this track range from ${formatValue(track.limits[0])} to ${formatValue(track.limits[1])}. `}
               <button
                 type="button"
                 className={cn('inline-link')}
@@ -80,7 +80,7 @@ function TrackEditor({ url, track, states, onDone }: { url: string; track: Track
                   setHi(String(track.limits![1]))
                 }}
               >
-                Set the scale to these
+                Use this range
               </button>
             </p>
           )}
@@ -93,10 +93,10 @@ function TrackEditor({ url, track, states, onDone }: { url: string; track: Track
       )}
       {asking ? (
         <div className={cn('editor-row')}>
-          <span className={cn('track-sub')}>The track and its file leave this job.</span>
+          <span className={cn('track-sub')}>This removes the track and its file from the job.</span>
           <span className={cn('spacer')} />
           <button type="button" className={cn('text-button')} onClick={() => setAsking(false)}>
-            Keep it
+            Keep the track
           </button>
           <button type="button" className={cn('text-button danger')} disabled={busy} onClick={() => run(removeTrack(url, track.id))}>
             Remove the track
@@ -122,8 +122,8 @@ function TrackEditor({ url, track, states, onDone }: { url: string; track: Track
 
 /** What each colouring of every job shows, under its name. */
 const ABOUT: Record<Mode, string> = {
-  elements: 'marked on plain chromatin',
-  position: 'light at the start of the region, dark at its end',
+  elements: 'shown in colour on a grey chain',
+  position: 'from light at the start of the region to dark at its end',
   factor: 'the anchors of CTCF and RNAPII loops',
 }
 
@@ -182,7 +182,7 @@ export function TracksCard({
   return (
     <section className={cn('side-card tracks-card')} aria-label="Colour the model by">
       <h3 id="colour-by-title">Colour the model by</h3>
-      {copied && <p className={cn('card-note copy-note')}>This is your private copy of the job, with your tracks. Anyone with its link sees it. It is deleted after 14 days, or sooner from My jobs.</p>}
+      {copied && <p className={cn('card-note copy-note')}>This is your private copy of the job with your tracks. Only people who have its link can open it. It is deleted after 14 days, or earlier if you remove it on the My jobs page.</p>}
       <div className={cn('track-list')} role="radiogroup" aria-labelledby="colour-by-title">
         {MODES.map(([id, name]) => {
           const on = paint === null && mode === id
@@ -220,7 +220,7 @@ export function TracksCard({
                   </span>
                 </button>
                 {own && (
-                  <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title={t.kind === 'signal' ? 'Name, colour, scale and removal' : t.kind === 'states' ? 'Name and removal' : 'Name, colour and removal'} onClick={() => setEditing(editing === t.id ? null : t.id)}>
+                  <button type="button" className={cn('row-button')} aria-expanded={editing === t.id} aria-label={`Edit ${t.name}`} title={t.kind === 'signal' ? 'Change the name, the colour or the scale, or remove the track' : t.kind === 'states' ? 'Change the name or remove the track' : 'Change the name or the colour, or remove the track'} onClick={() => setEditing(editing === t.id ? null : t.id)}>
                     <Pencil size={14} aria-hidden />
                   </button>
                 )}
@@ -240,10 +240,10 @@ export function TracksCard({
           )
         })}
       </div>
-      {waiting && <Waiting kind="line" label="Reading the tracks." />}
+      {waiting && <Waiting kind="line" label="Loading the tracks." />}
       {!waiting && tracks.length === 0 && (
         <>
-          <p className={cn('card-note')}>Add your own data along the genome, such as a methylation level, a histone mark or chromatin states. A track joins this list and is drawn under the loops.</p>
+          <p className={cn('card-note')}>You can add your own data along the genome, such as a methylation level, a histone mark or chromatin states. A track appears in this list and as a row under the loops.</p>
           <button type="button" className={cn('add-track primary')} onClick={() => setAdding(true)}>
             <Plus size={14} aria-hidden /> Add a track
           </button>

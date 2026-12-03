@@ -79,7 +79,7 @@ export function PairsSection({
       fresh.push(line)
     }
     if (fresh.length) write([text.trimEnd(), ...fresh].filter(Boolean).join('\n') + '\n')
-    setNote(fresh.length === lines.length ? `${fresh.length} ${what} added.` : `${fresh.length} of ${lines.length} ${what} added. The others are in the list, or the list is full at ${MAX_PAIRS} pairs.`)
+    setNote(fresh.length === lines.length ? `${fresh.length} ${what} added.` : `${fresh.length} of ${lines.length} ${what} added. The rest are already in the list, or the list has reached its limit of ${MAX_PAIRS} pairs.`)
   }
   const mine = useQuery(askedOf(api).annotations())
   const theirs = useQuery(askedOf(other).annotations())
@@ -98,7 +98,7 @@ export function PairsSection({
   const factors = (loops: { factor: string }[] | undefined) => [...new Set((loops ?? []).map((l) => l.factor))]
   const addFile = (file: File | undefined) => {
     if (!file) return
-    if (file.size > MAX_FILE) return setNote(`${file.name} is more than ${MAX_FILE / 1000} kB. A list has at most ${MAX_PAIRS} pairs.`)
+    if (file.size > MAX_FILE) return setNote(`${file.name} is larger than ${MAX_FILE / 1000} kB. A list can have up to ${MAX_PAIRS} pairs.`)
     const reader = new FileReader()
     reader.onload = () =>
       add(
@@ -112,7 +112,7 @@ export function PairsSection({
   const addStretches = () => {
     if (!chosenTrack || !place) return
     trackIntervals(api.url, chosenTrack.id).then(
-      (found) => add(found.intervals.map((s) => `${found.chrom}:${s.start}-${s.end} ${place} ${chosenTrack.name}${s.name ? ` ${s.name}` : ''}`), `stretches of ${chosenTrack.name}`),
+      (found) => add(found.intervals.map((s) => `${found.chrom}:${s.start}-${s.end} ${place} ${chosenTrack.name}${s.name ? ` ${s.name}` : ''}`), `intervals of ${chosenTrack.name}`),
       (e: ApiError) => setNote(e.message),
     )
   }
@@ -136,19 +136,18 @@ export function PairsSection({
       </div>
       <div id="pairs-list" className={cn('pairs-list')} hidden={!open}>
       <p className={cn('compare-note')}>
-        List the pairs of places whose 3D distance you want to compare between the two jobs. A line is one pair: two places and a name for the pair, which may be left out. A place is a position, a region or a gene name. A BEDPE line is read as the pair of its two regions. The list is kept in
-        this browser with this job.
+        Enter the pairs of places whose 3D distance you want to compare between the two jobs, one pair per line. Each line has two places and an optional name for the pair. A place can be a position such as chr1:12,449,000, a region or a gene name. You can also paste BEDPE lines, whose two regions form the pair. The list is saved in this browser for this job.
       </p>
       <div className={cn('pairs-edit')}>
-        <textarea className={cn('pairs-text mono')} aria-label="Pairs of places, one a line" value={text} placeholder={EXAMPLE} spellCheck={false} rows={Math.min(12, Math.max(4, text.split('\n').length + 1))} onChange={(e) => write(e.target.value)} />
+        <textarea className={cn('pairs-text mono')} aria-label="Pairs of places, one per line" value={text} placeholder={EXAMPLE} spellCheck={false} rows={Math.min(12, Math.max(4, text.split('\n').length + 1))} onChange={(e) => write(e.target.value)} />
         <div className={cn('pairs-tools')}>
           <label className="action">
-            <Upload size={14} aria-hidden /> Read a file
+            <Upload size={14} aria-hidden /> Load a file
             <input type="file" className={cn('pairs-file')} aria-label="A file with a list of pairs" onChange={(e) => addFile(e.target.files?.[0])} />
           </label>
           {[...factors(mine.data?.loops).map((f) => [f, 'this job', mine.data!.loops] as const), ...factors(theirs.data?.loops).map((f) => [f, 'the other job', theirs.data!.loops] as const)].map(([f, who, loops]) => (
             <button key={`${f} ${who}`} type="button" className="action" onClick={() => add(loopLines(loops, f), `${f} loops of ${who}`)}>
-              <ListPlus size={14} aria-hidden /> {`${f} loops of ${who}, ${loops.filter((l) => l.factor === f).length}`}
+              <ListPlus size={14} aria-hidden /> {((n) => `Add ${n} ${f} loop${n === 1 ? '' : 's'} of ${who}`)(loops.filter((l) => l.factor === f).length)}
             </button>
           ))}
           {text.trim() !== '' && (
@@ -162,14 +161,14 @@ export function PairsSection({
                 setNote('')
               }}
             >
-              <Trash2 size={14} aria-hidden /> Empty the list
+              <Trash2 size={14} aria-hidden /> Clear the list
             </button>
           )}
         </div>
         {stretches.length > 0 && (
-          <div className={cn('pairs-track')} role="group" aria-label="Stretches of a track">
+          <div className={cn('pairs-track')} role="group" aria-label="Intervals of a track">
             <label>
-              Stretches of the track
+              Add the intervals of
               <select value={chosenTrack?.id ?? ''} onChange={(e) => setTrackId(e.target.value)}>
                 {stretches.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -183,7 +182,7 @@ export function PairsSection({
               <input value={against} placeholder={gene ?? 'a gene or a position'} onChange={(e) => setAgainst(e.target.value)} />
             </label>
             <button type="button" className="action" disabled={!place} onClick={addStretches}>
-              <ListPlus size={14} aria-hidden /> Add them
+              <ListPlus size={14} aria-hidden /> Add to the list
             </button>
           </div>
         )}
@@ -209,7 +208,7 @@ export function PairsSection({
           <table className={cn('genes-table compare-table')} aria-label="Distances of your pairs">
             <thead>
               <tr>
-                {['Pair', 'Apart on the genome', `Distance in ${A}`, `Distance in ${B}`, `${B} against ${A}`, 'p'].map((h) => (
+                {['Pair', 'Genomic separation', `Distance in ${A}`, `Distance in ${B}`, `${B} compared with ${A}`, 'p'].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
@@ -232,10 +231,10 @@ export function PairsSection({
           </table>
         </div>
       )}
-      {result && result.rows.length > 0 && <p className={cn('compare-note')}>Distances are in bead units, the mean and the standard deviation over the structures of each job. The p is that of a Mann-Whitney U test of the two sets of distances. A click on a row marks the pair in both structures.</p>}
+      {result && result.rows.length > 0 && <p className={cn('compare-note')}>Distances are in bead units, given as the mean and the standard deviation over the structures of each job. The p value is from a Mann-Whitney U test between the distances of the two jobs. Click a row to mark the pair in both structures.</p>}
       {result && result.skipped.length > 0 && (
-        <div className={cn('pairs-skipped')} role="group" aria-label="Lines without a pair">
-          <p className={cn('compare-note')}>{`${result.skipped.length} line${result.skipped.length === 1 ? ' gave' : 's gave'} no pair.`}</p>
+        <div className={cn('pairs-skipped')} role="group" aria-label="Skipped lines">
+          <p className={cn('compare-note')}>{`${result.skipped.length} line${result.skipped.length === 1 ? '' : 's'} could not be read as a pair.`}</p>
           <ul>
             {result.skipped.slice(0, 20).map((s) => (
               <li key={s.line}>

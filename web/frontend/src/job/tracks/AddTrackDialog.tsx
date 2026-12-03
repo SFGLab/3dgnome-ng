@@ -64,7 +64,7 @@ export function AddTrackDialog({
       id="track-add-title"
       name={cn('add-dialog')}
       title="Add a track"
-      sub={shared ? 'The track goes to a private copy of this job. Files are private and are deleted after 14 days.' : 'The track is added to this job. Files are private and are deleted after 14 days.'}
+      sub={shared ? 'The track is added to a private copy of this job. Your files are private and are deleted after 14 days.' : 'The track is added to this job. Your files are private and are deleted after 14 days.'}
       onClose={onClose}
       inBody
     >
@@ -73,7 +73,7 @@ export function AddTrackDialog({
       </div>
       <footer className="dialog-foot">
         <p className={cn(`foot-note${error || blocked ? ' bad' : ''}`)} role={error ? 'alert' : undefined}>
-          {error || (blocked ? `Fix or remove ${blocked.name} to continue.` : checking ? 'Checking the files.' : shared && ready.length ? 'This job is shared with every visitor of the same request. Your copy of it has the same structures and a link of its own.' : '')}
+          {error || (blocked ? `Fix or remove ${blocked.name} to continue.` : checking ? 'Checking the files.' : shared && ready.length ? 'Every visitor who sends the same request gets this job. The track is therefore added to your own copy of it, which has the same structures and its own link.' : '')}
         </p>
         <button type="button" className="secondary" onClick={onClose}>
           Cancel

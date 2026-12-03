@@ -30,7 +30,7 @@ export function RowsMenu({ rows, hidden, onShow }: { rows: Row[]; hidden: Readon
   const shown = rows.filter((r) => !hidden.has(r.id)).length
   return (
     <div className={cn('rows-pick')} ref={box} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" className={cn('rows-button')} aria-haspopup="true" aria-expanded={open} title="Choose the rows under the loops" onClick={() => setOpen(!open)}>
+      <button type="button" className={cn('rows-button')} aria-haspopup="true" aria-expanded={open} title="Choose the rows that are shown under the loops" onClick={() => setOpen(!open)}>
         {shown === rows.length ? 'Rows' : `Rows, ${shown} of ${rows.length}`}
         <ChevronDown size={13} aria-hidden />
       </button>

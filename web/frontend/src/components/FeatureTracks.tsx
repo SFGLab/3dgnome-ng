@@ -65,7 +65,7 @@ export function FeatureTracks({
     <div ref={box} className={cn('feature-tracks')}>
       {!hidden?.has('genes') && (
       <div className={cn('track genes')} style={{ height: rows * ROW }} role="group" aria-label="Genes">
-        <span className={cn('track-name')} title={left ? `${left.toLocaleString('en-US')} more genes of this stretch have no room in the rows` : undefined}>
+        <span className={cn('track-name')} title={left ? `${left.toLocaleString('en-US')} more genes in this part of the region do not fit in the rows` : undefined}>
           {left ? `genes, ${left.toLocaleString('en-US')} more` : 'genes'}
         </span>
         {placed.map((g) => {

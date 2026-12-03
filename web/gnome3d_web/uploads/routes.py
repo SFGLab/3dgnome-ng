@@ -50,7 +50,7 @@ async def api_upload(site: Here, request: Request, kind: str = Form(...), file: 
     if kind == "track":
         if reg is None:
             shutil.rmtree(d)
-            return JSONResponse({"error": "Enter the region first.", "fix": "The server keeps the part of the track inside the region.", "field": "region"}, 400)
+            return JSONResponse({"error": "Enter the region first.", "fix": "The server reads only the part of the track that is inside the region.", "field": "region"}, 400)
         c = track_uploads.check(d, reg, s.link_allow_private)
     else:
         c = checks.check(kind, store.data_file(d), reg)
@@ -63,7 +63,7 @@ def api_upload_link(site: Here, url: str = Form(...), cell: str = Form(""), regi
     """Reads the region from a linked file and stores it as an upload. The kind is contacts for a
     contact map and track for a bigWig."""
     if kind not in ("contacts", "track"):
-        return JSONResponse({"error": f"{kind!r} is not read by a link. A link is a contact map or a track.", "field": "kind"}, 400)
+        return JSONResponse({"error": f"A {kind} file cannot be given as a link. A link can be a contact map or a track.", "field": "kind"}, 400)
     if not site.link_slots.acquire(blocking=False):
         fix = "Or upload the file." if kind == "track" else "Or choose Local .hic file or BEDPE of the region."
         return JSONResponse({"error": "The server is reading other links. Try again in a minute.", "fix": fix, "field": "url"}, 503)
@@ -129,7 +129,7 @@ def api_upload_hosted(site: Here, cell: str = Form(...), track: str = Form(...),
     except RegionError as e:
         return JSONResponse({"error": str(e), "field": "region"}, 400)
     if reg is None:
-        return JSONResponse({"error": "Enter the region first.", "fix": "The server keeps the part of the track inside the region.", "field": "region"}, 400)
+        return JSONResponse({"error": "Enter the region first.", "fix": "The server reads only the part of the track that is inside the region.", "field": "region"}, 400)
     listed = site.catalog.cell_types.get(cell)
     held = listed.tracks.get(track) if listed else None
     if held is None:

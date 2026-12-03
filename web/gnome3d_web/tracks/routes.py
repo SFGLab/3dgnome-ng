@@ -32,11 +32,11 @@ def job_routes(kind: str) -> APIRouter:
         private job first and the answer has the url of the copy."""
         job = job_of(site, kind, key)
         if job_store.status(job).get("state") != "done":
-            raise Refused("A track is added to a finished job. This job has no structures.", "tracks")
+            raise Refused("A track can be added only to a finished job. This job has no structures yet.", "tracks")
         s = site.settings
         d = upload_store.usable(s.uploads_dir, upload, "track", "upload")
         if kind == "p" and len(store.records(job)) >= store.MAX_TRACKS:
-            raise Refused(f"A job has at most {store.MAX_TRACKS} tracks. Remove one first.", "tracks")
+            raise Refused(f"A job can have up to {store.MAX_TRACKS} tracks. Remove one first.", "tracks")
         target = store.private_copy(s.private_dir, job) if kind == "jobs" else job
         try:
             record = store.add(target, d, name, colour, store.job_region(target, site.catalog), s.link_allow_private)

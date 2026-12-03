@@ -54,7 +54,7 @@ describe('the pairs of a visitor in the comparison', () => {
   it('compares the typed pairs, lists the lines without a pair and marks a clicked pair in both structures', async () => {
     const { fetched, container } = renderCompare()
     const section = await screen.findByRole('region', { name: 'Your pairs' })
-    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one a line' })
+    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one per line' })
     expect(within(section).getByRole('button', { name: 'Your list, 0 pairs' })).toHaveAttribute('aria-expanded', 'true')
     expect(within(section).getByRole('button', { name: /Compare 0 pairs/ })).toBeDisabled()
     fireEvent.change(list, { target: { value: 'TNFRSF8 chr1:12,449,000 promoter to enhancer\nchr1:11,800,000 chr1:12,300,000\n# a note\nNOPE chr1:5\n' } })
@@ -70,17 +70,17 @@ describe('the pairs of a visitor in the comparison', () => {
     const sent = fetched.mock.calls.find(([u]) => String(u) === '/api/compare/pairs')![1]!.body as FormData
     expect([sent.get('a'), sent.get('b')]).toEqual([`/jobs/${KEY}`, `/jobs/${OTHER}`])
     expect(String(sent.get('text'))).toContain('NOPE chr1:5')
-    const skipped = within(section).getByRole('group', { name: 'Lines without a pair' })
-    expect(within(skipped).getByText('1 line gave no pair.')).toBeInTheDocument()
+    const skipped = within(section).getByRole('group', { name: 'Skipped lines' })
+    expect(within(skipped).getByText('1 line could not be read as a pair.')).toBeInTheDocument()
     expect(within(skipped).getByText(/NOPE is neither a position/)).toBeInTheDocument()
     expect(checkCopy(container)).toEqual([])
     // The list folds away once it is compared, which leaves the table by the structures. Its head opens it again.
     const head = within(section).getByRole('button', { name: 'Your list, 3 pairs' })
     expect(head).toHaveAttribute('aria-expanded', 'false')
-    expect(within(section).queryByRole('textbox', { name: 'Pairs of places, one a line' })).not.toBeInTheDocument()
+    expect(within(section).queryByRole('textbox', { name: 'Pairs of places, one per line' })).not.toBeInTheDocument()
     fireEvent.click(head)
     expect(head).toHaveAttribute('aria-expanded', 'true')
-    expect(within(section).getByRole('textbox', { name: 'Pairs of places, one a line' })).toBeVisible()
+    expect(within(section).getByRole('textbox', { name: 'Pairs of places, one per line' })).toBeVisible()
     fireEvent.click(head)
     // A click marks the pair on both sides with its distance in each job. A second click lets it go.
     fireEvent.click(rows[0])
@@ -94,19 +94,19 @@ describe('the pairs of a visitor in the comparison', () => {
   it('takes the loops of each job and the lines of a file', async () => {
     renderCompare()
     const section = await screen.findByRole('region', { name: 'Your pairs' })
-    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one a line' }) as HTMLTextAreaElement
-    fireEvent.click(await within(section).findByRole('button', { name: 'RNAPII loops of this job, 1' }))
+    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one per line' }) as HTMLTextAreaElement
+    fireEvent.click(await within(section).findByRole('button', { name: 'Add 1 RNAPII loop of this job' }))
     expect(list.value).toBe('chr1:12100000-12101000 chr1:12300000-12301000 RNAPII loop\n')
     expect(within(section).getByRole('status')).toHaveTextContent('1 RNAPII loops of this job added.')
-    fireEvent.click(within(section).getByRole('button', { name: 'CTCF loops of the other job, 1' }))
-    fireEvent.click(within(section).getByRole('button', { name: 'CTCF loops of this job, 1' }))
+    fireEvent.click(within(section).getByRole('button', { name: 'Add 1 CTCF loop of the other job' }))
+    fireEvent.click(within(section).getByRole('button', { name: 'Add 1 CTCF loop of this job' }))
     expect(pairLines(list.value)).toBe(2)
     expect(within(section).getByRole('status')).toHaveTextContent('0 of 1 CTCF loops of this job added.')
     const file = new File(['# from a file\nchr1\t11900000\t11901000\tchr1\t12100000\t12102000\tloopA\t5\n'], 'mine.bedpe')
     fireEvent.change(within(section).getByLabelText('A file with a list of pairs'), { target: { files: [file] } })
     await waitFor(() => expect(list.value).toContain('loopA'))
     expect(pairLines(list.value)).toBe(3)
-    fireEvent.click(within(section).getByRole('button', { name: /Empty the list/ }))
+    fireEvent.click(within(section).getByRole('button', { name: /Clear the list/ }))
     expect(list.value).toBe('')
     expect(pairsText(`/jobs/${KEY}`)).toBe('')
   })
@@ -116,18 +116,18 @@ describe('the pairs of a visitor in the comparison', () => {
     const signal = { ...peaks, id: 'track00002', name: 'methylation', kind: 'signal' }
     renderCompare([peaks, signal], 'p')
     const section = await screen.findByRole('region', { name: 'Your pairs' })
-    const group = await within(section).findByRole('group', { name: 'Stretches of a track' })
+    const group = await within(section).findByRole('group', { name: 'Intervals of a track' })
     expect(within(group).getAllByRole('option').map((o) => o.textContent)).toEqual(['H3K27ac peaks'])
     // The selected gene is the place until another is typed.
-    fireEvent.click(within(group).getByRole('button', { name: /Add them/ }))
-    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one a line' }) as HTMLTextAreaElement
+    fireEvent.click(within(group).getByRole('button', { name: /Add to the list/ }))
+    const list = within(section).getByRole('textbox', { name: 'Pairs of places, one per line' }) as HTMLTextAreaElement
     await waitFor(() => expect(list.value).toBe('chr1:12100000-12102000 TNFRSF8 H3K27ac peaks\nchr1:12400000-12401000 TNFRSF8 H3K27ac peaks\n'))
   })
 
   it('offers no stretches on a job without a track of intervals', async () => {
     renderCompare()
     const section = await screen.findByRole('region', { name: 'Your pairs' })
-    expect(within(section).queryByRole('group', { name: 'Stretches of a track' })).not.toBeInTheDocument()
+    expect(within(section).queryByRole('group', { name: 'Intervals of a track' })).not.toBeInTheDocument()
   })
   it('is a tab beside the tables of the genes when the jobs share genes', async () => {
     setPairsText(`/jobs/${KEY}`, 'chr1:1 chr1:9\nchr1:2 chr1:8\n')
@@ -155,7 +155,7 @@ describe('the pairs of a visitor in the comparison', () => {
     expect(screen.getByRole('region', { name: 'Your pairs' })).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: 'Changes in enhancer to promoter distance' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Your pairs' })).not.toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Pairs of places, one a line' }), { target: { value: 'chr1:1 chr1:9\n' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Pairs of places, one per line' }), { target: { value: 'chr1:1 chr1:9\n' } })
     expect(tab).toHaveTextContent('Your pairs 1')
   })
 })
@@ -178,9 +178,9 @@ describe('the list of pairs of a job', () => {
     render(<DistanceCard d={DISTANCE} current={1} labels={['A', 'B']} list={{ url: '/jobs/a', chrom: 'chr1', name: 'TNFRSF8 to its enhancer' }} />)
     fireEvent.click(screen.getByRole('button', { name: /Add to your pairs/ }))
     expect(pairsText('/jobs/a')).toBe('chr1:12063000 chr1:12449000 TNFRSF8 to its enhancer\n')
-    expect(screen.getByRole('status')).toHaveTextContent('Added. Compare with another job measures the pairs of your list in both jobs.')
+    expect(screen.getByRole('status')).toHaveTextContent('Added to your list. Open Compare with another job to see the distance of each pair of the list in both jobs.')
     fireEvent.click(screen.getByRole('button', { name: /Add to your pairs/ }))
-    expect(screen.getByRole('status')).toHaveTextContent('This pair is in your list.')
+    expect(screen.getByRole('status')).toHaveTextContent('This pair is already in your list.')
     expect(pairLines(pairsText('/jobs/a'))).toBe(1)
   })
 })

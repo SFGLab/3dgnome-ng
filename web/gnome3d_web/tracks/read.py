@@ -91,12 +91,12 @@ def _sniff(path: Path) -> tuple[int, int, str]:
                 continue
             cols = s.split()
             if len(cols) < 3 or not cols[1].isdigit() or not cols[2].isdigit():
-                raise TrackError(f"Line {i} is not chr start end.", "Give a BED or bedGraph file with a chromosome, a start and an end on every line, or a bigWig.", i)
+                raise TrackError(f"Line {i} does not start with a chromosome, a start and an end.", "Use a BED or bedGraph file with a chromosome, a start and an end on every line, or a bigWig.", i)
             rows.append(cols)
             if len(rows) >= SNIFF:
                 break
     if not rows:
-        raise TrackError("The file has no rows.", "Give a BED or bedGraph file with one stretch per line, or a bigWig.")
+        raise TrackError("The file has no rows.", "Use a BED or bedGraph file with one interval per line, or a bigWig.")
     width = min(len(r) for r in rows)
     if width >= 4 and all(_number(r[3]) for r in rows):
         return skip, width, "bedgraph"
@@ -126,8 +126,8 @@ def _bad_line(path: Path, column: int, want: str) -> TrackError:
             cols = s.split()
             if len(cols) <= column or not _number(cols[column]) or (column < 3 and not cols[column].isdigit()):
                 found = cols[column] if len(cols) > column else "nothing"
-                return TrackError(f"Line {i} has {found!r} in column {column + 1}.", f"Give {want} on every line.", i)
-    return TrackError("The file could not be read as a table.", "Give a BED or bedGraph file with tab separated columns, or a bigWig.")
+                return TrackError(f"Line {i} has {found!r} in column {column + 1}.", f"This column needs {want} on every line.", i)
+    return TrackError("The file could not be read as a table.", "Use a BED or bedGraph file with tab separated columns, or a bigWig.")
 
 
 def _spans(t: pd.DataFrame, chrom: str, start: int, end: int) -> pd.DataFrame:
@@ -176,7 +176,7 @@ def read_text(path: Path, chrom: str, start: int, end: int) -> Window:
             bad = _bad_line(path, column, want)
             if bad.line:
                 raise bad from e
-        raise TrackError("The file could not be read as a table.", "Give a BED or bedGraph file with tab separated columns, or a bigWig.") from e
+        raise TrackError("The file could not be read as a table.", "Use a BED or bedGraph file with tab separated columns, or a bigWig.") from e
     rows = pd.concat(kept, ignore_index=True).sort_values("start", kind="stable") if kept else pd.DataFrame(columns=names)
     s = np.maximum(rows["start"].to_numpy(np.int64), start)
     e = np.minimum(rows["end"].to_numpy(np.int64), end)
@@ -212,9 +212,9 @@ def read_bigwig(source: str, chrom: str, start: int, end: int) -> Window:
     try:
         bw = pyBigWig.open(source)
     except RuntimeError as e:
-        raise TrackError("The file could not be opened as a bigWig.", "Give a bigWig, or a BED or bedGraph file.") from e
+        raise TrackError("The file could not be opened as a bigWig.", "Use a bigWig, or a BED or bedGraph file.") from e
     if bw is None or not bw.isBigWig():
-        raise TrackError("The file is not a bigWig.", "A bigBed is not read. Give a bigWig, or a BED or bedGraph file.")
+        raise TrackError("The file is not a bigWig.", "A bigBed file is not supported. Use a bigWig, or a BED or bedGraph file.")
     try:
         sizes: dict[str, int] = bw.chroms()
         name = next((c for c in sizes if same_chrom(c, chrom)), None)

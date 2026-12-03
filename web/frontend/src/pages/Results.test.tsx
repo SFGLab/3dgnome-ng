@@ -22,7 +22,7 @@ describe('Results page', () => {
     expect(values(screen.getByRole('figure', { name: 'Hi-C agreement at 5 kb' }))).toEqual(['0.18', '0.32', '0.39', '0.25', '0.11', '0.26', '0.29', '0.19', '0.13', '0.34', '0.38', '0.26'])
     expect(values(screen.getByRole('figure', { name: 'Hi-C agreement at 10 kb' }))).toEqual(['0.24', '0.41', '0.47', '0.32', '0.16', '0.35', '0.37', '0.28', '0.18', '0.42', '0.46', '0.34'])
     expect(values(screen.getByRole('figure', { name: 'Hi-C agreement at 25 kb' }))).toEqual(['0.30', '0.49', '0.51', '0.41', '0.20', '0.43', '0.43', '0.38', '0.21', '0.51', '0.50', '0.44'])
-    expect(screen.getByText(/is divided by the number of bead pairs of its two bins/)).toBeInTheDocument()
+    expect(screen.getByText(/is divided by the number of bead pairs between its two bins/)).toBeInTheDocument()
     // A bar has the p value of its test against the bar of the chain of one bead per kilobase with CTCF loops, which has none.
     const ps = (name: string) => within(screen.getByRole('figure', { name })).getAllByTestId('bar-p').map((el) => el.textContent)
     expect(ps('Hi-C agreement at 25 kb')).toEqual(['p < 0.001', 'reference', 'p = 0.036', 'p < 0.001', 'p < 0.001', 'reference', 'p = 0.50', 'p < 0.001', 'p < 0.001', 'reference', 'p = 0.52', 'p < 0.001'])
@@ -32,7 +32,7 @@ describe('Results page', () => {
 
   it('shows the enhancer to promoter distances and the link to expression', () => {
     renderResults()
-    expect(screen.getByText(/are from models built with every loop in every structure/)).toBeInTheDocument()
+    expect(screen.getByText(/use models in which every structure includes every loop/)).toBeInTheDocument()
     expect(values(screen.getByRole('figure', { name: 'Enhancer to promoter distance' }))).toEqual(['4.0', '3.3', '3.9', '3.4', '4.3', '3.7'])
     expect(values(screen.getByRole('figure', { name: 'Link to expression' }))).toEqual(['0.14', '0.23', '0.31', '0.13', '0.20', '0.24', '0.14', '0.24', '0.28'])
   })
@@ -98,7 +98,7 @@ describe('Results page', () => {
     expect(screen.getByText('9 of 9')).toBeInTheDocument()
     // A comparison that is not significant is not shown, here the correlation with the whole map.
     expect(screen.queryByText('5 of 9')).not.toBeInTheDocument()
-    expect(screen.getByText(/The rise is 39 to 91% and the median is 60%/)).toBeInTheDocument()
+    expect(screen.getByText(/The increase is 39 to 91%, with a median of 60%/)).toBeInTheDocument()
     expect(screen.getByText(/on chromosomes 1 to 22/)).toBeInTheDocument()
   })
 

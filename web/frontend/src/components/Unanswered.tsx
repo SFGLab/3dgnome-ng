@@ -34,7 +34,7 @@ export function Waiting({ label, kind }: { label: string; kind?: 'over' | 'line'
  * @param of the questions the view waits for
  * @param label the line of the wait
  */
-export function Unanswered({ of, className, label = 'Reading the data.' }: { of: Asked | Asked[]; className?: string; label?: string }) {
+export function Unanswered({ of, className, label = 'Loading the data.' }: { of: Asked | Asked[]; className?: string; label?: string }) {
   const failed = [of].flat().find((q) => q.isError)
   if (!failed)
     return (

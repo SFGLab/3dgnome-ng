@@ -39,11 +39,11 @@ def _place(word: str, tss: dict[str, tuple[str, int]]) -> Place:
     if m:
         start, end = _whole(m.group(2)), _whole(m.group(3) or m.group(2))
         if start is None or end is None or end < start:
-            raise NoPlace(f"{word} is no position or region")
+            raise NoPlace(f"{word} is not a position or a region")
         return f"chr{m.group(1)}", (start + end) // 2, word
     gene = tss.get(word.upper())
     if gene is None:
-        raise NoPlace(f"{word} is neither a position, as chr1:12,063,000, nor a gene of the cell type")
+        raise NoPlace(f"{word} is not a position such as chr1:12,063,000 and not a gene of this cell type")
     return gene[0], gene[1], word
 
 
@@ -64,7 +64,7 @@ def parse(text: str, tss: dict[str, tuple[str, int]]) -> tuple[list[tuple[int, P
         if not line or line.startswith("#"):
             continue
         if len(pairs) >= MAX_PAIRS:
-            skipped.append({"line": n, "text": line[:120], "reason": f"A list has at most {MAX_PAIRS} pairs."})
+            skipped.append({"line": n, "text": line[:120], "reason": f"A list can have up to {MAX_PAIRS} pairs."})
             continue
         w = line.split()
         try:
@@ -78,7 +78,7 @@ def parse(text: str, tss: dict[str, tuple[str, int]]) -> tuple[list[tuple[int, P
                 if not name and not (_REGION.fullmatch(w[0]) and _REGION.fullmatch(w[1])):
                     name = f"{w[0]} to {w[1]}"
             else:
-                raise NoPlace("A line has two places")
+                raise NoPlace("A line needs two places")
         except NoPlace as e:
             skipped.append({"line": n, "text": line[:120], "reason": f"{e}."})
             continue
@@ -120,7 +120,7 @@ def compare_pairs(a: Path, b: Path, text: str, genes: pd.DataFrame) -> PairChang
             if reason:
                 break
             if beads[0] == beads[1]:
-                reason = f"The two places are in one bead of {who}."
+                reason = f"The two places are in the same bead of {who}."
                 break
             values.append([round(float(np.linalg.norm(p[beads[0]] - p[beads[1]])), 3) for p in pos])
         if reason:

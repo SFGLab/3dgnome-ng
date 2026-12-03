@@ -46,7 +46,7 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
     # A track is drawn on the model and is no input of it. The request of the engine has none.
     tracks: list[tuple[Path, str, int]] = own_dirs.pop("tracks", [])
     if len(tracks) > track_store.MAX_TRACKS:
-        raise Refused(f"A job has at most {track_store.MAX_TRACKS} tracks.", "own")
+        raise Refused(f"A job can have up to {track_store.MAX_TRACKS} tracks.", "own")
     vcf = None
     if fields.get("vcf_upload"):
         vcf = upload_store.data_file(upload_store.usable(uploads, fields["vcf_upload"], "vcf", "vcf_upload"))

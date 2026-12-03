@@ -259,7 +259,7 @@ describe('Your own data dialog', () => {
     const fetched = mock()
     const { container } = renderDialog()
     openTracks()
-    expect(screen.getByText(/A track is your own data along the genome/)).toBeInTheDocument()
+    expect(screen.getByText(/A track is data along the genome/)).toBeInTheDocument()
     addTracks('methylation.bedGraph.gz')
     const row = await screen.findByRole('group', { name: 'Track methylation.bedGraph.gz' })
     expect(await within(row).findByText('A signal from a bedGraph file. 1,100 rows are in the region, with values from 0 to 1.')).toBeInTheDocument()
@@ -299,9 +299,9 @@ describe('Your own data dialog', () => {
     const fetched = mock()
     renderDialog()
     openTracks()
-    expect(screen.getByRole('button', { name: /Read the link/ })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Link of a bigWig'), { target: { value: 'https://www.encodeproject.org/files/ENCFF000AAA/@@download/ENCFF000AAA.bigWig' } })
-    fireEvent.click(screen.getByRole('button', { name: /Read the link/ }))
+    expect(screen.getByRole('button', { name: /Add from the link/ })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Link to a bigWig file'), { target: { value: 'https://www.encodeproject.org/files/ENCFF000AAA/@@download/ENCFF000AAA.bigWig' } })
+    fireEvent.click(screen.getByRole('button', { name: /Add from the link/ }))
     const row = await screen.findByRole('group', { name: 'Track ENCFF000AAA.bigWig' })
     expect(await within(row).findByText(/A signal from a bigWig file/)).toBeInTheDocument()
     expect(within(row).getByLabelText('Name')).toHaveValue('ENCFF000AAA')
@@ -329,7 +329,7 @@ describe('Your own data dialog', () => {
         <OwnData cell="GM12878" region={null} initial={null} tab="tracks" onClose={vi.fn()} onUse={vi.fn()} />
       </QueryClientProvider>,
     )
-    expect(screen.getByText('Enter the region in step 1 first. The server keeps the part of a track inside the region.')).toBeInTheDocument()
+    expect(screen.getByText('Enter the region in step 1 first. The server reads only the part of a track that is inside the region.')).toBeInTheDocument()
     expect(screen.queryByLabelText(/Choose a BED, bedGraph or bigWig file/)).not.toBeInTheDocument()
   })
 

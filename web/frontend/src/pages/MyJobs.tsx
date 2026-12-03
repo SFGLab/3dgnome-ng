@@ -45,11 +45,11 @@ function RemoveDialog({ job, shared, onClose }: { job: RecentJob; shared: boolea
     <Dialog id="job-remove-title" name={cn('remove-dialog')} title={own ? 'Delete this job' : 'Remove this job from the list'} sub={job.name || job.label} onClose={onClose} closeButton={false} inBody>
       <div className="dialog-body">
         {own ? (
-          <p>This job was built from files that you uploaded. The server deletes the job, its results and those files now. This cannot be undone and the link of the job stops working.</p>
+          <p>This job was built from files that you uploaded. Deleting it removes the job, its results and those files from the server. This cannot be undone and the link to the job will stop working.</p>
         ) : (
-          <p>This job was built from the data of the site and holds no file of yours. It leaves your list. It stays on the server and its link keeps working.</p>
+          <p>This job was built from data hosted on the site and contains none of your files. It is removed from your list only. The job stays on the server and its link keeps working.</p>
         )}
-        {shared && <p>Your list is shared by a sync code. The job leaves the list on every computer that has the code.</p>}
+        {shared && <p>Your list is synced with a sync code. The job is also removed from the list on every computer that uses the code.</p>}
         {error && (
           <p className={cn('remove-error')} role="alert">
             {error}
@@ -131,7 +131,7 @@ export function MyJobs() {
               <input type="hidden" name="jobs" value={JSON.stringify(jobs)} />
               <div>
                 <h2>Your data</h2>
-                <p>The export is one ZIP file. It holds this list, the request and the result files of every job and the files that you uploaded for a private job.</p>
+                <p>You can download everything as one ZIP file. It contains this list, the request and the result files of every job and the files that you uploaded for your private jobs.</p>
               </div>
               <button type="submit" className={cn('export-button')}>
                 <Download size={14} aria-hidden /> Export my data

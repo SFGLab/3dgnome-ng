@@ -29,12 +29,12 @@ def test_a_line_is_two_places_and_a_name() -> None:
     assert [name for _, _, _, name in parse("ALPHA BETA\nalpha chr1:5\nchr1:5 chr1:9\n", TSS)[0]] == ["ALPHA to BETA", "alpha to chr1:5", ""], "a pair without a name that has a gene is shown by its two places"
     pairs, skipped = parse("NOPE chr1:5\nonly\nchr1:9-3 chr1:5\n", TSS)
     assert pairs == [] and [(s["line"], s["reason"]) for s in skipped] == [
-        (1, "NOPE is neither a position, as chr1:12,063,000, nor a gene of the cell type."),
-        (2, "A line has two places."),
-        (3, "chr1:9-3 is no position or region."),
+        (1, "NOPE is not a position such as chr1:12,063,000 and not a gene of this cell type."),
+        (2, "A line needs two places."),
+        (3, "chr1:9-3 is not a position or a region."),
     ], "a line that is no pair has its reason: " + str(skipped)
     pairs, skipped = parse("chr1:1 chr1:2\n" * (MAX_PAIRS + 2), TSS)
-    assert len(pairs) == MAX_PAIRS and len(skipped) == 2 and f"at most {MAX_PAIRS} pairs" in skipped[0]["reason"], "a list has a most of pairs"
+    assert len(pairs) == MAX_PAIRS and len(skipped) == 2 and f"up to {MAX_PAIRS} pairs" in skipped[0]["reason"], "a list has a most of pairs"
 
 
 @pytest.fixture(scope="module")
@@ -67,6 +67,6 @@ def test_the_distance_of_each_pair_is_given_for_both_jobs(site: SimpleNamespace)
     assert rows[1]["a"]["mean"] == pytest.approx(summary["mean"], rel=1e-3), "the distance of a pair in a job is the one the job page measures"
     assert [s["line"] for s in skipped] == [3, 4, 5, 6], "the other lines are skipped: " + str(skipped)
     reasons = [s["reason"] for s in skipped]
-    assert "nor a gene" in reasons[0] and reasons[1] == "chr2:100 is on chr2 and this job models chr1." and reasons[2] == "The two places are in one bead of this job." and "kb from the nearest bead of this job" in reasons[3], "each with its reason: " + str(reasons)
+    assert "not a gene" in reasons[0] and reasons[1] == "chr2:100 is on chr2 and this job models chr1." and reasons[2] == "The two places are in the same bead of this job." and "kb from the nearest bead of this job" in reasons[3], "each with its reason: " + str(reasons)
     assert c.post("/api/compare/pairs", data={"a": site.a, "b": site.b}).json() == {"rows": [], "skipped": []}, "an empty list has no row"
     assert c.post("/api/compare/pairs", data={"a": site.a, "b": "/jobs/nosuchjob0", "text": text}).status_code == 404, "a job the site lacks is a 404"

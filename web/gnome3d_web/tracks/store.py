@@ -55,9 +55,9 @@ def _range(lo: object, hi: object) -> tuple[float, float]:
     try:
         a, b = float(lo), float(hi)  # type: ignore[arg-type]
     except (TypeError, ValueError) as e:
-        raise Refused("The range of a track is two numbers.", "range") from e
+        raise Refused("The colour scale of a track needs two numbers.", "range") from e
     if not (np.isfinite(a) and np.isfinite(b)) or a >= b:
-        raise Refused("The low end of the range must be below its high end.", "range")
+        raise Refused("The light end of the colour scale must be lower than its dark end.", "range")
     return a, b
 
 
@@ -80,11 +80,11 @@ def add(job: Path, upload: Path, name: str, colour: int, region: Region, allow_p
     """
     have = records(job)
     if len(have) >= MAX_TRACKS:
-        raise Refused(f"A job has at most {MAX_TRACKS} tracks. Remove one first.", "tracks")
+        raise Refused(f"A job can have up to {MAX_TRACKS} tracks. Remove one first.", "tracks")
     w, f = uploads.window_for(upload, region, allow_private)
     shown, link, hosted = uploads.source(upload)
     if f["rows"] == 0:
-        raise Refused(f"{shown} has no row in {region[0]}:{region[1]:,}-{region[2]:,}. Check the genome build of the file and the region.", "tracks")
+        raise Refused(f"{shown} has no data in {region[0]}:{region[1]:,}-{region[2]:,}. Check the genome build of the file and the region.", "tracks")
     tid = secrets.token_urlsafe(9)
     d = job / DIR / tid
     d.mkdir(parents=True)

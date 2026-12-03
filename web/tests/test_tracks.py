@@ -66,7 +66,7 @@ def test_a_bed_file_holds_states_for_a_few_names_and_intervals_otherwise(tmp_pat
 @pytest.mark.parametrize(
     ("text", "line", "found"),
     [
-        ("chr1\tx\t5\n", 1, "Line 1 is not chr start end."),
+        ("chr1\tx\t5\n", 1, "Line 1 does not start with a chromosome, a start and an end."),
         ("# only a comment\n", 0, "The file has no rows."),
         ("chr1\t1\t5\t0.5\n" * 2500 + "chr1\t5\t9\tabc\n", 2501, "Line 2501 has 'abc' in column 4."),
     ],
@@ -188,10 +188,10 @@ def test_the_check_of_a_track_states_what_it_found_in_the_region(site: SimpleNam
     assert (found["kind"], found["format"], found["rows"], found["limits"]) == ("signal", "bedgraph", 3, [0.0, 2.0]) and len(found["preview"]) == 240, "the answer has the kind, the rows, the limits and a preview: " + str({k: v for k, v in found.items() if k != "preview"})
     assert found["preview"][0] == 0.0 and found["preview"][120] == 1.0 and found["preview"][-1] == 2.0, "the preview follows the signal over the region"
     up = site.upload(STATES, "s.bed")
-    assert up["ok"] and up["summary"] == "2 states from a BED file. 3 stretches are in the region." and [s["name"] for s in up["track"]["states"]] == ["Quiet", "Active"], "states are counted: " + up["summary"]
+    assert up["ok"] and up["summary"] == "2 states from a BED file. 3 intervals are in the region." and [s["name"] for s in up["track"]["states"]] == ["Quiet", "Active"], "states are counted: " + up["summary"]
     assert up["track"]["preview"][0] == 0.0 and up["track"]["preview"][-1] == 1.0 and up["track"]["preview"][170] is None, "the preview of states has the number of a state and None where no state is"
     up = site.upload("chr7\t0\t100\t1\nchr8\t0\t100\t2\n", "elsewhere.bedGraph")
-    assert not up["ok"] and up["error"]["found"] == "No row of the file is in chr1:0-3,000,000." and "chr7, chr8" in up["error"]["fix"], "a track with no row in the region fails with the chromosomes of its file: " + str(up["error"])
+    assert not up["ok"] and up["error"]["found"] == "The file has no data in chr1:0-3,000,000." and "chr7, chr8" in up["error"]["fix"], "a track with no row in the region fails with the chromosomes of its file: " + str(up["error"])
     up = site.upload("chr1\tx\t5\n", "bad.bed")
     assert not up["ok"] and up["error"]["line"] == 1 and up["track"] is None, "a file that is no track fails with its line: " + str(up["error"])
     r = site.c.post("/api/uploads", data={"kind": "track", "cell": "GMX"}, files={"file": ("m.bedGraph", BEDGRAPH.encode())})
@@ -271,7 +271,7 @@ def test_the_tracks_of_a_private_job_are_added_changed_and_removed_by_its_token(
     for k in range(MAX_TRACKS - 1):
         assert c.post(f"/api{url}/tracks", data={"upload": first, "name": f"t{k}"}).status_code == 201, f"track {k + 2} of {MAX_TRACKS} is taken"
     r = c.post(f"/api{url}/tracks", data={"upload": first})
-    assert r.status_code == 400 and f"at most {MAX_TRACKS} tracks" in r.json()["error"], "a job with every track it may have takes no more: " + r.text
+    assert r.status_code == 400 and f"up to {MAX_TRACKS} tracks" in r.json()["error"], "a job with every track it may have takes no more: " + r.text
     assert c.post(f"/api{url}/tracks", data={"upload": "nosuchupload"}).status_code == 400, "an upload the site lacks is refused"
     shared = c.post("/api/jobs", data=FORM).json()["url"]
     assert c.patch(f"/api{shared}/tracks/{tid}", data={"name": "x"}).status_code == 405 and c.delete(f"/api{shared}/tracks/{tid}").status_code == 405, "a shared job has no route that changes a track"
@@ -296,9 +296,9 @@ def test_a_job_that_cannot_take_a_track_is_not_started(site: SimpleNamespace) ->
     up = site.upload(BEDGRAPH)["id"]
     before = set((site.results / "private").iterdir())
     r = c.post("/api/jobs", data={**FORM, "region": "chr1:2990000-3000000", "own": json.dumps({"tracks": [{"upload": site.upload("chr1\t0\t100\t1\n")["id"], "name": "left", "colour": 0}]})})
-    assert r.status_code == 400 and "has no row in chr1:2,990,000-3,000,000" in r.json()["error"] and set((site.results / "private").iterdir()) == before, "a track with no row in the region of the job refuses the job and leaves none: " + r.text
+    assert r.status_code == 400 and "has no data in chr1:2,990,000-3,000,000" in r.json()["error"] and set((site.results / "private").iterdir()) == before, "a track with no row in the region of the job refuses the job and leaves none: " + r.text
     r = c.post("/api/jobs", data={**FORM, "own": json.dumps({"tracks": [{"upload": up}] * 9})})
-    assert r.status_code == 400 and "at most 8 tracks" in r.json()["error"], "a request with too many tracks is refused: " + r.text
+    assert r.status_code == 400 and "up to 8 tracks" in r.json()["error"], "a request with too many tracks is refused: " + r.text
     r = c.post("/api/jobs", data={**FORM, "own": json.dumps({"tracks": "one"})})
     assert r.status_code == 400 and r.json()["field"] == "own", "tracks that are no list are refused: " + r.text
 
@@ -389,7 +389,7 @@ def test_a_hosted_track_is_added_to_a_cell_type_and_taken_by_a_job(tmp_path: Pat
     assert add("GMX", "states", str(tmp_path / "hmm.bed"), "--label", "again").returncode != 0, "a track of an id the cell type has is refused"
     (tmp_path / "bad.bed").write_text("chr1\tx\t5\n")
     r = add("GMX", "bad", str(tmp_path / "bad.bed"), "--label", "bad")
-    assert r.returncode != 0 and "Line 1 is not chr start end" in r.stderr and "bad" not in json.loads((data / "catalog.json").read_text())["cell_types"]["GMX"]["tracks"], "a file the site cannot read is refused and the catalog stays: " + r.stderr
+    assert r.returncode != 0 and "Line 1 does not start with a chromosome, a start and an end" in r.stderr and "bad" not in json.loads((data / "catalog.json").read_text())["cell_types"]["GMX"]["tracks"], "a file the site cannot read is refused and the catalog stays: " + r.stderr
     assert add("NOSUCH", "x", str(tmp_path / "hmm.bed"), "--label", "x").returncode != 0, "a cell type the catalog lacks is refused"
 
     os.environ.update(

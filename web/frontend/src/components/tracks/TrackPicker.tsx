@@ -125,19 +125,19 @@ export function TrackPicker({
   const link = url.trim()
   return (
     <div className={cn('own-tab picker')}>
-      <Rule text="A track is your own data along the genome, such as a methylation level, a histone mark or a segmentation into states. The page draws it on the model and under the loops. It does not change the model." />
+      <Rule text="A track is data along the genome, such as a methylation level, a histone mark or chromatin states. The job page shows it as colour on the model and as a row under the loops. A track does not change the structures." />
       {entries.map((e) => (
         <EntryRow key={e.key} entry={e} onChange={(patch) => onChange(e.key, patch)} onRemove={() => onRemove(e.key)} />
       ))}
       {noRegion ? (
-        <Rule text="Enter the region in step 1 first. The server keeps the part of a track inside the region." />
+        <Rule text="Enter the region in step 1 first. The server reads only the part of a track that is inside the region." />
       ) : full ? (
-        <Rule text={`A job has at most ${MAX_TRACKS} tracks.`} />
+        <Rule text={`A job can have up to ${MAX_TRACKS} tracks.`} />
       ) : (
         <>
           {hosted.length > 0 && onHosted && (
             <div className={cn('presets')} role="group" aria-label={`Tracks of ${cell}`}>
-              <p className={cn('or')}>{`Tracks of ${cell} that the site holds`}</p>
+              <p className={cn('or')}>{`Tracks for ${cell} provided by the site`}</p>
               {hosted.map((t) => {
                 const there = hostedHas.includes(t.id) || entries.some((e) => e.hosted === t.id)
                 return (
@@ -165,7 +165,7 @@ export function TrackPicker({
             <Upload size={14} aria-hidden /> Choose a BED, bedGraph or bigWig file, or drop one here
             <input type="file" multiple className={cn('visually-hidden')} onChange={(e) => onFiles(e.target.files)} />
           </label>
-          <p className={cn('or')}>{`A file is up to ${maxMb} MB. A larger bigWig goes in by its link and the server reads the region from it.`}</p>
+          <p className={cn('or')}>{`A file can be up to ${maxMb} MB. For a larger bigWig, paste its link here. The server then reads only the region from it.`}</p>
           <form
             className={cn('link-row')}
             onSubmit={(e) => {
@@ -175,9 +175,9 @@ export function TrackPicker({
               setUrl('')
             }}
           >
-            <input aria-label="Link of a bigWig" placeholder="https://… .bigWig" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} autoComplete="off" />
+            <input aria-label="Link to a bigWig file" placeholder="https://… .bigWig" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} autoComplete="off" />
             <button type="submit" disabled={!link}>
-              <Link2 size={14} aria-hidden /> Read the link
+              <Link2 size={14} aria-hidden /> Add from the link
             </button>
           </form>
         </>
