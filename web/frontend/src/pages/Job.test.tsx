@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockApi } from '../test/api'
 import { checkCopy } from '../test/copy'
-import { GENES, KEY, PICKS, SUMMARY_DONE } from '../test/job'
+import { ANNOTATIONS, GENES, KEY, PICKS, STRUCTURE, SUMMARY_DONE } from '../test/job'
 import { recentJobs } from '../myjobs/recent'
 import { Job } from './Job'
 
@@ -151,17 +151,32 @@ describe('Job explorer', () => {
     expect(await screen.findByText('Link rotation and zoom')).toBeInTheDocument()
   })
 
-  it('moves between structures and to the picks', async () => {
-    mockApi([[/summary$/, () => [200, SUMMARY_DONE]], [/picks$/, () => [200, PICKS]]])
+  it('opens on the medoid of the ensemble, moves between structures and to the picks', async () => {
+    const f = mockApi([[/summary$/, () => [200, SUMMARY_DONE]], [/picks$/, () => [200, PICKS]], [/structure\/\d+$/, () => [200, STRUCTURE]], [/annotations$/, () => [200, ANNOTATIONS]], [/genes$/, () => [200, GENES]]])
     renderJob()
     const select = await screen.findByLabelText('Structure')
-    expect(select).toHaveValue('1')
+    await waitFor(() => expect(select).toHaveValue('17'))
+    expect(within(select).getByRole('option', { name: '17 of 100, medoid' })).toBeInTheDocument()
+    expect(within(select).getByRole('option', { name: '16 of 100' })).toBeInTheDocument()
+    // The model of the first view is the medoid. Structure 1 is not asked for on the way.
+    await waitFor(() => expect(f.mock.calls.some(([u]) => String(u).endsWith('/structure/17'))).toBe(true))
+    expect(f.mock.calls.some(([u]) => String(u).endsWith('/structure/1'))).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'Next structure' }))
-    expect(select).toHaveValue('2')
+    expect(select).toHaveValue('18')
     fireEvent.click(screen.getByRole('button', { name: 'Previous structure' }))
-    expect(select).toHaveValue('1')
+    expect(select).toHaveValue('17')
+    fireEvent.click(screen.getByRole('button', { name: 'Most compact' }))
+    await waitFor(() => expect(select).toHaveValue('42'))
     fireEvent.click(screen.getByRole('button', { name: 'Medoid' }))
     await waitFor(() => expect(select).toHaveValue('17'))
+  })
+
+  it('opens on the first structure of a job whose medoid the server cannot give', async () => {
+    mockApi([[/summary$/, () => [200, SUMMARY_DONE]], [/picks$/, () => [500, { error: 'no picks' }]]])
+    renderJob()
+    const select = await screen.findByLabelText('Structure')
+    await waitFor(() => expect(screen.getByRole('tabpanel').querySelector('[aria-busy="true"]')).toBeNull())
+    expect(select).toHaveValue('1')
   })
 
   it('shows a queued job and its tabs once it is done, without a reload', async () => {

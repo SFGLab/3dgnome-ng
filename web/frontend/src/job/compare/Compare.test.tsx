@@ -75,7 +75,7 @@ describe('Compare', () => {
     const menu = screen.getByRole('group', { name: 'Jobs to compare with' })
     expect(within(menu).getByRole('button', { name: 'GM12878 MYC' })).toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: /TNFRSF8 CTCF/ })).toBeNull()
-    expect(screen.getAllByTestId('scene')).toHaveLength(2)
+    await waitFor(() => expect(screen.getAllByTestId('scene')).toHaveLength(2))
     fireEvent.keyDown(head, { key: 'Escape' })
     expect(screen.queryByRole('group', { name: 'Jobs to compare with' })).toBeNull()
   })
@@ -349,7 +349,7 @@ describe('Compare', () => {
     expect(within(table).getByText('TNFRSF8, enhancer 20 kb away in GM12878, 849 bp in H1ESC')).toBeInTheDocument()
     expect(screen.getByText('Each job measures a gene to its own nearest enhancer. 1 of 1 genes have another enhancer in H1ESC than in GM12878.')).toBeInTheDocument()
     // The distance under each structure is the one of the comparison.
-    expect([...document.querySelectorAll('.ab-label')].map((e) => e.textContent)).toEqual(['A to B 2.5 ± 0.7', 'A to B 1.0 ± 0.1'])
+    await waitFor(() => expect([...document.querySelectorAll('.ab-label')].map((e) => e.textContent)).toEqual(['A to B 2.5 ± 0.7', 'A to B 1.0 ± 0.1']))
     expect(checkCopy(container)).toEqual([])
     // The option is off at first. On, both jobs measure the nearest enhancer they share.
     const option = screen.getByRole('checkbox', { name: 'Enhancers of both jobs only' })
@@ -413,5 +413,25 @@ describe('Compare', () => {
     fireEvent.click(screen.getByRole('button', { name: /TNFRSF8 CTCF/ }))
     await screen.findByRole('table', { name: 'Changes in enhancer to promoter distance' })
     expect(checkCopy(container)).toEqual([])
+  })
+
+  it('shows the medoid of the other job', async () => {
+    const f = mockApi([
+      [/summary$/, () => [200, SUMMARY_DONE]],
+      [new RegExp(`${OTHER}/picks$`), () => [200, { medoid: 17, compact: 42, random: 5 }]],
+      [/structure\/\d+$/, () => [200, STRUCTURE]],
+      [/annotations$/, () => [200, ANNOTATIONS]],
+      [/genes$/, () => [200, GENES]],
+      [/\/api\/compare$/, () => [200, { same_region: true, differ: 0, shared: false, shared_enhancers: null, rows: [] }]],
+    ])
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <Compare api={jobApi('jobs', KEY)} summary={SUMMARY_DONE} selected={3} gene={null} initial={`/jobs/${OTHER}`} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    await waitFor(() => expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${OTHER}/structure/17`)).toBe(true))
+    expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${KEY}/structure/3`)).toBe(true)
+    expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${OTHER}/structure/1`)).toBe(false)
   })
 })

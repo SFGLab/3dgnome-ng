@@ -17,6 +17,8 @@ type Props = {
   api: JobApi
   summary: Summary
   selected: number
+  /** The number of the medoid of the ensemble, which the list of structures marks. */
+  medoid?: number
   onSelect: (i: number) => void
   onPick: (which: 'medoid' | 'compact' | 'random') => void
 }
@@ -40,7 +42,7 @@ function listedLoops(s: Summary): string {
 }
 
 /** The name of the job, its state, facts, structure selector and files. */
-export function JobSidePanel({ api, summary, selected, onSelect, onPick }: Props) {
+export function JobSidePanel({ api, summary, selected, medoid, onSelect, onPick }: Props) {
   const remembered = recentJobs().find((j) => j.url === api.url)
   const [name, setName] = useState(remembered?.name ?? '')
   const [editing, setEditing] = useState(false)
@@ -150,7 +152,7 @@ export function JobSidePanel({ api, summary, selected, onSelect, onPick }: Props
             <select aria-label="Structure" value={selected} onChange={(e) => onSelect(Number(e.target.value))}>
               {Array.from({ length: n }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  {i + 1} of {n}
+                  {`${i + 1} of ${n}${i + 1 === medoid ? ', medoid' : ''}`}
                 </option>
               ))}
             </select>

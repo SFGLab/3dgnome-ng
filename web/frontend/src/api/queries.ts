@@ -35,6 +35,7 @@ export const askedOf = (job: JobApi) => ({
   genes: () => queryOptions({ queryKey: ['genes', job.base], queryFn: job.genes }),
   loops: () => queryOptions({ queryKey: ['loops', job.base], queryFn: job.loops }),
   log: () => queryOptions({ queryKey: ['log', job.base], queryFn: job.log }),
+  picks: () => queryOptions({ queryKey: ['picks', job.base], queryFn: job.picks, staleTime: Infinity }),
   tracks: () => queryOptions({ queryKey: ['tracks', job.base], queryFn: job.tracks }),
   distance: (a: number, b: number) => queryOptions({ queryKey: ['distance', job.base, a, b], queryFn: () => job.distance(a, b) }),
   contacts: (p: { region: string; res: number; upper: string; lower: string; norm: string }) =>

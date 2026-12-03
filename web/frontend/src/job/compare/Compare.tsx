@@ -2,7 +2,7 @@ import { Unanswered } from '../../components/Unanswered'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { recentJobs } from '../../myjobs/recent'
-import { compareExpression, compareJobs, jobApi, type JobApi, type Summary } from '../../api'
+import { askedOf, compareExpression, compareJobs, jobApi, type JobApi, type Summary } from '../../api'
 import { CompareResults } from './CompareResults'
 import { sideNames } from './names'
 import { makeCameraLink } from '../cameraLink'
@@ -50,6 +50,8 @@ export function Compare({
   const link = useMemo(makeCameraLink, [])
   const otherApi = useMemo(() => (other ? jobApi(other.kind, other.key) : null), [other])
   const otherSummary = useQuery({ queryKey: ['summary', otherApi?.base], queryFn: () => otherApi!.summary(), enabled: !!otherApi })
+  // The other side shows the medoid of its ensemble, as a job page does until a structure is chosen.
+  const otherPicks = useQuery({ ...askedOf(otherApi ?? api).picks(), enabled: !!otherApi })
   // Two cell types have two sets of enhancers. The comparison can keep to the enhancers both have. Positions are
   // compared as they are, which holds for two jobs without structural variants.
   const [sharedOnly, setSharedOnly] = useState(false)
@@ -100,12 +102,16 @@ export function Compare({
       </div>
       <div className={cn('compare-panels')}>
         <Panel api={api} label="this job" structure={selected} gene={gene} enhancer={enhancer} link={linked ? link : undefined} linkId="a" pair={chosen ? { bead: chosen.enhancer_bead_a, ...chosen.a } : absent} />
-        {otherApi ? (
+        {otherApi && otherPicks.isPending ? (
+          <div className={cn('compare-panel')}>
+            <div className={cn('view-box compare-box')} aria-busy="true" />
+          </div>
+        ) : otherApi ? (
           <Panel
             key={otherApi.url}
             api={otherApi}
             label={otherJob?.name || otherJob?.label || 'the other job'}
-            structure={1}
+            structure={otherPicks.data?.medoid ?? 1}
             gene={gene}
             enhancer={enhancer}
             link={linked ? link : undefined}

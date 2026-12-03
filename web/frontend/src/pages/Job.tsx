@@ -1,5 +1,5 @@
 import { askedOf, ApiError, jobApi, type Loop } from '../api'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { JobSidePanel } from '../job/SidePanel'
@@ -26,7 +26,8 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
   const api = useMemo(() => jobApi(kind, key), [kind, key])
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab) ?? 'structure'
-  const [selected, setSelected] = useState(1)
+  // The structure the visitor chose. Until they choose, the page shows the medoid of the ensemble.
+  const [chosen, setSelected] = useState<number | null>(null)
   // The tab and the comparison are history entries in the URL. Back returns to the previous tab
   // or closes the comparison.
   const compareTo = params.get('compare')
@@ -48,6 +49,9 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
     refetchInterval: (q) => ((q.state.data && ['done', 'failed'].includes(q.state.data.state)) || missing(q.state.error) ? false : pollMs),
     retry: (failures, error) => !missing(error) && failures < 3,
   })
+  // The medoid, the most compact and a random structure of a finished job.
+  const picks = useQuery({ ...askedOf(api).picks(), enabled: summary.data?.state === 'done' })
+  const client = useQueryClient()
   // The address of a job the site does not have, a deleted private job for one, gets the page of a missing address.
   if (summary.isError && missing(summary.error)) return <NotFound />
   if (summary.isError)
@@ -58,10 +62,13 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
     )
   if (!summary.data) return <div className={cn('job-page')} aria-busy="true" />
   const s = summary.data
-  const pick = async (which: 'medoid' | 'compact' | 'random') => setSelected((await api.picks())[which])
+  const selected = chosen ?? picks.data?.medoid ?? 1
+  // The first view waits for the medoid. A view of structure 1 that then turns into another would load two structures.
+  const settled = chosen !== null || !picks.isPending
+  const pick = async (which: 'medoid' | 'compact' | 'random') => setSelected((await client.fetchQuery(askedOf(api).picks()))[which])
   return (
     <div className={cn('job-page')}>
-      <JobSidePanel api={api} summary={s} selected={selected} onSelect={setSelected} onPick={(w) => void pick(w)} />
+      <JobSidePanel api={api} summary={s} selected={selected} medoid={picks.data?.medoid} onSelect={setSelected} onPick={(w) => void pick(w)} />
       <div className={cn('job-main')}>
         {s.state === 'done' ? (
           <>
@@ -74,7 +81,8 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
               onCompare={() => go(comparing ? { tab } : { tab, compare: '' })}
             />
             <div className={cn('tab-body')} role="tabpanel">
-              {comparing && (
+              {!settled && <div className={cn('view-box')} aria-busy="true" />}
+              {settled && comparing && (
                 <Compare
                   key={compareTo}
                   api={api}
@@ -88,7 +96,7 @@ export function Job({ kind, pollMs = 5000 }: { kind: 'jobs' | 'p'; pollMs?: numb
                   onClose={() => go({ tab })}
                 />
               )}
-              {!comparing && tab === 'structure' && (
+              {settled && !comparing && tab === 'structure' && (
                 <StructureTab
                   api={api}
                   summary={s}
