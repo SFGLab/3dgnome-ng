@@ -55,6 +55,7 @@ describe('the pairs of a visitor in the comparison', () => {
     const { fetched, container } = renderCompare()
     const section = await screen.findByRole('region', { name: 'Your pairs' })
     const list = within(section).getByRole('textbox', { name: 'Pairs of places, one a line' })
+    expect(within(section).getByRole('button', { name: 'Your list, 0 pairs' })).toHaveAttribute('aria-expanded', 'true')
     expect(within(section).getByRole('button', { name: /Compare 0 pairs/ })).toBeDisabled()
     fireEvent.change(list, { target: { value: 'TNFRSF8 chr1:12,449,000 promoter to enhancer\nchr1:11,800,000 chr1:12,300,000\n# a note\nNOPE chr1:5\n' } })
     expect(pairsText(`/jobs/${KEY}`)).toContain('promoter to enhancer')
@@ -73,6 +74,14 @@ describe('the pairs of a visitor in the comparison', () => {
     expect(within(skipped).getByText('1 line gave no pair.')).toBeInTheDocument()
     expect(within(skipped).getByText(/NOPE is neither a position/)).toBeInTheDocument()
     expect(checkCopy(container)).toEqual([])
+    // The list folds away once it is compared, which leaves the table by the structures. Its head opens it again.
+    const head = within(section).getByRole('button', { name: 'Your list, 3 pairs' })
+    expect(head).toHaveAttribute('aria-expanded', 'false')
+    expect(within(section).queryByRole('textbox', { name: 'Pairs of places, one a line' })).not.toBeInTheDocument()
+    fireEvent.click(head)
+    expect(head).toHaveAttribute('aria-expanded', 'true')
+    expect(within(section).getByRole('textbox', { name: 'Pairs of places, one a line' })).toBeVisible()
+    fireEvent.click(head)
     // A click marks the pair on both sides with its distance in each job. A second click lets it go.
     fireEvent.click(rows[0])
     await waitFor(() => expect([...document.querySelectorAll('.ab-label')].map((e) => e.textContent)).toEqual(['A to B 10.0 ± 2.1', 'A to B 8.8 ± 1.8']))

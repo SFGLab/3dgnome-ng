@@ -21,10 +21,39 @@
   gap: 12px;
 }
 
-.pairs-head h3 {
+.pairs h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+}
+
+/* The head of the list, which folds it and opens it. */
+.pairs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.pairs-toggle:hover,
+.pairs-toggle:focus-visible {
+  background: var(--accent-soft);
+}
+
+.pairs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pairs-list[hidden] {
+  display: none;
 }
 
 .pairs-edit {

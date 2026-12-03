@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ListPlus, Play, Trash2, Upload } from 'lucide-react'
+import { ChevronDown, ChevronRight, ListPlus, Play, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { type ApiError, askedOf, comparePairs, type JobApi, type PairChange, trackIntervals } from '../../api'
 import { CsvButton } from '../../components/CsvButton'
@@ -26,7 +26,8 @@ const pairName = (r: PairChange) => r.name || `${r.chrom}:${mbText(r.a_bp)} and 
  * The list of pairs of places of a visitor in the comparison of two jobs. The list is text, a
  * pair a line. It is typed, read from a file, or takes the loops of a job or the stretches of a
  * track. The server gives the distance of each pair in both jobs. A click on a row marks the pair
- * in both structures.
+ * in both structures. The list folds away under its head once it is compared, which leaves the
+ * table next to the structures, and its head opens it again.
  * @param api this job, whose list it is
  * @param other the other job
  * @param names the short names of the two jobs
@@ -55,6 +56,8 @@ export function PairsSection({
   const [note, setNote] = useState('')
   const [against, setAgainst] = useState('')
   const [trackId, setTrackId] = useState('')
+  // The list is open until it is compared. Its head folds it and opens it.
+  const [open, setOpen] = useState(true)
   const [A, B] = names
   // Another part of the page adds lines to the list, the distance card of the Structure tab for one.
   useEffect(() => {
@@ -84,7 +87,7 @@ export function PairsSection({
   const stretches = (tracks.data ?? []).filter((t) => t.kind !== 'signal')
   const chosenTrack = stretches.find((t) => t.id === trackId) ?? stretches[0]
   const place = against.trim() || gene || ''
-  const run = useMutation({ mutationFn: (list: string) => comparePairs(api.url, other.url, list) })
+  const run = useMutation({ mutationFn: (list: string) => comparePairs(api.url, other.url, list), onSuccess: (found) => setOpen(found.rows.length === 0) })
   const compare = () => {
     setNote('')
     onPick(null)
@@ -117,8 +120,12 @@ export function PairsSection({
   const count = pairLines(text)
   return (
     <section className={cn(embedded ? 'pairs embedded' : 'pairs')} aria-label="Your pairs">
+      {!embedded && <h3>Your pairs</h3>}
       <div className={cn('pairs-head')}>
-        {embedded ? <span /> : <h3>Your pairs</h3>}
+        <button type="button" className={cn('pairs-toggle')} aria-expanded={open} aria-controls="pairs-list" onClick={() => setOpen(!open)}>
+          {open ? <ChevronDown size={15} aria-hidden /> : <ChevronRight size={15} aria-hidden />}
+          {count === 1 ? 'Your list, 1 pair' : `Your list, ${count} pairs`}
+        </button>
         {result && result.rows.length > 0 && (
           <CsvButton
             file="pair_distances"
@@ -127,6 +134,7 @@ export function PairsSection({
           />
         )}
       </div>
+      <div id="pairs-list" className={cn('pairs-list')} hidden={!open}>
       <p className={cn('compare-note')}>
         List the pairs of places whose 3D distance you want to compare between the two jobs. A line is one pair: two places and a name for the pair, which may be left out. A place is a position, a region or a gene name. A BEDPE line is read as the pair of its two regions. The list is kept in
         this browser with this job.
@@ -194,6 +202,7 @@ export function PairsSection({
             </span>
           )}
         </div>
+      </div>
       </div>
       {result && result.rows.length > 0 && (
         <div className={cn('compare-scroll')}>

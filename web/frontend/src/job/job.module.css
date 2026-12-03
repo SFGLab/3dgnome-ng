@@ -1399,6 +1399,12 @@
   margin-top: 20px;
 }
 
+/* The figures of the genes are not drawn on the tab of the visitor's pairs. A display set on the
+   column would keep it there. */
+.compare-side[hidden] {
+  display: none;
+}
+
 /* The tab of the visitor's pairs has no figure beside it and takes the whole width. */
 .compare-results.whole {
   grid-template-columns: minmax(0, 1fr);
