@@ -239,6 +239,10 @@ def test_the_track_routes_answer_in_their_shapes(site: SimpleNamespace, jobs: Si
     ask("patch", "/api/p/{key}/tracks/{tid}", f"/api{url}/tracks/{tracks[0]['id']}", 200, data={"name": "level", "lo": "0", "hi": "1"})
     ask("patch", "/api/p/{key}/tracks/{tid}", f"/api{url}/tracks/{tracks[0]['id']}", 400, data={"lo": "1", "hi": "0"})
     ask("post", "/api/jobs/{key}/tracks", f"/api{jobs.failed}/tracks", 400, data={"upload": signal["id"]})
+    assert ask("get", "/api/p/{key}/tracks/{tid}/intervals", f"/api{url}/tracks/{tracks[1]['id']}/intervals", 200)["intervals"], "a states track gives its stretches"
+    ask("get", "/api/p/{key}/tracks/{tid}/intervals", f"/api{url}/tracks/{tracks[0]['id']}/intervals", 400)
+    listed = ask("post", "/api/compare/pairs", "/api/compare/pairs", 200, data={"a": jobs.plain, "b": jobs.hosted, "text": "ALPHA chr1:2,449,000 first\nNOPE chr1:5\n"})
+    assert len(listed["rows"]) == 1 and len(listed["skipped"]) == 1, "a list of pairs gives its rows and the lines it skipped: " + str(listed)
     assert site.c.delete(f"/api{url}/tracks/{tracks[1]['id']}").status_code == 204, "a track is removed"
 
 

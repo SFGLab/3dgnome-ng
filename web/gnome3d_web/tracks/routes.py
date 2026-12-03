@@ -13,7 +13,7 @@ from ..remote import RemoteError
 from ..uploads import store as upload_store
 from . import store
 from .read import TrackError
-from .shapes import Track, TrackAdded, TrackRecord
+from .shapes import Track, TrackAdded, TrackIntervals, TrackRecord
 
 
 def job_routes(kind: str) -> APIRouter:
@@ -48,6 +48,15 @@ def job_routes(kind: str) -> APIRouter:
 
     if kind != "p":
         return routes
+
+    @routes.get("/{tid}/intervals", name="p_track_intervals", response_model=TrackIntervals)
+    def intervals(site: Here, key: str, tid: str) -> JSONResponse:
+        """Returns the stretches of an intervals or states track, for a list of places."""
+        job = job_of(site, kind, key)
+        try:
+            return JSONResponse(store.intervals(job, tid, store.job_region(job, site.catalog)[0]))
+        except KeyError:
+            raise HTTPException(404) from None
 
     @routes.patch("/{tid}", name="p_track_change", response_model=TrackRecord)
     def change(site: Here, key: str, tid: str, name: str | None = Form(None), colour: int | None = Form(None), lo: float | None = Form(None), hi: float | None = Form(None)) -> JSONResponse:

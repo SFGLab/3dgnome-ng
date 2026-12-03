@@ -75,6 +75,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/compare/pairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Compare Pairs
+         * @description Returns the 3D distance of each pair of places of a list in the structures of two jobs. A
+         *     line of the list has two places, each a position, a region or a gene name, and a name of the
+         *     pair after them.
+         */
+        post: operations["api_compare_pairs_api_compare_pairs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export": {
         parameters: {
             query?: never;
@@ -654,6 +676,26 @@ export interface paths {
         patch: operations["p_track_change_api_p__key__tracks__tid__patch"];
         trace?: never;
     };
+    "/api/p/{key}/tracks/{tid}/intervals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * P Track Intervals
+         * @description Returns the stretches of an intervals or states track, for a list of places.
+         */
+        get: operations["p_track_intervals_api_p__key__tracks__tid__intervals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/preview": {
         parameters: {
             query?: never;
@@ -895,6 +937,18 @@ export interface components {
             genes: components["schemas"]["NamedGene"][];
             /** Loops */
             loops: components["schemas"]["Loop"][];
+        };
+        /** Body_api_compare_pairs_api_compare_pairs_post */
+        Body_api_compare_pairs_api_compare_pairs_post: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
         };
         /** Body_api_settings_ini_api_settings_ini_post */
         Body_api_settings_ini_api_settings_ini_post: {
@@ -1453,6 +1507,38 @@ export interface components {
             /** Loops From */
             loops_from?: string;
         };
+        /**
+         * PairChange
+         * @description A listed pair of places with its distance in two jobs. `line` is its line of the list,
+         *     `a_bp` and `b_bp` its two positions and `linear_bp` their separation on the genome.
+         */
+        PairChange: {
+            a: components["schemas"]["Spread"];
+            /** A Bp */
+            a_bp: number;
+            b: components["schemas"]["Spread"];
+            /** B Bp */
+            b_bp: number;
+            /** Chrom */
+            chrom: string;
+            /** Line */
+            line: number;
+            /** Linear Bp */
+            linear_bp: number;
+            /** Name */
+            name: string;
+            /** P */
+            p: number | null;
+            /** Ratio */
+            ratio: number;
+        };
+        /** PairChanges */
+        PairChanges: {
+            /** Rows */
+            rows: components["schemas"]["PairChange"][];
+            /** Skipped */
+            skipped: components["schemas"]["SkippedLine"][];
+        };
         /** Picks */
         Picks: {
             /** Compact */
@@ -1608,6 +1694,18 @@ export interface components {
             removed: {
                 [key: string]: number;
             };
+        };
+        /**
+         * SkippedLine
+         * @description A line of a list that gave no pair, with the reason.
+         */
+        SkippedLine: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+            /** Text */
+            text: string;
         };
         /** Spread */
         Spread: {
@@ -1833,6 +1931,28 @@ export interface components {
             rows: number;
             /** States */
             states: components["schemas"]["State"][];
+        };
+        /** TrackInterval */
+        TrackInterval: {
+            /** End */
+            end: number;
+            /** Name */
+            name: string;
+            /** Start */
+            start: number;
+        };
+        /**
+         * TrackIntervals
+         * @description The stretches of an intervals or states track inside the region of its job, in reference
+         *     coordinates and in order. `more` counts those past the most a page takes.
+         */
+        TrackIntervals: {
+            /** Chrom */
+            chrom: string;
+            /** Intervals */
+            intervals: components["schemas"]["TrackInterval"][];
+            /** More */
+            more: number;
         };
         /**
          * TrackRecord
@@ -2122,6 +2242,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeneDistances"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_compare_pairs_api_compare_pairs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_api_compare_pairs_api_compare_pairs_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairChanges"];
                 };
             };
             /** @description Bad Request */
@@ -3925,6 +4096,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackRecord"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    p_track_intervals_api_p__key__tracks__tid__intervals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                tid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackIntervals"];
                 };
             };
             /** @description Bad Request */

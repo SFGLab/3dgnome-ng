@@ -419,3 +419,18 @@ def test_a_hosted_track_is_added_to_a_cell_type_and_taken_by_a_job(tmp_path: Pat
     assert c.post("/api/uploads/hosted", data={"cell": "own", "track": "states", "region": "chr1:0-3000000"}).status_code == 404, "your own cell type has no track of the site"
     assert c.post("/api/uploads/hosted", data={"cell": "GMX", "track": "states"}).status_code == 400, "a track without a region is refused"
 
+
+def test_a_track_of_intervals_gives_its_stretches_as_places(site: SimpleNamespace) -> None:
+    c = site.c
+    peaks = site.upload("chr1\t100000\t102000\nchr1\t900000\t905000\n", "peaks.bed")["id"]
+    own = {"tracks": [{"upload": peaks, "name": "peaks", "colour": 0}, {"upload": site.upload(STATES, "s.bed")["id"], "name": "states", "colour": 1}, {"upload": site.upload(BEDGRAPH)["id"], "name": "signal", "colour": 2}]}
+    url = c.post("/api/jobs", data={**FORM, "own": json.dumps(own)}).json()["url"]
+    a, b, sig = (t["id"] for t in c.get(f"/api{url}/tracks").json())
+    r = c.get(f"/api{url}/tracks/{a}/intervals")
+    assert r.status_code == 200 and r.json() == {"chrom": "chr1", "intervals": [{"start": 100000, "end": 102000, "name": ""}, {"start": 900000, "end": 905000, "name": ""}], "more": 0}, "intervals are the stretches of the track in order: " + r.text
+    states = c.get(f"/api{url}/tracks/{b}/intervals").json()["intervals"]
+    assert [s["name"] for s in states] == ["Quiet", "Active", "Active"], "a stretch of a states track has its state: " + str(states)
+    r = c.get(f"/api{url}/tracks/{sig}/intervals")
+    assert r.status_code == 400 and "is a signal and has no intervals" in r.json()["error"], "a signal has no stretches: " + r.text
+    assert c.get(f"/api{url}/tracks/nosuchtrack/intervals").status_code == 404, "a track the job lacks is a 404"
+

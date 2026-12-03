@@ -181,6 +181,36 @@ class DistanceChanges(TypedDict):
     shared_enhancers: int | None
 
 
+class PairChange(TypedDict):
+    """A listed pair of places with its distance in two jobs. `line` is its line of the list,
+    `a_bp` and `b_bp` its two positions and `linear_bp` their separation on the genome."""
+
+    line: int
+    name: str
+    chrom: str
+    a_bp: int
+    b_bp: int
+    linear_bp: int
+    a: Spread
+    b: Spread
+    ratio: float
+    # None with one structure on a side.
+    p: float | None
+
+
+class SkippedLine(TypedDict):
+    """A line of a list that gave no pair, with the reason."""
+
+    line: int
+    text: str
+    reason: str
+
+
+class PairChanges(TypedDict):
+    rows: list[PairChange]
+    skipped: list[SkippedLine]
+
+
 class GeneDistances(TypedDict):
     gene: str
     a: list[float]

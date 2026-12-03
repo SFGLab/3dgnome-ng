@@ -22,7 +22,7 @@ from ..jobs.request import JobRequest
 from ..jobs.run import request_variants
 from . import bins, uploads
 from .read import Window
-from .shapes import Track, TrackFound, TrackRecord
+from .shapes import Track, TrackFound, TrackIntervals, TrackRecord
 
 DIR = store.TRACKS_DIR
 RECORD, WINDOW, BEADS = "track.json", "window.npz", "beads.json"
@@ -178,6 +178,26 @@ def listing(job: Path, catalog: Catalog) -> list[Track]:
                 write_whole(kept, json.dumps(values))
         out.append({**r, "values": values})
     return out
+
+
+# The most stretches of a track a page takes as places.
+MAX_INTERVALS = 500
+
+
+def intervals(job: Path, tid: str, chrom: str) -> TrackIntervals:
+    """Returns the stretches of an intervals or states track of a job, the first MAX_INTERVALS.
+
+    @raises KeyError for a track the job does not have
+    @raises Refused for a signal, which has no stretches
+    """
+    d = _dir(job, tid)
+    record: TrackRecord = json.loads((d / RECORD).read_text())
+    if record["kind"] == "signal":
+        raise Refused(f"{record['name']} is a signal and has no intervals.", "track")
+    w = Window.load(d / WINDOW, record["kind"], record["format"], record["states"])
+    names = [s["name"] for s in record["states"]]
+    rows = [{"start": int(s), "end": int(e), "name": names[int(v)] if names else ""} for s, e, v in zip(w.start[:MAX_INTERVALS], w.end[:MAX_INTERVALS], w.value[:MAX_INTERVALS], strict=True)]
+    return {"chrom": chrom, "intervals": rows, "more": max(0, len(w.start) - MAX_INTERVALS)}  # type: ignore[typeddict-item]
 
 
 def job_region(job: Path, catalog: Catalog) -> Region:

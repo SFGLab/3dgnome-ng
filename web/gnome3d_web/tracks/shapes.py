@@ -63,6 +63,22 @@ class Track(TrackRecord):
     values: list[float | None]
 
 
+class TrackInterval(TypedDict):
+    start: int
+    end: int
+    # The state of a stretch of a states track, empty for intervals.
+    name: str
+
+
+class TrackIntervals(TypedDict):
+    """The stretches of an intervals or states track inside the region of its job, in reference
+    coordinates and in order. `more` counts those past the most a page takes."""
+
+    chrom: str
+    intervals: list[TrackInterval]
+    more: int
+
+
 class TrackAdded(TypedDict):
     """The job that has a new track and the id of the track. The url is the one of a private
     copy when the track was sent to a shared job."""
