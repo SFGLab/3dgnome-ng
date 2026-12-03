@@ -229,14 +229,22 @@ def zip_bytes(job: Path) -> bytes:
 UPLOADS = "uploads.json"
 # The files of a private job that its visitor uploaded, as the job read them.
 OWN_DIR = "own"
+# The tracks of a job, a directory each, see tracks/store.py.
+TRACKS_DIR = "tracks"
 VCF = "upload.vcf.gz"
 
 
-def own_files(job: Path) -> list[Path]:
-    """Returns the files a visitor uploaded for a private job, as the job read them."""
+def own_files(job: Path) -> list[tuple[Path, str]]:
+    """Returns the files a visitor uploaded for a private job, as the job read them, each with its
+    place among the uploads of an export. A track has its file and its record."""
     own = job / OWN_DIR
-    found = sorted(p for p in own.iterdir() if p.is_file()) if own.is_dir() else []
-    return found + ([job / VCF] if (job / VCF).is_file() else [])
+    found = [(p, p.name) for p in sorted(own.iterdir()) if p.is_file()] if own.is_dir() else []
+    if (job / VCF).is_file():
+        found.append((job / VCF, VCF))
+    for record in sorted((job / TRACKS_DIR).glob("*/track.json")) if (job / TRACKS_DIR).is_dir() else []:
+        d = record.parent
+        found += [(p, f"{TRACKS_DIR}/{d.name}/{p.name}") for p in sorted(d.iterdir()) if p.is_file() and p.name not in ("window.npz", "beads.json")]
+    return found
 
 
 def deleted_mark(job: Path) -> Path:

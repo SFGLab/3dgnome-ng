@@ -1,0 +1,113 @@
+# Custom tracks
+
+A track is an annotation along the genome that a visitor adds to a job: a methylation level, a histone
+mark, a set of peaks, a segmentation into states. A track does not change the model. The job page draws it
+on the 3D chain and under the loops. The server reads every file. The browser reads none.
+
+## Kinds
+
+| kind | what it holds | read from | on a bead |
+|---|---|---|---|
+| signal | a number over a stretch | bedGraph, a Bismark coverage file, bedMethyl, bigWig | the mean over the bases of the bead that the track covers, none when it covers no base |
+| intervals | stretches | BED without a small set of names | the share of the bead inside a stretch |
+| states | stretches with one of a few names | BED whose fourth column has at most 12 different names | the state that covers most of the bead, none when no state covers it |
+
+The kind follows from the file and the check states it:
+
+- A bigWig is a signal.
+- A text file whose fourth column is a number on every line is a signal, the fourth column its value. This
+  is bedGraph and the coverage file of Bismark.
+- A text file with eleven columns or more whose columns ten and eleven are numbers is bedMethyl. Its
+  signal is column eleven, the percentage of methylated reads.
+- Any other text file with three columns or more is BED. With a fourth column of at most 12 different
+  names over the file it holds states. Otherwise it holds intervals.
+
+A line whose end is not after its start is one base at its start. Bismark writes a cytosine that way. A
+chromosome reads with or without the prefix `chr`. A state has the colour of column nine of its first line
+when that column is `r,g,b`, and the next colour of the palette of states otherwise. The states are in the
+order of the bases they cover over the file, the largest first. A file may be gzip compressed.
+
+## Reading
+
+A track reaches the server as an upload up to `UPLOAD_MAX_MB` or as the link of a bigWig. A link is read by
+range requests through the proxy and the child process of `remote.py`, as a linked contact map is. The
+server keeps the part of the track inside the region of the request, the window, as arrays of starts,
+ends and values or state numbers in reference coordinates. A check without a region is refused with the
+step that sets it.
+
+The check answers the kind, the rows in the window, the lowest and the highest value, the values at 2% and
+98% of the covered bases, the states with their colours and a preview of 240 bins over the region. A
+track with no row in the region fails the check with the chromosomes of the file and the fix, the genome
+build or the region. A job takes no such track either.
+
+The upload keeps its file or its link. The window is cut again from it when the region of the request is
+not the one of the check.
+
+## In a job
+
+A job holds a track as `tracks/<id>/window.npz` and `tracks/<id>/track.json` with the id, the name, the
+kind, the colour, the range of the colour scale, the states, the name of the file or the link and the
+time. A job holds at most 8 tracks.
+
+The values on the beads are made when the page asks and are kept in `tracks/<id>/beads.json` once the job
+is done. The positions of a job with structural variants are in the coordinates of its haplotype. The
+window is moved there as genes and enhancers are: a stretch inside a deletion is dropped and a stretch
+inside a duplication is there twice. The beads are those of the first structure.
+
+A track enters a job two ways.
+
+- The request. The Your own data dialog has a Tracks step. The job of such a request is private, as the
+  job of every request with uploads is.
+- Afterwards, on the job page. `POST /api/p/{token}/tracks` adds a track to a private job. `POST
+  /api/jobs/{key}/tracks` on a shared job makes a private copy of the job first and adds the track to the
+  copy. A shared job belongs to every visitor with the same request and takes no track. The copy has the
+  files of the shared job as hard links, a token of its own and the key of its source in `origin.json`.
+  It is a private job from then on: its link shows it, the sweep removes it after the retention period
+  and My jobs deletes it. A job that waits, runs or failed takes no track.
+
+The token of a private job is the right to add, change and remove its tracks.
+
+## Routes
+
+| route | answer |
+|---|---|
+| `POST /api/uploads` with the kind `track`, a cell and a region | the upload with what the check found |
+| `POST /api/uploads/link` with the kind `track` | the same for the link of a bigWig |
+| `own.tracks` of `POST /api/jobs`, a list of upload, name and colour | the tracks of a new job |
+| `GET /api/{jobs,p}/{key}/tracks` | the tracks with their values on the beads |
+| `POST /api/{jobs,p}/{key}/tracks` with upload, name and colour | the url of the job that has the track and the id of the track |
+| `PATCH /api/p/{token}/tracks/{id}` | the track with a new name, colour or range |
+| `DELETE /api/p/{token}/tracks/{id}` | nothing |
+
+## Page
+
+The Structure tab has a Tracks card in the column beside the model. The card is there for every finished
+job. Without a track it says what a track is, the formats and has the button Add a track. With tracks it
+lists them. A row has the colour, the name, the kind with its range or its number of states, a button that
+colours the model by the track and a menu with rename, colour, range and remove.
+
+The model is coloured by one thing at a time. The three modes of the colour bar and the tracks are one
+choice: a track in use sets the bar to none of its modes and a mode of the bar lets the track go.
+
+- A signal is a ramp of one hue from light at the low end of its range to dark at the high end. The range
+  is the values at 2% and 98% until the visitor sets it. A bead without a value has the grey of plain
+  chromatin, which is no colour of the ramp.
+- Intervals colour the beads they touch. The rest is chromatin.
+- States colour each bead by its state.
+
+The legend of the model has the ramp with the two ends of the range and no data, or the states. The box at
+the pointer has a line for each track with its value on the bead.
+
+Under the loops every track is a row below genes and enhancers, drawn from the values on the beads and
+following the part of the region in view. A signal is a row of bars, intervals and states are boxes.
+
+Add a track opens a dialog with the Tracks step of the Your own data dialog: a file or the link of a
+bigWig, the check with what it found, a preview, the name and the colour. On a shared job the dialog says
+that the track goes to a private copy of the job, and the page moves to the copy and adds it to My jobs.
+
+A track takes one of six colours that are none of promoters, enhancers, CTCF and RNAPII.
+
+## Privacy
+
+A track is a file of the visitor. It is kept and deleted as the other uploads of a private job are, and the
+export of My jobs has its file under `uploads/`.

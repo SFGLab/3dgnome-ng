@@ -70,7 +70,7 @@ def result(d: Path, c: Check) -> UploadResult:
     m = meta(d)
     # A map read by link is shown by the remote file's name and size, not the window kept.
     name, size = m.get("link_name", m["name"]), int(m.get("link_size", m["size"]))  # type: ignore[arg-type]
-    return {"id": m["id"], "kind": m["kind"], "name": name, "size": size, "ok": c.ok, "summary": c.summary, "error": {"line": c.error.line, "found": c.error.found, "fix": c.error.fix} if c.error else None, "samples": c.samples, "counts": c.counts}
+    return {"id": m["id"], "kind": m["kind"], "name": name, "size": size, "ok": c.ok, "summary": c.summary, "error": {"line": c.error.line, "found": c.error.found, "fix": c.error.fix} if c.error else None, "samples": c.samples, "counts": c.counts, "track": c.track}
 
 
 def preview(d: Path, region: tuple[str, int, int]) -> list[LoopDrawn]:
@@ -82,6 +82,11 @@ def preview(d: Path, region: tuple[str, int, int]) -> list[LoopDrawn]:
             if a >= region[1] and b <= region[2]:
                 out.append([(a + int(cols[2])) // 2, (int(cols[4]) + b) // 2, int(cols[6])])
     return out
+
+
+def _slot(colour: object) -> int:
+    """Returns the slot of the colour of a track, the first one for a value that is no whole number."""
+    return int(colour) if isinstance(colour, int) and not isinstance(colour, bool) and colour >= 0 else 0
 
 
 # The id of an upload, a random token.
@@ -127,6 +132,11 @@ def own_data(root: Path, raw: object, cell_types: set[str]) -> dict:
     for kind in ("anchors", "contacts", "enhancers"):
         if raw.get(kind):
             out[kind] = usable(root, raw[kind], kind, "own")
+    tracks = raw.get("tracks") or []
+    if not isinstance(tracks, list) or not all(isinstance(x, dict) for x in tracks):
+        raise Refused("own tracks must be a list of objects with an upload, a name and a colour", "own")
+    if tracks:
+        out["tracks"] = [(usable(root, x.get("upload"), "track", "own"), str(x.get("name") or ""), _slot(x.get("colour"))) for x in tracks]
     # Your own cell type may take a listed cell type's loops and enhancers in place of uploads.
     for key, allowed in (("loops_from", cell_types), ("enhancers_from", {*cell_types, "none"})):
         name = raw.get(key)

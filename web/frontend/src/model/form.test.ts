@@ -3,7 +3,7 @@ import type { UploadResult } from '../api'
 import { EMPTY_FORM, withOwn } from './form'
 import { NO_OWN, type OwnChoice } from './upload'
 
-const file = (kind: UploadResult['kind']): UploadResult => ({ id: `${kind}upload1`, kind, name: `${kind}.txt`, size: 1, ok: true, summary: '', error: null, samples: [], counts: false })
+const file = (kind: UploadResult['kind']): UploadResult => ({ id: `${kind}upload1`, kind, name: `${kind}.txt`, size: 1, ok: true, summary: '', error: null, samples: [], counts: false, track: null })
 const table = { upload: file('expression'), columns: ['a1'], kind: 'counts' as const }
 const CELLS = ['GM12878', 'H1ESC']
 

@@ -18,7 +18,7 @@ describe('upload helpers', () => {
   })
 
   it('names each upload by its id in the job field', () => {
-    const u = { id: 'abc12345', kind: 'loops' as const, name: 'a', size: 1, ok: true, summary: '', error: null, samples: [], counts: false }
+    const u = { id: 'abc12345', kind: 'loops' as const, name: 'a', size: 1, ok: true, summary: '', error: null, samples: [], counts: false, track: null }
     expect(JSON.parse(ownField({ loops: [{ factor: 'CTCF', upload: u }], anchors: null, contacts: u, enhancers: null }))).toEqual({
       loops: [{ factor: 'CTCF', upload: 'abc12345' }],
       anchors: null,
@@ -28,7 +28,7 @@ describe('upload helpers', () => {
   })
 
   it('names the data of the own data card as the data of a listed cell type is named', () => {
-    const file = (kind: UploadResult['kind']): UploadResult => ({ id: kind, kind, name: `${kind}.bed`, size: 1, ok: true, summary: '', error: null, samples: [], counts: false })
+    const file = (kind: UploadResult['kind']): UploadResult => ({ id: kind, kind, name: `${kind}.bed`, size: 1, ok: true, summary: '', error: null, samples: [], counts: false, track: null })
     expect(ownData(NO_OWN)).toEqual([])
     expect(ownData({ ...NO_OWN, loops: [{ factor: 'CTCF', upload: file('loops') }, { factor: 'RNAPII', upload: file('loops') }], contacts: file('contacts'), enhancers: file('enhancers') })).toEqual(['CTCF', 'RNAPII', 'contacts', 'enhancers'])
     // A set taken from a listed cell type has the name of that cell type. No enhancers is no chip.

@@ -11,9 +11,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import expression
+from ..tracks.shapes import TrackFound
 
 
-KINDS = ("loops", "anchors", "contacts", "enhancers", "vcf", "expression")
+KINDS = ("loops", "anchors", "contacts", "enhancers", "vcf", "expression", "track")
 MAX_PET_LENGTH = 1_000_000
 
 
@@ -32,6 +33,8 @@ class Check:
     samples: list[str] = field(default_factory=list)
     # An expression table with whole numbers alone, which read counts are.
     counts: bool = False
+    # What the check of a track found in the region.
+    track: TrackFound | None = None
 
 
 def _n(count: int, one: str, many: str) -> str:

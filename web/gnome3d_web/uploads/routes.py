@@ -1,9 +1,10 @@
-"""The routes of the uploads. They take a file and a link to a contact map and give the loops of an
-upload in a region."""
+"""The routes of the uploads. They take a file, a link to a contact map and a link to a track and
+give the loops of an upload in a region."""
 
 from __future__ import annotations
 
 import io
+import shutil
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
@@ -14,6 +15,7 @@ from ..density import hosted_density
 from ..regions import RegionError, parse_region
 from ..answers import REFUSALS, Refusal
 from ..context import Here, Site
+from ..tracks import uploads as track_uploads
 from . import checks, store
 from .shapes import LoopDrawn, UploadResult
 
@@ -45,19 +47,53 @@ async def api_upload(site: Here, request: Request, kind: str = Form(...), file: 
         d = store.store(file.file, file.filename or kind, kind, s.uploads_dir, cap, {"factor": factor} if factor else None)
     except store.UploadTooLarge as e:
         return JSONResponse({"error": str(e)}, 413)
-    c = checks.check(kind, store.data_file(d), reg)
+    if kind == "track":
+        if reg is None:
+            shutil.rmtree(d)
+            return JSONResponse({"error": "Enter the region first.", "fix": "The server keeps the part of the track inside the region.", "field": "region"}, 400)
+        c = track_uploads.check(d, reg, s.link_allow_private)
+    else:
+        c = checks.check(kind, store.data_file(d), reg)
     store.record_check(d, c)
     return JSONResponse(store.result(d, c), 201)
 
 
 @router.post("/api/uploads/link", response_model=UploadResult, status_code=201)
-def api_upload_link(site: Here, url: str = Form(...), cell: str = Form(""), region: str = Form("")) -> JSONResponse:
+def api_upload_link(site: Here, url: str = Form(...), cell: str = Form(""), region: str = Form(""), kind: str = Form("contacts")) -> JSONResponse:
+    """Reads the region from a linked file and stores it as an upload. The kind is contacts for a
+    contact map and track for a bigWig."""
+    if kind not in ("contacts", "track"):
+        return JSONResponse({"error": f"{kind!r} is not read by a link. A link is a contact map or a track.", "field": "kind"}, 400)
     if not site.link_slots.acquire(blocking=False):
-        return JSONResponse({"error": "The server is reading other links. Try again in a minute.", "fix": "Or choose Local .hic file or BEDPE of the region.", "field": "url"}, 503)
+        fix = "Or upload the file." if kind == "track" else "Or choose Local .hic file or BEDPE of the region."
+        return JSONResponse({"error": "The server is reading other links. Try again in a minute.", "fix": fix, "field": "url"}, 503)
     try:
-        return read_link(site, url, cell, region)
+        return read_track_link(site, url, cell, region) if kind == "track" else read_link(site, url, cell, region)
     finally:
         site.link_slots.release()
+
+
+def read_track_link(site: Site, url: str, cell: str, region: str) -> JSONResponse:
+    """Reads the region from a linked bigWig and stores its window as the upload of a track."""
+    s = site.settings
+    try:
+        reg = region_of(site, cell, region)
+    except RegionError as e:
+        return JSONResponse({"error": str(e), "field": "region"}, 400)
+    if reg is None:
+        return JSONResponse({"error": "Enter the region first.", "fix": "The server reads only the region from the file.", "field": "region"}, 400)
+    try:
+        size, final = remote.probe_track(url, s.link_allow_private)
+        w = remote.track_window(final, *reg, s.link_allow_private)
+    except remote.RemoteError as e:
+        return JSONResponse({"error": str(e), "fix": e.fix, "field": "url"}, 400)
+    stem = urlparse(url).path.rsplit("/", 1)[-1]
+    extra = {"link": final, "link_name": stem, "link_size": str(size)}
+    d = store.store(io.BytesIO(b""), f"{stem}.link", "track", s.uploads_dir, s.upload_max_mb << 20, extra)
+    f = track_uploads.keep(d, w, reg)
+    c = checks.Check(False, error=track_uploads.empty(f, reg), track=f) if f["rows"] == 0 else checks.Check(True, track_uploads.summary(f), track=f)
+    store.record_check(d, c)
+    return JSONResponse(store.result(d, c), 201)
 
 
 def read_link(site: Site, url: str, cell: str, region: str) -> JSONResponse:

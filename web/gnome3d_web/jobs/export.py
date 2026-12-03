@@ -86,7 +86,7 @@ def export_zip(find: Callable[[str], Path | None], entries: list[ListedJob], lin
         yield from sink.take()
         for name, job in jobs:
             members = [(p, str(p.relative_to(job))) for p in store.public_files(job)]
-            members += [(p, f"uploads/{p.name}") for p in store.own_files(job)]
+            members += [(p, f"uploads/{inside}") for p, inside in store.own_files(job)]
             for p, inside in members:
                 stated = store.public_file(job, p.name) if p.parent == job and not inside.startswith("uploads/") else None
                 if stated is not None:

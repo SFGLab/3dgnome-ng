@@ -13,6 +13,9 @@ from ..engine import hicdiffusion
 from ..engine.settings import OverrideError, uniform_clash, validate_overrides
 from ..errors import Refused
 from ..regions import RegionError, parse_region
+from ..remote import RemoteError
+from ..tracks import store as track_store
+from ..tracks.read import TrackError
 from ..context import Site
 from ..uploads import store as upload_store
 from . import store
@@ -40,6 +43,10 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
     except json.JSONDecodeError as e:
         raise Refused(f"own is not JSON: {e}", "own") from e
     own_dirs = upload_store.own_data(uploads, own_raw, set(catalog.cell_types))
+    # A track is drawn on the model and is no input of it. The request of the engine has none.
+    tracks: list[tuple[Path, str, int]] = own_dirs.pop("tracks", [])
+    if len(tracks) > track_store.MAX_TRACKS:
+        raise Refused(f"A job has at most {track_store.MAX_TRACKS} tracks.", "own")
     vcf = None
     if fields.get("vcf_upload"):
         vcf = upload_store.data_file(upload_store.usable(uploads, fields["vcf_upload"], "vcf", "vcf_upload"))
@@ -109,13 +116,13 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
             raise Refused(f"{wanted!r} has no expression for {cell_type}" + (f" and {sample}" if sv_set else ""), "expression")
         src = catalog.expression[wanted]
         req.expression = {"source": src.name, "columns": option["columns"], "kind": src.kind, "unit": src.unit, "label": option["label"]}
-    if own_dirs or vcf is not None or own_table is not None:
+    if own_dirs or vcf is not None or own_table is not None or tracks:
         used = {d.name for _, d in own_dirs.get("loops", [])} | {own_dirs[kind].name for kind in ("anchors", "contacts", "enhancers") if kind in own_dirs}
         if vcf is not None:
             used.add(fields["vcf_upload"])
         if own_table is not None:
             used.add(fields["expression_upload"])
-        return private_job(site, req, own_dirs, vcf, own_table, used)
+        return private_job(site, req, own_dirs, vcf, own_table, used, tracks, (r.chrom, r.start, r.end))
     key = request_key(req, catalog)
     job = s.jobs_dir / key
     if store.taken(job):
@@ -129,11 +136,19 @@ def create_job(site: Site, fields: dict[str, str]) -> str:
 
 
 def private_job(
-    site: Site, req: JobRequest, own_dirs: dict, vcf: Path | None, own_table: tuple[expression.Table, list[str], dict[str, object]] | None, uploads: set[str]
+    site: Site,
+    req: JobRequest,
+    own_dirs: dict,
+    vcf: Path | None,
+    own_table: tuple[expression.Table, list[str], dict[str, object]] | None,
+    uploads: set[str],
+    tracks: list[tuple[Path, str, int]],
+    region: tuple[str, int, int],
 ) -> str:
     """Starts the job of a request with uploads under a random token. The table, the own data and
-    the VCF are copied into the job. The request has their places there. The job keeps the names
-    of the uploads it was built from. A deletion of the job removes them."""
+    the VCF are copied into the job. The request has their places there. The tracks of the request
+    are added to the job. The job keeps the names of the uploads it was built from. A deletion of
+    the job removes them."""
     token = secrets.token_urlsafe(18)
     job = site.settings.private_dir / token
     job.mkdir(parents=True)
@@ -154,6 +169,13 @@ def private_job(
     if vcf is not None:
         req.upload_vcf = str(put_vcf(vcf, job))
         req.sv_set = ""
+    try:
+        for upload, name, colour in tracks:
+            track_store.add(job, upload, name, colour, region, site.settings.link_allow_private)
+    except (Refused, TrackError, RemoteError) as e:
+        # A job that cannot take one of its tracks is not started.
+        shutil.rmtree(job)
+        raise Refused(str(e), "own") from e
     enqueue(site.queue, req, job)
     return f"/p/{token}"
 

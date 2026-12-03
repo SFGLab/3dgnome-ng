@@ -44,6 +44,8 @@ ROUTES = sorted(
         ("PUT", "/api/lists/{code}"),
     ]
     + [("GET", f"/api/{kind}/{{key}}/{part}") for kind in ("jobs", "p") for part in RESULTS]
+    + [(method, f"/api/{kind}/{{key}}/tracks") for kind in ("jobs", "p") for method in ("GET", "POST")]
+    + [(method, "/api/p/{key}/tracks/{tid}") for method in ("PATCH", "DELETE")]
 )
 
 

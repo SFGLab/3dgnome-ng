@@ -6,7 +6,9 @@ from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
-Kind = Literal["loops", "anchors", "contacts", "enhancers", "vcf", "expression"]
+from ..tracks.shapes import TrackFound
+
+Kind = Literal["loops", "anchors", "contacts", "enhancers", "vcf", "expression", "track"]
 
 
 class Meta(TypedDict):
@@ -42,6 +44,8 @@ class UploadResult(TypedDict):
     # The samples of an expression table and whether its values are whole numbers.
     samples: list[str]
     counts: bool
+    # What the check of a track found in the region, None for the other kinds.
+    track: TrackFound | None
 
 
 # A loop of an upload inside a region, as its two anchor middles and its count.
