@@ -3,7 +3,7 @@ import { Pencil, Plus } from 'lucide-react'
 import { Waiting } from '../../components/Unanswered'
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { type ApiError, changeTrack, type JobApi, removeTrack, type Track } from '../../api'
+import { type ApiError, carryAnswers, changeTrack, type JobApi, removeTrack, type Track } from '../../api'
 import { recentJobs, rememberJob } from '../../myjobs/recent'
 import { MAX_TRACKS } from '../../components/tracks/entries'
 import { type Drawn, formatValue, kindText } from '../../components/tracks/palette'
@@ -166,6 +166,8 @@ export function TracksCard({
     // The track is in a private copy of this shared job. The copy joins My jobs and the page moves to it.
     const listed = recentJobs().find((j) => j.url === api.url)
     rememberJob({ url, label: `${listed?.label ?? label}, with tracks`, name: listed?.name ?? '', at: Date.now() })
+    // The copy has the structures of this job. The page keeps what it shows and reads the tracks.
+    carryAnswers(client, api.base, `/api${url}`)
     navigate(`${url}${location.search}`, { state: { copied: true } })
   }
   const swatches: Record<Mode, string[]> = { elements: [palette.promoter, palette.enhancer], position: ['#D6E6F8', '#1C3F7A'], factor: [palette.ctcf, palette.rnapii] }

@@ -53,7 +53,7 @@ function renderTab(kind: 'jobs' | 'p', tracks: Track[], more: Parameters<typeof 
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  return { fetched, ...view }
+  return { fetched, client, ...view }
 }
 
 describe('the tracks of a job', () => {
@@ -169,7 +169,7 @@ describe('the tracks of a job', () => {
   })
 
   it('adds a track to a shared job into a private copy and moves there', async () => {
-    const { fetched } = renderTab('jobs', [], [[/^\/api\/uploads$/, () => [201, { id: 'trackup01', kind: 'track', name: 'm.bedGraph', size: 2000, ok: true, error: null, samples: [], counts: false, summary: 'A signal from a bedGraph file. 3 rows are in the region, with values from 0 to 1.', track: FOUND }]]])
+    const { fetched, client } = renderTab('jobs', [], [[/^\/api\/uploads$/, () => [201, { id: 'trackup01', kind: 'track', name: 'm.bedGraph', size: 2000, ok: true, error: null, samples: [], counts: false, summary: 'A signal from a bedGraph file. 3 rows are in the region, with values from 0 to 1.', track: FOUND }]]])
     fireEvent.click(await screen.findByRole('button', { name: /Add a track/ }))
     const dialog = screen.getByRole('dialog', { name: 'Add a track' })
     expect(within(dialog).getByText('The track goes to a private copy of this job. Files are private and are deleted after 14 days.')).toBeInTheDocument()
@@ -186,6 +186,10 @@ describe('the tracks of a job', () => {
     const added = fetched.mock.calls.find(([u, init]) => init?.method === 'POST' && String(u) === `/api/jobs/${KEY}/tracks`)![1]!.body as FormData
     expect([added.get('upload'), added.get('name'), added.get('colour')]).toEqual(['trackup01', 'm', '0'])
     expect(recentJobs().map((j) => [j.url, j.label])).toEqual([['/p/copytoken0001', 'GM12878 chr1:11500000-12600000, with tracks']])
+    // The page of the copy draws from the answers the page of the shared job had. It reads the tracks anew.
+    expect(client.getQueryData(['structure', '/api/p/copytoken0001', 2])).toEqual(STRUCTURE)
+    expect(client.getQueryData(['annotations', '/api/p/copytoken0001'])).toEqual(LOOPS)
+    expect(client.getQueryData(['tracks', '/api/p/copytoken0001'])).toBeUndefined()
   })
 
   it('reads the values of a track over a part of the region', () => {
