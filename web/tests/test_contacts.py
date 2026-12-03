@@ -200,14 +200,14 @@ def test_the_endpoint_returns_two_square_maps_on_the_bins_of_the_resolution(tmp_
     assert [len(row) for row in r["upper"]] == list(range(n, 0, -1)) and [len(row) for row in r["lower"]] == list(range(n, 0, -1)), "each map holds each pair of bins once, row i from column i on"
     assert r["upper_label"].startswith("Hi-C") and "2 structures" in r["lower_label"] and "1/(d+1)" in r["lower_label"], "the halves are labelled: " + str((r["upper_label"], r["lower_label"]))
     assert "Hi-C of GMX" in r["scc_about"] and "1/(d+1)" in r["scc_about"] and "raw" in r["scc_about"], "the agreement names the two halves it compares: " + str(r.get("scc_about"))
-    assert "rank" in r and (r["rank"] is None or -1 <= r["rank"] <= 1) and "ranked" in r["rank_about"] and "balanced" in r["rank_about"] and isinstance(r["rank_reach"], int), "the rank agreement comes with what it compares: " + str(r.get("rank_about"))
+    assert "rank" in r and (r["rank"] is None or -1 <= r["rank"] <= 1) and "Spearman" in r["rank_about"] and "balanced" in r["rank_about"] and isinstance(r["rank_reach"], int), "the rank agreement comes with what it compares: " + str(r.get("rank_about"))
 
     counted = c.get(f"/api{url}/contacts", params={"region": "chr1:0-3000000", "res": 25000, "upper": "hic", "lower": "model_count", "norm": "raw"}).json()
     assert "within" in counted["lower_label"], "the counted model is still offered: " + str(counted.get("lower_label", counted))
 
     battery = c.get(f"/api{url}/contacts", params={"region": "chr1:0-3000000", "res": 25000, "upper": "hic", "lower": "model_count", "norm": "ice"}).json()
     assert counted["scc"] != r["scc"] or "1/(d+1)" in r["scc_about"], "the agreement follows the halves shown: " + f"{counted['scc']} {r['scc']}"
-    assert battery["scc"] == counted["scc"] and "validation battery" in battery["scc_about"], "Hi-C against the counted model is the battery's number, whatever the display: " + str(battery.get("scc_about"))
+    assert battery["scc"] == counted["scc"] and "validation of the method" in battery["scc_about"], "Hi-C against the counted model is the battery's number, whatever the display: " + str(battery.get("scc_about"))
 
     lp = c.get(f"/api{url}/contacts", params={"region": "chr1:0-3000000", "res": 25000, "upper": "loops_ctcf", "lower": "model", "norm": "raw"}).json()
     up = square(lp["upper"])

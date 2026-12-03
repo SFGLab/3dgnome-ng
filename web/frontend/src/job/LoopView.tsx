@@ -132,7 +132,7 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
             </button>
           )}
           {onReset && (
-            <button type="button" className={cn('icon-tool small')} aria-label="Whole region" title="Whole region" onClick={onReset}>
+            <button type="button" className={cn('icon-tool small')} aria-label="Show the whole region" title="Show the whole region" onClick={onReset}>
               <RefreshCw size={13} aria-hidden />
             </button>
           )}

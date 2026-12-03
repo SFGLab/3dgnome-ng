@@ -48,6 +48,11 @@ def _deep_map(job: Path, url: str, chrom: str, start: int, end: int, res: int, a
     return m
 
 
+def _inline(label: str) -> str:
+    """Returns the label of a half for the middle of a sentence."""
+    return "this job" + label[8:] if label.startswith("This job") else label
+
+
 def _span(bp: int) -> str:
     """Returns a separation in words, megabases from one up."""
     return f"{bp / 1e6:g} Mb" if bp >= 1_000_000 else f"{bp // 1000} kb"
@@ -154,14 +159,14 @@ def contact_maps(job: Path, region: str, res: int, upper: str, lower: str, norm:
         # the number of the validation battery.
         "scc": cm.scc(raw_a, raw_b, res),
         "scc_about": (
-            f"{hic_label} against this job's contacts within the median bond, raw counts, diagonals up to 2 Mb, as the validation battery computes it"
+            f"{hic_label} compared with the contacts of this job, the pairs of beads within the median bond length. The stratum adjusted correlation is computed on raw counts for pairs of bins up to 2 Mb apart. The validation of the method uses the same comparison."
             if {upper, lower} == {"hic", "model_count"}
-            else f"{la} against {lb}, raw values, diagonals up to 2 Mb"
+            else f"{la} compared with {_inline(lb)}. The stratum adjusted correlation is computed on raw values for pairs of bins up to 2 Mb apart."
         ),
         "rank": cm.rank_agreement(rk_a, rk_b, res, keep),
         "rank_reach": cm.rank_reach(rk_a, rk_b, res, keep),
-        "rank_about": f"{la} against {lb}, each distance up to {_span(cm.rank_reach(rk_a, rk_b, res, keep))} ranked on its own, the distances at which half of the pairs hold a contact in both maps"
-        + (", Hi-C balanced, over the bins Hi-C maps" if "hic" in (upper, lower) else ""),
+        "rank_about": f"{la} compared with {_inline(lb)}. The Spearman correlation is computed separately for the pairs of bins at each distance up to {_span(cm.rank_reach(rk_a, rk_b, res, keep))} and then averaged. The comparison ends at the first distance at which either map has contacts in fewer than half of its pairs of bins, or at 2 Mb."
+        + (" The Hi-C map is balanced and bins without Hi-C reads are left out." if "hic" in (upper, lower) else ""),
         "loop_enrichment": (
             cm.loop_enrichment(raw_a, raw_b)
             if upper in loop_sets and lower not in loop_sets

@@ -65,7 +65,7 @@ describe('the parts the server hides', () => {
         <Help />
       </MemoryRouter>,
     )
-    expect(help.container.textContent).toMatch(/The server holds four sets\..*nine people of three 1000 Genomes trios/)
+    expect(help.container.textContent).toMatch(/The server has four sets\..*nine people of three 1000 Genomes trios/)
     help.unmount()
     hide('trios')
     const hiddenCite = render(
@@ -81,7 +81,7 @@ describe('the parts the server hides', () => {
         <Help />
       </MemoryRouter>,
     )
-    expect(hiddenHelp.container.textContent).toMatch(/The server holds three sets\./)
+    expect(hiddenHelp.container.textContent).toMatch(/The server has three sets\./)
     expect(hiddenHelp.container.textContent).not.toMatch(/trios/i)
   })
 

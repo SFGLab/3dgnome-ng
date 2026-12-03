@@ -140,7 +140,7 @@ export function Compare({
           />
         ) : (
           <div className={cn('compare-panel')}>
-            <PanelHead title="Choose a job to compare" sub="a job of this browser or a job link" choices={choices} onPick={pick} startOpen />
+            <PanelHead title="Choose a job to compare" sub="from your list or by its link" choices={choices} onPick={pick} startOpen />
             <div className={cn('view-box compare-box empty-side')}>
               <p>The other job appears here.</p>
             </div>

@@ -87,7 +87,13 @@ def test_a_job_from_disk_answers_as_it_did(site: SimpleNamespace, name: str, rou
         for gene in now["genes"]:
             span = (gene.pop("start"), gene.pop("end"), gene.pop("strand"))
             assert span[0] <= gene["tss"] < span[1] and span[2] in "+-", f"the span of {gene['name']} holds its TSS: {span}"
-    assert difference(site.said[name][route], now) == "", f"{route} of {name} is the answer the job gave when it was written"
+    said = site.said[name][route]
+    if route.startswith("contacts"):
+        said = dict(said)
+        # The two tooltips of the agreement are full sentences since 2026-12-03.
+        for key in ("scc_about", "rank_about"):
+            assert said.pop(key).split(" against ")[0] in now.pop(key), f"the tooltip {key} starts with the label of the upper half"
+    assert difference(said, now) == "", f"{route} of {name} is the answer the job gave when it was written"
 
 
 @pytest.mark.parametrize("name", JOBS)

@@ -17,8 +17,8 @@ const MAP = {
   scc: 0.37,
   rank: 0.21,
   rank_reach: 2000000,
-  rank_about: 'Hi-C of GM12878 against This job, each distance up to 2 Mb ranked on its own, Hi-C balanced, over the bins Hi-C maps',
-  scc_about: 'Hi-C of GM12878, 4DN 4DNFIXP4QG5B against this job\'s contacts within the median bond, raw counts, diagonals up to 2 Mb, as the validation battery computes it',
+  rank_about: 'Hi-C of GM12878 compared with this job. The Spearman correlation is computed separately for the pairs of bins at each distance up to 2 Mb and then averaged. The Hi-C map is balanced and bins without Hi-C reads are left out.',
+  scc_about: 'Hi-C of GM12878, 4DN 4DNFIXP4QG5B compared with the contacts of this job, the pairs of beads within the median bond length. The stratum adjusted correlation is computed on raw counts for pairs of bins up to 2 Mb apart. The validation of the method uses the same comparison.',
 }
 
 function renderTab(files = SUMMARY_DONE.files) {
@@ -87,7 +87,7 @@ describe('ContactMapTab', () => {
     expect(within(card).getByText('Bin pairs the same distance apart are compared, up to 2 Mb. The decrease of contacts with distance does not raise this number.')).toBeInTheDocument()
     expect(within(card).getByText(/0\.37\. The SCC compares the values, not their ranks\./)).toHaveAttribute('title', expect.stringContaining('within the median bond'))
     expect(within(card).getByRole('link', { name: 'SCC' })).toHaveAttribute('href', 'https://doi.org/10.1101/gr.220640.117')
-    expect(within(card).getByText('0.21').parentElement).toHaveAttribute('title', expect.stringContaining('ranked on its own'))
+    expect(within(card).getByText('0.21').parentElement).toHaveAttribute('title', expect.stringContaining('computed separately for the pairs of bins at each distance'))
     expect(card.textContent!.length).toBeLessThan(260)
     expect(document.querySelector('.map-labels')).toBeNull()
   })

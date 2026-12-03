@@ -216,7 +216,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
                 moveTo({ chrom: job.chrom, start: l.a[0] - pad, end: l.b[1] + pad })
                 setNote('')
               }}
-              hint="The box is the part the map shows. Scroll or drag along the loops to choose a part, or click a loop to go to it."
+              hint="The box marks the part of the region that the map shows. Scroll or drag along the loops to choose a part, or click a loop to go to it."
             />
           </div>
         )}
@@ -302,7 +302,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
             <p className={cn('card-text')}>{`Bin pairs the same distance apart are compared${reach(maps.data.rank_reach)}. The decrease of contacts with distance does not raise this number.`}</p>
             {/* SCC is the stratum adjusted correlation of HiCRep. Its name links to the paper. */}
             <p className={cn('card-text')} title={maps.data.scc_about}>
-              <a href="https://doi.org/10.1101/gr.220640.117" title="The stratum adjusted correlation of HiCRep, Yang et al., Genome Research 2017">SCC</a>
+              <a href="https://doi.org/10.1101/gr.220640.117" title="The stratum adjusted correlation used by HiCRep, Yang et al., Genome Research 2017">SCC</a>
               {` ${maps.data.scc === null ? 'none' : maps.data.scc.toFixed(2)}. The SCC compares the values, not their ranks.`}
             </p>
             {typeof maps.data.loop_enrichment === 'number' && (

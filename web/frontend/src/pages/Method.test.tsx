@@ -44,7 +44,7 @@ describe('Method page', () => {
       'An anchor of 3 kb',
       'End of a loop',
       'Two anchors that overlap',
-      'Loops and contact map read',
+      'Loops and contact map used',
       'Beads placed in the anchor phase',
       'Beads moved in the chain phase',
     ])
@@ -73,6 +73,12 @@ describe('Method page', () => {
     expect([...document.querySelectorAll('#anchors figcaption b')].map((b) => b.textContent)).toEqual(['Figure 7', 'Figure 8'])
     expect(document.getElementById('engine')).toHaveTextContent('figure 10a')
     expect(document.getElementById('engine')).toHaveTextContent('figure 10b')
+  })
+
+  it('points at the sections by their numbers in the lead', () => {
+    const { container } = renderMethod()
+    expect(container).toHaveTextContent('which section 3 describes. Sections 4 and 5 describe the two phases of a job')
+    expect(container).not.toHaveTextContent('${')
   })
 
   it('leaves the chain of one bead per kilobase out where the site turns it off', () => {
