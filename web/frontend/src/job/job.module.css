@@ -5,6 +5,11 @@
   min-height: calc(100vh - 114px);
 }
 
+/* Before the job is read the page has the line of the wait alone, across both columns. */
+.job-page.waiting-page {
+  grid-template-columns: 1fr;
+}
+
 .job-side {
   display: flex;
   flex-direction: column;
@@ -428,6 +433,17 @@
 .view-box:fullscreen {
   height: 100vh;
   border-radius: 0;
+}
+
+/* The model of the structure before stays under the line of the wait, dimmed. */
+.view-box.busy canvas {
+  opacity: 0.3;
+}
+
+/* The wait of a panel of the comparison fills the box of its model. */
+.panel-wait {
+  position: absolute;
+  inset: 0;
 }
 
 .hover-box {
@@ -1112,22 +1128,6 @@
   font-weight: 600;
 }
 
-.map-spinner {
-  width: 22px;
-  height: 22px;
-  margin-bottom: 2px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: map-spin 0.8s linear infinite;
-}
-
-@keyframes map-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes map-sheen {
   from {
     transform: translateX(-100%);
@@ -1139,7 +1139,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-spinner,
   .contact-frame.empty.loading::before {
     animation: none;
   }

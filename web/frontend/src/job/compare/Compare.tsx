@@ -1,4 +1,4 @@
-import { Unanswered } from '../../components/Unanswered'
+import { Unanswered, Waiting } from '../../components/Unanswered'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { recentJobs } from '../../myjobs/recent'
@@ -119,7 +119,9 @@ export function Compare({
         />
         {otherApi && otherPicks.isPending ? (
           <div className={cn('compare-panel')}>
-            <div className={cn('view-box compare-box')} aria-busy="true" />
+            <div className={cn('view-box compare-box')} aria-busy="true">
+              <Waiting label="Reading the other job." />
+            </div>
           </div>
         ) : otherApi ? (
           <Panel
@@ -145,7 +147,7 @@ export function Compare({
           </div>
         )}
       </div>
-      {otherApi && (cmp.isError || otherSummary.isError) && <Unanswered of={[otherSummary, cmp]} />}
+      {otherApi && (cmp.isError || otherSummary.isError || !cmp.data || !otherSummary.data) && <Unanswered of={[otherSummary, cmp]} label="Comparing the two jobs." />}
       {cmp.data && cmp.data.rows.length > 0 && otherApi && otherSummary.data && (
         <CompareResults
           urls={[api.url, otherApi.url]}

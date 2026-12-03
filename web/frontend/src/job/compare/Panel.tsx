@@ -149,7 +149,7 @@ export function Panel({
         onPick={onPick}
       />
       <div className={cn('view-box compare-box')}>
-        {(summary.isError || structure.isError) && <Unanswered of={[summary, structure]} />}
+        {(summary.isError || structure.isError || !structure.data) && <Unanswered of={[summary, structure]} className={cn('panel-wait')} label={`Reading structure ${index}.`} />}
         {structure.data && (
           <Scene ref={scene} points={points} colors={colors} markers={markers} focus={focus} link={link} linkId={linkId} />
         )}

@@ -1,4 +1,5 @@
 import { Expand, Camera, RotateCcw } from 'lucide-react'
+import { Waiting } from '../components/Unanswered'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Annotations, Structure } from '../api'
 import { stretch } from './chain'
@@ -46,13 +47,15 @@ type Props = {
   paint?: Drawn | null
   /** False for a view whose colouring is chosen elsewhere on the page. The toolbar then has no colour bar. */
   bar?: boolean
+  /** The line of a wait, while the structure shown is the one before the structure asked for. */
+  busy?: string
 }
 
 const NO_TRACKS: Drawn[] = []
 const NO_BEADS: number[] = []
 
 /** The 3D view of the Structure tab, with the toolbar, the coloured chain, the hover box, the legend and the caption. */
-export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd, tracks = NO_TRACKS, paint = null, bar = true }: Props) {
+export function StructureView({ structure, annotations, region, chrom = '', index, total, mode, onMode, markers, focusBeads = NO_BEADS, onPickBead, onHoverPosition, above, focusSpan = null, toolbarStart, toolbarEnd, tracks = NO_TRACKS, paint = null, bar = true, busy }: Props) {
   const scene = useRef<SceneHandle>(null)
   const box = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<HoverInfo | null>(null)
@@ -166,7 +169,8 @@ export function StructureView({ structure, annotations, region, chrom = '', inde
         </div>
       </div>
       {above}
-      <div className={cn('view-box')} ref={box}>
+      <div className={cn(busy ? 'view-box busy' : 'view-box')} ref={box} aria-busy={busy ? true : undefined}>
+        {busy && <Waiting kind="over" label={busy} />}
         <Scene
           ref={scene}
           points={points}

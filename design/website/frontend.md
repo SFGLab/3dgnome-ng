@@ -198,3 +198,24 @@ structure on the way. A job whose medoid the server cannot give opens on structu
 examples, `web/scripts/make_previews.py`, keep the structure whose distance is nearest the mean of the
 pair they show.
 
+## The waits of a page
+
+A place of a page whose answer is not there yet shows a turning ring with a line that states what is
+read, as "Reading structure 21." The ring and the line appear after 0.4 s. An answer that comes sooner
+shows neither. `components/Unanswered.tsx` has the three pieces: `Spinner` is the ring, `Waiting` is the
+ring with its line and `Unanswered` is the place of an answer, with the wait or the message of a failure.
+
+| wait | place |
+|---|---|
+| the code of the app | a ring in `index.html`, styled in the file itself, which the app replaces |
+| the code of the job page, a file of its own | the fallback of the `Suspense` in `App.tsx` |
+| the job, the medoid, a structure | the page and the box of the model |
+| the next structure | a card over the model before, which stays and is dimmed |
+| the genes, the loops, the log | the tab |
+| the distance of a pair in every structure | a line in a card beside the model |
+| the tracks | a line in the card Colour the model by |
+| the other job of a comparison, its structure, the comparison | the box of the panel and the place of the results |
+| a contact map | the card over the map, as before, with the same ring |
+
+`Waiting` has three forms. Without a kind it fills its box. `over` is a card over a view that keeps what
+it showed. `line` is one line of a card.

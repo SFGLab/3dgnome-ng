@@ -18,9 +18,33 @@
         document.documentElement.dataset.theme = 'light'
       }
     </script>
+    <style>
+      .boot {
+        width: 22px;
+        height: 22px;
+        margin: 30vh auto 0;
+        border: 2px solid rgb(128 128 128 / 30%);
+        border-top-color: #2a78d6;
+        border-radius: 50%;
+        animation:
+          boot-turn 0.8s linear infinite,
+          boot-appear 0.2s 0.4s both;
+      }
+      @keyframes boot-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes boot-appear {
+        from {
+          opacity: 0;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The ring shows until the code of the page arrives. The app then replaces it. -->
+    <div id="root"><div class="boot" role="status" aria-label="Loading the page"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

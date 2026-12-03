@@ -1,6 +1,6 @@
-import { Unanswered } from '../components/Unanswered'
+import { Unanswered, Waiting } from '../components/Unanswered'
 import { askedOf } from '../api'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Ruler } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Annotations, JobApi, Loop, Structure, Summary } from '../api'
@@ -83,7 +83,8 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
   const setLoop = (l: Loop | null) => (onLoop ? onLoop(l) : setOwnLoop(l))
   const gene = geneProp !== undefined ? geneProp : ownGene
   const setGene = (g: string | null) => (onGene ? onGene(g) : setOwnGene(g))
-  const structure = useQuery(askedOf(api).structure(selected))
+  // The model of the structure before stays, dimmed, while the next one is read.
+  const structure = useQuery({ ...askedOf(api).structure(selected), placeholderData: keepPreviousData })
   const annotations = useQuery(askedOf(api).annotations())
   const genes = useQuery(askedOf(api).genes())
   const tracks = useQuery(askedOf(api).tracks())
@@ -99,7 +100,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
   const pair = row ? [row.promoter_bead, named ? beadAt(s!.beads, enhancer!) : row.enhancer_bead] : (loopBeads ?? picks)
   const distance = useQuery({ ...askedOf(api).distance(s && pair.length === 2 ? mid(s, pair[0]) : 0, s && pair.length === 2 ? mid(s, pair[1]) : 0), enabled: !!s && pair.length === 2 })
   const region = parseRegion(summary.region)
-  if (!s || !annotations.data || !region) return <Unanswered of={[structure, annotations]} className={cn('view-box')} />
+  if (!s || !annotations.data || !region) return <Unanswered of={[structure, annotations]} className={cn('view-box')} label={`Reading structure ${selected}.`} />
   const markers = pair.map((k, i) => ({ label: 'AB'[i], at: [s.beads[k][2], s.beads[k][3], s.beads[k][4]] as [number, number, number] }))
   const loops = annotations.data.loops
   const loopIndex = loop ? loops.findIndex((l) => sameLoop(l, loop)) : -1
@@ -121,6 +122,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         mode={mode}
         onMode={setMode}
         bar={false}
+        busy={structure.isPlaceholderData ? `Reading structure ${selected}.` : undefined}
         tracks={drawnTracks}
         paint={paint}
         markers={markers}
@@ -166,6 +168,11 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         }
       />
       <div className={cn('side-cards')}>
+        {!distance.data && distance.isFetching && (
+          <section className={cn('side-card')}>
+            <Waiting kind="line" label="Reading the distance in every structure." />
+          </section>
+        )}
         {distance.data && pair.length === 2 && (
           <DistanceCard
             d={distance.data}
@@ -185,6 +192,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
         <TracksCard
           api={api}
           tracks={drawnTracks}
+          waiting={tracks.isPending}
           where={{ cell: summary.request.cell_type, region: summary.request.region }}
           label={`${summary.request.cell_type} ${summary.region ?? summary.request.region}`}
           mode={mode}

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus } from 'lucide-react'
+import { Waiting } from '../../components/Unanswered'
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { type ApiError, changeTrack, type JobApi, removeTrack, type Track } from '../../api'
@@ -131,6 +132,7 @@ const ABOUT: Record<Mode, string> = {
 export function TracksCard({
   api,
   tracks,
+  waiting = false,
   where,
   label,
   mode,
@@ -140,6 +142,8 @@ export function TracksCard({
 }: {
   api: JobApi
   tracks: Drawn[]
+  /** True while the tracks of the job are read. */
+  waiting?: boolean
   where: { cell: string; region: string }
   label: string
   mode: Mode
@@ -225,7 +229,8 @@ export function TracksCard({
           )
         })}
       </div>
-      {tracks.length === 0 && (
+      {waiting && <Waiting kind="line" label="Reading the tracks." />}
+      {!waiting && tracks.length === 0 && (
         <>
           <p className={cn('card-note')}>Add your own data along the genome, such as a methylation level, a histone mark or chromatin states. A track joins this list and is drawn under the loops.</p>
           <button type="button" className={cn('add-track primary')} onClick={() => setAdding(true)}>

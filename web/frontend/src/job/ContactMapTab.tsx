@@ -1,6 +1,7 @@
 import { askedOf } from '../api'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Camera, RefreshCw, ZoomIn, ZoomOut } from 'lucide-react'
+import { Spinner } from '../components/Unanswered'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JobApi, Summary } from '../api'
 import { bp } from '../lib/format'
@@ -225,7 +226,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
           {maps.isFetching && (
             <div className={cn('map-loading')} role="status">
               <div className={cn('map-loading-card')}>
-                <span className={cn('map-spinner')} aria-hidden />
+                <Spinner />
                 <strong>{`Reading the map at ${res / 1000} kb.`}</strong>
               </div>
             </div>
