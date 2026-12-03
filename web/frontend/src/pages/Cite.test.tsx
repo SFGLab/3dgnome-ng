@@ -41,7 +41,7 @@ describe('Cite page', () => {
     }
     expect(within(row('Hi-C, GM12878')).getByRole('link', { name: '4DNFIXP4QG5B' })).toHaveAttribute('href', 'https://data.4dnucleome.org/files-processed/4DNFIXP4QG5B/')
     expect(within(row('RNAPII ChIA-PET loops and peaks, H1ESC')).getByRole('link', { name: 'ENCSR782EKZ' })).toHaveAttribute('href', 'https://www.encodeproject.org/experiments/ENCSR782EKZ/')
-    expect(within(row('RNAPII ChIA-PET loops and peaks, BJ')).getByText(/stands in for HFFc6/)).toBeInTheDocument()
+    expect(within(row('RNAPII ChIA-PET loops and peaks, BJ')).getByText(/Its loops are used in place of HFFc6 loops/)).toBeInTheDocument()
   })
 
   it('cites a listed reference for every data set with a confirmed source', () => {

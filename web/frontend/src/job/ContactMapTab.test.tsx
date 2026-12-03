@@ -13,7 +13,7 @@ const MAP = {
   upper: [[5, 2, 1], [6, 3], [7]],
   lower: [[9, 4, 1], [8, 2], [9]],
   upper_label: 'Hi-C of GM12878',
-  lower_label: 'This job, 1/(d+1)³ between bins, mean of 100 structures',
+  lower_label: 'This job, 1/(d+1)³ of the bin distance, mean of 100 structures',
   scc: 0.37,
   rank: 0.21,
   rank_reach: 2000000,
@@ -185,7 +185,7 @@ describe('ContactMapTab', () => {
     mockApi([[/contacts$/, () => [200, MAP]], [/annotations$/, () => [200, ANNOTATIONS]]])
     renderTab()
     await screen.findByText('0.21')
-    const log = screen.getByRole('checkbox', { name: /Log scale, separate for each half/ })
+    const log = screen.getByRole('checkbox', { name: /Log scale, one for each half/ })
     expect(log).not.toBeChecked()
     fireEvent.click(log)
     expect(Number((screen.getByLabelText(/min/) as HTMLInputElement).value)).toBeGreaterThan(0)
@@ -205,7 +205,7 @@ describe('ContactMapTab', () => {
     const upper = screen.getByLabelText('Upper half')
     expect(within(upper).getAllByRole('option').map((o) => (o as HTMLOptionElement).value)).toEqual(['hic', 'model', 'model_count', 'loops_ctcf', 'loops_rnapii'])
     fireEvent.change(upper, { target: { value: 'loops_ctcf' } })
-    expect(await screen.findByText('At the loops the other half is 2.4 times its expected contact at the same distance.')).toBeInTheDocument()
+    expect(await screen.findByText('At the loops the other half has 2.4 times the contacts expected at the same distance.')).toBeInTheDocument()
     expect(f.mock.calls.some(([u]) => String(u).includes('upper=loops_ctcf'))).toBe(true)
   })
 

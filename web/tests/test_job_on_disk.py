@@ -90,9 +90,10 @@ def test_a_job_from_disk_answers_as_it_did(site: SimpleNamespace, name: str, rou
     said = site.said[name][route]
     if route.startswith("contacts"):
         said = dict(said)
-        # The two tooltips of the agreement are full sentences since 2026-12-03.
-        for key in ("scc_about", "rank_about"):
-            assert said.pop(key).split(" against ")[0] in now.pop(key), f"the tooltip {key} starts with the label of the upper half"
+        # The labels of the halves and the two tooltips of the agreement were reworded on 2026-12-03.
+        for key in ("upper_label", "lower_label", "scc_about", "rank_about"):
+            was, text = said.pop(key), now.pop(key)
+            assert text.split(",")[0] in ("Hi-C of GMX", "This job") and was.split(",")[0] in text, f"{key} starts with the half it is about: {text}"
     assert difference(said, now) == "", f"{route} of {name} is the answer the job gave when it was written"
 
 

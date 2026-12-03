@@ -65,7 +65,7 @@ describe('Title page', () => {
 
   it('shows the ECI2 comparison and the contact map as examples', () => {
     renderTitle()
-    for (const t of ['ECI2 with and without its RNAPII loop', 'Contacts against Hi-C', 'Deletion at GSTM1', 'CD52 in GM12878 and H1ESC, distance and expression']) {
+    for (const t of ['ECI2 with and without its RNAPII loop', 'Model contacts and Hi-C', 'Deletion at GSTM1', 'CD52 in GM12878 and H1ESC, distance and expression']) {
       expect(screen.getByText(t)).toBeInTheDocument()
     }
   })
@@ -89,7 +89,7 @@ describe('Title page', () => {
   it('opens an example as its finished job, on its tab', async () => {
     const fetchMock = mockApi([[/^\/api\/jobs$/, () => [201, { url: '/jobs/aaaa1111bbbb2222' }]]])
     renderTitle()
-    fireEvent.click(screen.getByRole('button', { name: /Contacts against Hi-C/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Model contacts and Hi-C/ }))
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/jobs/aaaa1111bbbb2222?tab=contacts'))
     const body = fetchMock.mock.calls.find(([u]) => String(u) === '/api/jobs')![1]!.body as FormData
     expect(body.get('region')).toBe('chr1:20,000,000-25,000,000')

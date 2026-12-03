@@ -128,7 +128,7 @@ function SampleOutput() {
             <button type="button" className={cn('sample-link')} disabled={!!busy} onClick={() => open(e)}>
               {busy === e.id ? 'Opening the job' : e.title} <ArrowRight size={13} aria-hidden />
             </button>
-            <span>{`${e.cellLabel}. ${e.description}.`}</span>
+            <span>{`${e.cellLabel}. ${e.description}`}</span>
           </li>
         ))}
       </ul>

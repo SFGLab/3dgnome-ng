@@ -39,7 +39,7 @@ export function Cite() {
       sections={SECTIONS}
       lead={
         <>
-          This page lists every citation for models made on this server. Cite 3D-GNOMEᴺᴳ, the earlier 3D-GNOME papers and the data that your models used.
+          This page lists the works to cite for models made on this server. Please cite 3D-GNOMEᴺᴳ, the earlier 3D-GNOME papers and the data that your models used.
         </>
       }
     >
@@ -67,7 +67,7 @@ export function Cite() {
       <section id="methods">
         <h2>3D-GNOME and its methods</h2>
         <p className="intro">
-          3D-GNOMEᴺᴳ reimplements the 3D-GNOME multiscale Monte Carlo method and its GPU version, cudaMMC. Its loop rewiring at structural variants extends the rules of Sadowski and colleagues. enhancer3D introduced the enhancer to promoter distance profiles on the job page.
+          3D-GNOMEᴺᴳ is a new implementation of the multiscale Monte Carlo method of 3D-GNOME and of its GPU version, cudaMMC. The way it changes the loops at structural variants extends the rules of Sadowski and colleagues. The enhancer to promoter distance profiles of the job page were introduced by enhancer3D.
         </p>
         {group('gnome').map((r) => (
           <ReferenceEntry key={r.key} r={r} />
@@ -76,7 +76,7 @@ export function Cite() {
 
       <section id="algorithms">
         <h2>Algorithms and measures</h2>
-        <p className="intro">{`${hidden('method') ? 'The method builds on these' : 'The Method page cites these'} for the multiscale approach, the distance law, the optimisers and the agreement measure.`}</p>
+        <p className="intro">{`${hidden('method') ? 'The method builds on these works' : 'The Method page cites these works'} for the multiscale approach, the distance law, the optimisers and the measure of agreement.`}</p>
         {group('algorithms').map((r) => (
           <ReferenceEntry key={r.key} r={r} />
         ))}
@@ -85,7 +85,7 @@ export function Cite() {
       <section id="data">
         <h2>Data on this server</h2>
         <p className="intro">
-          {`Every data set behind the models${hidden('results') ? '' : ' and the Results page'}, with the accession of its archive.`} A row lists the experiment or the set first and its files after it. An entry that says to confirm is not recorded yet.
+          {`The table lists every data set used for the models${hidden('results') ? '' : ' and for the Results page'}, with its accession numbers.`} Each row gives the experiment or the set first and then its files. An entry marked as to be confirmed has no recorded accession yet.
         </p>
         <table className="data-table">
           <thead>

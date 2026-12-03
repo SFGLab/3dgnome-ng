@@ -102,7 +102,7 @@ def contact_maps(job: Path, region: str, res: int, upper: str, lower: str, norm:
     if hic is None:
         sing = pd.read_csv(job / "inputs" / "singletons.bedpe", sep="\t", header=None, usecols=range(7))
         hic = cm.hic_map(sing, chrom, start, end, res)
-        hic_label = f"Hi-C of {cell}, the contacts this job read" + (", the deep map could not be read" if hic_url else "")
+        hic_label = f"Hi-C of {cell}, the contacts used by this job" + (", the deep map could not be read" if hic_url else "")
     counted = cm.model_map(pos, mid, start, end, res, bond)
 
     loop_sets = {f"loops_{factor.lower()}": (factor, path) for factor, path in loop_files(job)}
@@ -123,11 +123,11 @@ def contact_maps(job: Path, region: str, res: int, upper: str, lower: str, norm:
                 f = ln.split()
                 if len(f) >= 7 and f[0] == chrom and f[3] == chrom:
                     rows.append(((int(f[1]) + int(f[2])) // 2, (int(f[4]) + int(f[5])) // 2, int(float(f[6]))))
-            return cm.loop_map(rows, start, end, res), f"{factor} loops, PETs at the anchors"
+            return cm.loop_map(rows, start, end, res), f"{factor} loops, PET counts at the anchors"
         if kind == "model":
-            return cm.multimm_map(pos, mid, start, end, res), f"This job, 1/(d+1)³ between bins, mean of {n_models} structures"
+            return cm.multimm_map(pos, mid, start, end, res), f"This job, 1/(d+1)³ of the bin distance, mean of {n_models} structures"
         if kind == "model_count":
-            return counted, f"This job, contacts within the median bond, sum of {n_models} structures"
+            return counted, f"This job, contacts within the median bond length, sum of {n_models} structures"
         raise ExploreError(f"{kind!r} is not one of {', '.join(kinds)}")
 
     a, la = one(upper)

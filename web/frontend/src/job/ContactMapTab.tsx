@@ -47,8 +47,8 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
   const canvas = useRef<HTMLCanvasElement>(null)
   const halves: [string, string][] = [
     ['hic', `Hi-C, ${summary.request.cell_type}`],
-    ['model', 'This job, 1/(d+1)³ between bins'],
-    ['model_count', 'This job, contacts within the median bond'],
+    ['model', 'This job, 1/(d+1)³ of the bin distance'],
+    ['model_count', 'This job, contacts within a bond length'],
     // A job with a predicted background keeps the prediction as a file.
     ...(summary.files.some((f) => f.name === PREDICTED) ? [['hicdiffusion', 'HiCDiffusion, predicted from the sequence'] as [string, string]] : []),
     ...Object.keys(summary.loops).map((f): [string, string] => [`loops_${f.toLowerCase()}`, `${f} loops`]),
@@ -216,7 +216,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
                 moveTo({ chrom: job.chrom, start: l.a[0] - pad, end: l.b[1] + pad })
                 setNote('')
               }}
-              hint="The box marks the part of the region that the map shows. Scroll or drag along the loops to choose a part, or click a loop to go to it."
+              hint="The box marks the part that the map shows. Scroll or drag to change it, or click a loop to go to it."
             />
           </div>
         )}
@@ -254,7 +254,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
         />
         </div>
         {maps.data && (
-          <p className={cn(`hover-bar mono${hover ? '' : ' idle'}`)}>{hover ?? 'Move over the map to read a pair of positions. Double click to zoom in.'}</p>
+          <p className={cn(`hover-bar mono${hover ? '' : ' idle'}`)}>{hover ?? 'Move the pointer over the map to see the values at a pair of positions. Double click to centre the map there.'}</p>
         )}
       </div>
       <div className={cn('side-cards')}>
@@ -269,7 +269,7 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
             </label>
           </div>
           <label className={cn('check')}>
-            <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} /> Log scale, separate for each half
+            <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} /> Log scale, one for each half
           </label>
         </section>
         <label className="field">
@@ -306,14 +306,14 @@ export function ContactMapTab({ api, summary }: { api: JobApi; summary: Summary 
               {` ${maps.data.scc === null ? 'none' : maps.data.scc.toFixed(2)}. The SCC compares the values, not their ranks.`}
             </p>
             {typeof maps.data.loop_enrichment === 'number' && (
-              <p className={cn('card-text')}>{`At the loops the other half is ${maps.data.loop_enrichment.toFixed(1)} times its expected contact at the same distance.`}</p>
+              <p className={cn('card-text')}>{`At the loops the other half has ${maps.data.loop_enrichment.toFixed(1)} times the contacts expected at the same distance.`}</p>
             )}
           </section>
         )}
-        <p className={cn('card-text')}>Scroll to zoom and double click to centre. Grey bins contain no bead.</p>
+        <p className={cn('card-text')}>Scroll to zoom and double click to centre the map. Grey bins contain no beads.</p>
         <p className={cn('card-text')}>
-          O/E divides each contact by the average contact at its distance, blue below and red above it. Pearson correlates the rows of O/E, red for rows that rise and fall
-          together.
+          O/E divides each value by the average value at the same distance. Values below the average are blue and values above it are red. Pearson shows the correlation
+          between the rows of the O/E map. Rows that rise and fall together are red.
         </p>
       </div>
     </div>

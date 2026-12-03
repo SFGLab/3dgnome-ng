@@ -173,7 +173,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
                 setLoop(i === null ? null : loops[i])
               }}
               cursor={cursor}
-              hint={part ? 'The model keeps this part of the region solid and makes the rest see-through. Click a loop to mark its two anchors and the chain between them, or click a gene to mark it and its nearest enhancer. Scroll to zoom.' : 'Click a loop to mark its two anchors and the chain between them in the model, or click a gene to mark it and its nearest enhancer. Scroll or drag along the loops to zoom in on a part of the region.'}
+              hint={part ? 'The model shows this part of the region solid. Click a loop or a gene to mark it. Scroll to zoom.' : 'Click a loop or a gene to mark it in the model. Scroll or drag along the loops to zoom in.'}
             />
           )
         }

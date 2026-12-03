@@ -2,7 +2,7 @@ import type { Factors } from './form'
 
 /**
  * The examples. Each is a request that fills the form, with the tab or the
- * second loop set of its finished job. Each description is read from the
+ * second loop set of its finished job. Each description is in full sentences, is read from the
  * hosted data and must be checked again when the data changes.
  */
 export type Example = {
@@ -36,7 +36,7 @@ export const EXAMPLES: Example[] = [
     title: 'ECI2',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'An enhancer 113 kb away joined by an RNAPII loop, with no other enhancer nearer to the promoter, compared with CTCF loops alone',
+    description: 'An RNAPII loop joins the ECI2 promoter to an enhancer 113 kb away, with no other enhancer nearer to the promoter. The job is compared with the same region built with CTCF loops alone.',
     region: 'chr6:3,600,000-4,600,000',
     factors: 'CTCF+RNAPII',
     compareFactors: 'CTCF',
@@ -48,17 +48,17 @@ export const EXAMPLES: Example[] = [
     title: 'MYC',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'MYC and the enhancers 430 to 560 kb upstream that CTCF and RNAPII loops join to its promoter',
+    description: 'CTCF and RNAPII loops join the MYC promoter to enhancers 430 to 560 kb upstream.',
     region: 'chr8:127,000,000-128,500,000',
     factors: 'CTCF+RNAPII',
   },
-  { id: 'HOXA', title: 'HOXA cluster', cell: 'H1ESC', cellLabel: 'H1ESC', description: 'The HOXA gene cluster, 400 kb with 8 CTCF loops', region: 'chr7:27,000,000-27,400,000', factors: 'CTCF' },
+  { id: 'HOXA', title: 'HOXA cluster', cell: 'H1ESC', cellLabel: 'H1ESC', description: 'The HOXA gene cluster, a region of 400 kb with 8 CTCF loops.', region: 'chr7:27,000,000-27,400,000', factors: 'CTCF' },
   {
     id: 'GSTM1',
     title: 'Deletion at GSTM1',
     cell: 'GM12878',
     cellLabel: 'GM12878, HGSVC',
-    description: 'A common 18 kb deletion that removes 4 CTCF anchors and their loops',
+    description: 'A common deletion of 18 kb removes 4 CTCF anchors and their loops.',
     region: 'chr1:109,200,000-110,200,000',
     factors: 'CTCF+RNAPII',
     svSet: 'HGSVC',
@@ -69,7 +69,7 @@ export const EXAMPLES: Example[] = [
     title: 'ECI2, CTCF loops alone',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'The same locus without the RNAPII loop that joins the enhancer',
+    description: 'The ECI2 locus built without the RNAPII loop that joins the promoter to its enhancer.',
     region: 'chr6:3,600,000-4,600,000',
     factors: 'CTCF',
   },
@@ -78,7 +78,7 @@ export const EXAMPLES: Example[] = [
     title: 'CD52 in GM12878 and H1ESC',
     cell: 'GM12878',
     cellLabel: 'GM12878, H1ESC',
-    description: 'The distance of a gene to its nearest enhancer beside its expression, two cell types compared with ENCODE RNA-seq',
+    description: 'The distance from CD52 to its nearest enhancer and the expression of the gene, compared between two cell types with ENCODE RNA-seq.',
     region: 'chr1:25,900,000-26,900,000',
     factors: 'CTCF+RNAPII',
     expression: 'ENCODE',
@@ -87,10 +87,10 @@ export const EXAMPLES: Example[] = [
   },
   {
     id: 'contacts',
-    title: 'Contacts against Hi-C',
+    title: 'Model contacts and Hi-C',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'The model contact map beside the 4DN Hi-C map',
+    description: 'The contact map of the model next to the Hi-C map from 4DN.',
     region: 'chr1:20,000,000-25,000,000',
     factors: 'CTCF+RNAPII',
     tab: 'contacts',
@@ -100,7 +100,7 @@ export const EXAMPLES: Example[] = [
     title: 'TNFRSF8',
     cell: 'GM12878',
     cellLabel: 'GM12878',
-    description: 'The example of the tutorial on the Help page, an enhancer 385 kb away joined by an RNAPII loop, compared with CTCF loops alone',
+    description: 'The example of the tutorial on the Help page. An RNAPII loop joins the TNFRSF8 promoter to an enhancer 385 kb away. The job is compared with the same region built with CTCF loops alone.',
     region: 'TNFRSF8',
     factors: 'CTCF+RNAPII',
     compareFactors: 'CTCF',
