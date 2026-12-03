@@ -49,6 +49,10 @@ type Props = {
   pickableGenes?: Set<string>
   /** Rows drawn under the enhancers, the tracks of a job. */
   more?: ReactNode
+  /** The rows of genes and enhancers that are not drawn, by the ids genes and enhancers. */
+  hiddenRows?: ReadonlySet<string>
+  /** A tool before the buttons of the head, the choice of rows. */
+  tools?: ReactNode
 }
 
 /**
@@ -57,7 +61,7 @@ type Props = {
  * region. The view only reports both. The genes and the enhancers of the region are tracks under
  * the loops, on the same stretch.
  */
-export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes, more }: Props) {
+export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes, more, hiddenRows, tools }: Props) {
   const [start, end] = region
   const width = Math.max(end - start, 1)
   const x = (p: number) => ((p - start) / width) * W
@@ -121,6 +125,7 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
           {named !== null && loops[named] ? <span className="mono">{`${named === selected ? 'Selected: ' : ''}${describeLoop(loops[named])}`}</span> : hint}
         </p>
         <div className={cn('loop-view-tools')}>
+          {tools}
           {selected !== null && onSelect && (
             <button type="button" className={cn('icon-tool small')} aria-label="Clear the selected loop" title="Clear the selected loop" onClick={() => onSelect(null)}>
               <X size={13} aria-hidden />
@@ -221,7 +226,7 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
           ))}
         <span className={cn('unit')}>{`${chrom}, Mb`}</span>
       </div>
-      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} more={more} />}
+      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} more={more} hidden={hiddenRows} />}
     </div>
   )
 }

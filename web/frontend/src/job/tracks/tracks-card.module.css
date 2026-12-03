@@ -20,6 +20,76 @@
   font-weight: 600;
 }
 
+/* The row of the loop factor, an anchor a box in the colour of its factor. */
+.custom-track.factor-row {
+  height: 12px;
+}
+
+.anchor-box {
+  position: absolute;
+  top: 3px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+/* The choice of the rows under the loops, a button with its list under it. */
+.rows-pick {
+  position: relative;
+}
+
+.rows-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rows-menu {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  max-width: 280px;
+  margin-top: 4px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.rows-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rows-item:hover {
+  background: var(--accent-soft);
+}
+
+.rows-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The line between the colourings of every job and the tracks of this one. */
 .list-head {
   display: flex;

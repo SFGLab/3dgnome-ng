@@ -24,6 +24,7 @@ const place = (p: number) => p.toLocaleString('en-US')
  * @param onGene takes the name of a gene that is clicked, or null for a click on the first gene. With it a gene is a button.
  * @param pickable the names of the genes that can be clicked, every gene without it
  * @param more rows drawn under the enhancers, the tracks of a job
+ * @param hidden the rows that are not drawn, of genes and enhancers
  */
 export function FeatureTracks({
   chrom,
@@ -34,6 +35,7 @@ export function FeatureTracks({
   onGene,
   pickable,
   more,
+  hidden,
 }: {
   chrom: string
   view: [number, number]
@@ -43,6 +45,7 @@ export function FeatureTracks({
   onGene?: (name: string | null) => void
   pickable?: Set<string>
   more?: ReactNode
+  hidden?: ReadonlySet<string>
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(NOMINAL)
@@ -60,6 +63,7 @@ export function FeatureTracks({
   const boxes = (enhancers ?? []).filter(([s, e]) => e > view[0] && s < view[1])
   return (
     <div ref={box} className={cn('feature-tracks')}>
+      {!hidden?.has('genes') && (
       <div className={cn('track genes')} style={{ height: rows * ROW }} role="group" aria-label="Genes">
         <span className={cn('track-name')} title={left ? `${left.toLocaleString('en-US')} more genes of this stretch have no room in the rows` : undefined}>
           {left ? `genes, ${left.toLocaleString('en-US')} more` : 'genes'}
@@ -92,7 +96,8 @@ export function FeatureTracks({
           )
         })}
       </div>
-      {enhancers && (
+      )}
+      {enhancers && !hidden?.has('enhancers') && (
         <div className={cn('track enhancers')} role="group" aria-label="Enhancers">
           <span className={cn('track-name')}>enhancers</span>
           {boxes.map(([s, e]) => (

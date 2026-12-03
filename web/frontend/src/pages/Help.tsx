@@ -203,7 +203,7 @@ export function Help() {
         <p>
           A track is data along the genome that the job page draws on the model. It does not change the structures. Step 6 of the form takes tracks and the card beside the model of a finished job takes more. The site holds two tracks for its cell lines, the DNA methylation of
           GM12878 and H1 and the chromatin states of GM12878, H1 and HFFc6. Add a track offers them beside your own files. A file is up to 200 MB and may be gzip compressed. A larger bigWig goes in by its
-          link and the server reads the region from it. The job page draws a track as a row under the loops and colours the model by it: a signal from light at its low values to dark at its high values, intervals and states in their colours.
+          link and the server reads the region from it. The job page draws a track as a row under the loops and colours the model by it: a signal from light at its low values to dark at its high values, intervals and states in their colours. A click on a row under the loops colours the model by that row. The Rows button over the loops chooses the rows that are drawn.
         </p>
         <p>
           To convert a .mcool map yourself, run prep_singletons.py from the 3D-GNOMEᴺᴳ repository. It writes intra chromosomal bin pairs at a chosen bin size and can thin a deep map.

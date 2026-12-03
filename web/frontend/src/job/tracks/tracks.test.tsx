@@ -10,6 +10,7 @@ import { checkCopy } from '../../test/copy'
 import { ANNOTATIONS, GENES, KEY, STRUCTURE, SUMMARY_DONE } from '../../test/job'
 import { StructureTab } from '../StructureTab'
 import { viewValues } from './viewValues'
+import { hiddenRows } from '../../lib/hiddenRows'
 
 vi.mock('../Scene', () => ({
   Scene: (p: { colors: string[]; onHover?: (i: number | null, x: number, y: number) => void }) => (
@@ -120,6 +121,49 @@ describe('the tracks of a job', () => {
     expect(screen.getByTestId('scene').getAttribute('data-colors')).toBe(before)
     expect(elements).toBeChecked()
     expect(hmm).not.toBeChecked()
+    expect(checkCopy(container)).toEqual([])
+  })
+
+  it('draws the loop factor as a row, selects a colouring by a click on its row and hides the rows a visitor unchecks', async () => {
+    const end = { factor: 'CTCF', other: [12_448_000, 12_450_000] as [number, number], pets: 7 }
+    const anchored = { ...STRUCTURE, anchors: [{ bead: 0, start: 12_062_000, end: 12_064_000, loops: [end] }, { bead: 2, start: 12_448_000, end: 12_450_000, loops: [{ ...end, factor: 'RNAPII' }] }, { bead: 1, start: 12_199_000, end: 12_201_000, loops: [] }] }
+    const { container } = renderTab('p', [SIGNAL, STATES], [[/structure\/\d+$/, () => [200, anchored]]])
+    const card = await screen.findByRole('region', { name: 'Colour the model by' })
+    const factor = within(card).getByRole('radio', { name: /Loop factor/ })
+    const hmm = await within(card).findByRole('radio', { name: /ChromHMM/ })
+    const row = screen.getByRole('button', { name: 'Colour the model by loop factor' })
+    expect([...row.querySelectorAll('[data-testid=anchor]')].map((a) => (a as HTMLElement).style.background)).toEqual(['var(--ctcf)', 'var(--rnapii)'])
+    expect(row).toHaveAttribute('aria-pressed', 'false')
+
+    // A click on a row selects its colouring. A second click on the row keeps it.
+    fireEvent.click(screen.getByRole('button', { name: 'Colour the model by ChromHMM' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Colour the model by ChromHMM' }))
+    expect(hmm).toBeChecked()
+    fireEvent.click(row)
+    expect(factor).toBeChecked()
+    expect(hmm).not.toBeChecked()
+    expect(row).toHaveAttribute('aria-pressed', 'true')
+
+    const rows = screen.getByRole('button', { name: /^Rows/ })
+    fireEvent.click(rows)
+    const list = screen.getByRole('group', { name: 'Rows under the loops' })
+    expect(within(list).getAllByRole('checkbox').map((c) => [c.closest('label')!.textContent, (c as HTMLInputElement).checked])).toEqual([['Genes', true], ['Enhancers', true], ['Loop factor', true], ['methylation', true], ['ChromHMM', true]])
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'methylation' }))
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'Genes' }))
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'Loop factor' }))
+    expect(screen.queryByRole('img', { name: 'methylation over the view' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Genes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Colour the model by loop factor' })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'ChromHMM over the view' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Enhancers' })).toBeInTheDocument()
+    expect(rows).toHaveTextContent('Rows, 2 of 5')
+    // A hidden row stays a colouring of the card. The choice is kept for the job.
+    expect(within(card).getByRole('radio', { name: /methylation/ })).toBeInTheDocument()
+    expect(factor).toBeChecked()
+    expect(hiddenRows(`/p/${KEY}`)).toEqual(['track00001', 'genes', 'factor'])
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'Genes' }))
+    expect(screen.getByRole('group', { name: 'Genes' })).toBeInTheDocument()
+    expect(hiddenRows(`/p/${KEY}`)).toEqual(['track00001', 'factor'])
     expect(checkCopy(container)).toEqual([])
   })
 

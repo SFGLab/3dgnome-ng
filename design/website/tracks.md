@@ -129,6 +129,17 @@ the pointer has a line for each track with its value on the bead.
 Under the loops every track is a row below genes and enhancers, drawn from the values on the beads and
 following the part of the region in view. A signal is a row of bars, intervals and states are boxes.
 
+The loop factor is a row too, between the enhancers and the tracks: every anchor with a loop is a box in
+the colour of its factor, CTCF for an anchor of both as on the model. A click on the row of the loop
+factor or of a track colours the model by it. A second click keeps it. A click that switched the track
+off returned the model to the colouring before, which read as a switch between two colourings. Promoters
+and enhancers and the genomic position are chosen in the card.
+
+The Rows button in the head of the loops opens a list with a checkbox for each row: genes, enhancers, loop
+factor and each track. An unchecked row is not drawn. It stays a colouring of the card. The button states
+the count while a row is hidden, as "Rows, 3 of 5". The hidden rows of a job are kept in the browser,
+`lib/hiddenRows.ts`, for the 60 jobs changed last.
+
 Add a track opens a dialog with the Tracks step of the Your own data dialog: a file or the link of a
 bigWig, the check with what it found, a preview, the name and the colour. On a shared job the dialog says
 that the track goes to a private copy of the job. The page then moves to the copy and adds it to My jobs.

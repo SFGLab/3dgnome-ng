@@ -15,7 +15,9 @@ import { StructureView } from './StructureView'
 import { beadAt, solidSpan } from './structure'
 import { parseRegion } from '../lib/region'
 import { drawn } from '../components/tracks/palette'
-import { TrackRows } from './tracks/TrackRows'
+import { FACTOR_ROW, TrackRows } from './tracks/TrackRows'
+import { type Row, RowsMenu } from './tracks/RowsMenu'
+import { useHiddenRows } from '../lib/hiddenRows'
 import { TracksCard } from './tracks/TracksCard'
 import { scoped } from '../lib/css'
 import sheet from './job.module.css'
@@ -100,9 +102,22 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
   const pair = row ? [row.promoter_bead, named ? beadAt(s!.beads, enhancer!) : row.enhancer_bead] : (loopBeads ?? picks)
   const distance = useQuery({ ...askedOf(api).distance(s && pair.length === 2 ? mid(s, pair[0]) : 0, s && pair.length === 2 ? mid(s, pair[1]) : 0), enabled: !!s && pair.length === 2 })
   const region = parseRegion(summary.region)
+  // The rows a visitor hid under the loops of this job.
+  const [hidden, showRow] = useHiddenRows(api.url)
   if (!s || !annotations.data || !region) return <Unanswered of={[structure, annotations]} className={cn('view-box')} label={`Reading structure ${selected}.`} />
   const markers = pair.map((k, i) => ({ label: 'AB'[i], at: [s.beads[k][2], s.beads[k][3], s.beads[k][4]] as [number, number, number] }))
   const loops = annotations.data.loops
+  // A built-in colouring takes the model from a track.
+  const colourBy = (m: Mode) => {
+    setMode(m)
+    setPaintId(null)
+  }
+  const rows: Row[] = [
+    { id: 'genes', name: 'Genes' },
+    { id: 'enhancers', name: 'Enhancers' },
+    ...(s.anchors.some((a) => a.loops.length > 0) ? [{ id: FACTOR_ROW, name: 'Loop factor' }] : []),
+    ...drawnTracks.map((d) => ({ id: d.track.id, name: d.track.name })),
+  ]
   const loopIndex = loop ? loops.findIndex((l) => sameLoop(l, loop)) : -1
   const pick = (k: number) => {
     if (!measure) return
@@ -139,7 +154,9 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
               loops={loops}
               genes={annotations.data.genes}
               enhancers={annotations.data.enhancers}
-              more={drawnTracks.length > 0 && <TrackRows tracks={drawnTracks} beads={s.beads} view={part ?? [region.start, region.end]} paint={paintId} onPaint={setPaintId} />}
+              hiddenRows={hidden}
+              tools={<RowsMenu rows={rows} hidden={hidden} onShow={showRow} />}
+              more={<TrackRows tracks={drawnTracks} anchors={s.anchors} chrom={region.chrom} beads={s.beads} view={part ?? [region.start, region.end]} hidden={hidden} mode={mode} onMode={colourBy} paint={paint ? paintId : null} onPaint={setPaintId} />}
               gene={gene ?? undefined}
               pickableGenes={new Set((genes.data ?? []).map((r) => r.gene))}
               onGene={(g) => {
@@ -196,10 +213,7 @@ export function StructureTab({ api, summary, selected, gene: geneProp, enhancer 
           where={{ cell: summary.request.cell_type, region: summary.request.region }}
           label={`${summary.request.cell_type} ${summary.region ?? summary.request.region}`}
           mode={mode}
-          onMode={(m) => {
-            setMode(m)
-            setPaintId(null)
-          }}
+          onMode={colourBy}
           paint={paint ? paintId : null}
           onPaint={setPaintId}
         />
