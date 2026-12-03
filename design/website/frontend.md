@@ -164,3 +164,58 @@ A drag ends at an edge of the view at the most. A region that a drag brought the
 then moves to it. Before 2026-11-25 a region at the edge of the view and under seven tenths of it kept the view, and
 no drag could take the region further.
 
+## Pairs of a visitor in the comparison
+
+The comparison of two jobs has a tab beside the tables of the genes, Your pairs. A visitor lists pairs of
+places there and the page gives the 3D distance of each pair in both jobs.
+
+The list is text, a pair a line: two places and a name of the pair, which may be left out. A place is a
+position, a region, whose middle is taken, or a gene name, whose TSS is taken. A line of six columns or more
+whose columns 2, 3, 5 and 6 are whole numbers is a BEDPE line and the pair of its two regions. A pair
+without a name that has a gene is shown by its two places. The list is kept in the storage of the browser
+by the page path of this job, `lib/pairsList.ts`. It holds 500 pairs at most.
+
+The list takes its lines from five places: the keyboard, a text file, the loops of either job by factor,
+the stretches of an intervals or states track of this job, each paired with one place. The fifth is the
+distance card of the Structure tab. Its button adds the pair it measures: the promoter and the enhancer of a
+gene, the two anchors of a loop or two picked beads.
+
+`POST /api/compare/pairs` reads the list on the server, `results/pairs.py`. A row has the mean and the SD
+of the distance in the structures of each job, the ratio and the p of a Mann-Whitney U test, as a row of
+the gene table has. A line that is no pair and a pair that one job does not model are answered as skipped,
+each with its reason. The page lists them under the table. Positions are read as they are in both jobs,
+which holds for two jobs without structural variants, as for the genes.
+
+A click on a row marks the pair A and B in both structures with its distance in each job, in place of a
+selected gene. Two jobs with no gene in common have no table of genes and the list is then on its own
+under the structures.
+
+## The structure a page opens with
+
+A job page shows the medoid of the ensemble until the visitor chooses a structure. The other side of
+a comparison shows the medoid of its job. The first view waits for the medoid and asks for no other
+structure on the way. A job whose medoid the server cannot give opens on structure 1. The drawings of the
+examples, `web/scripts/make_previews.py`, keep the structure whose distance is nearest the mean of the
+pair they show.
+
+## The waits of a page
+
+A place of a page whose answer is not there yet shows a turning ring with a line that states what is
+read, as "Reading structure 21." The ring and the line appear after 0.4 s. An answer that comes sooner
+shows neither. `components/Unanswered.tsx` has the three pieces: `Spinner` is the ring, `Waiting` is the
+ring with its line and `Unanswered` is the place of an answer, with the wait or the message of a failure.
+
+| wait | place |
+|---|---|
+| the code of the app | a ring in `index.html`, styled in the file itself, which the app replaces |
+| the code of the job page, a file of its own | the fallback of the `Suspense` in `App.tsx` |
+| the job, the medoid, a structure | the page and the box of the model |
+| the next structure | a card over the model before, which stays and is dimmed |
+| the genes, the loops, the log | the tab |
+| the distance of a pair in every structure | a line in a card beside the model |
+| the tracks | a line in the card Colour the model by |
+| the other job of a comparison, its structure, the comparison | the box of the panel and the place of the results |
+| a contact map | the card over the map, as before, with the same ring |
+
+`Waiting` has three forms. Without a kind it fills its box. `over` is a card over a view that keeps what
+it showed. `line` is one line of a card.

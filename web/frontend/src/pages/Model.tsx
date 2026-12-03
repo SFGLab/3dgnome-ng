@@ -16,6 +16,7 @@ import { FIELD_STEP, fromExample, fromRequest, readUploads, toFormData } from '.
 import { LoopOptions } from '../model/LoopOptions'
 import { LoopPreview } from '../model/LoopPreview'
 import { OwnData, type OwnTab } from '../model/own/OwnData'
+import { Tracks } from '../model/Tracks'
 import { recentJobs, rememberJob } from '../myjobs/recent'
 import { RegionField } from '../model/RegionField'
 import { useRegion } from '../model/useRegion'
@@ -105,7 +106,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
   })
   // A refusal of the server is shown at the step of its field. A request without an answer is shown under the button.
   const error = submit.error instanceof ApiError && submit.error.status > 0 ? submit.error : null
-  const errorStep = error ? (FIELD_STEP[error.field ?? ''] ?? 6) : 0
+  const errorStep = error ? (FIELD_STEP[error.field ?? ''] ?? 7) : 0
   const stepError = (n: number) =>
     errorStep === n && error ? (
       <p className="field-error" role="alert">
@@ -150,7 +151,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
         )}
         {source && sourceJob.isError && (
           <p className={cn('filled-from')} role="alert">
-            The job of this link was not found and the form is not filled.
+            The job of this link was not found. The form was not filled in.
           </p>
         )}
         <Step n={1} title="Cell type and region">
@@ -218,7 +219,11 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
           <Expression options={expressionOptions.data ?? []} value={form.expression} cell={form.cell} onChange={(expression) => set({ expression })} own={form.own.expression ?? null} onOpen={() => setDialog({ tab: 'expression', cell: ownCell })} onRemove={() => set({ expression: '', own: { ...form.own, expression: null } })} />
           {stepError(5)}
         </Step>
-        <Step n={6} title="Ensemble and simulation settings">
+        <Step n={6} title="Tracks" note="optional">
+          <Tracks tracks={form.own.tracks ?? []} onOpen={() => setDialog({ tab: 'tracks', cell: ownCell })} onRemove={(i) => set({ own: { ...form.own, tracks: (form.own.tracks ?? []).filter((_, k) => k !== i) } })} />
+          {stepError(6)}
+        </Step>
+        <Step n={7} title="Ensemble and simulation settings">
           {!hidden('uniform_chain') && <Chain value={form.chain} onChange={(chain) => set({ chain })} />}
           <EnsembleFields structures={form.structures} name={form.name} max={catalog.data?.max_structures ?? 100} onChange={set} />
           {sameName && (
@@ -227,7 +232,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
             </p>
           )}
           {schema.data && <SettingsTree schema={schema.data} values={form.settings} onChange={(settings) => set({ settings })} />}
-          {stepError(6)}
+          {stepError(7)}
         </Step>
         <div className={cn('submit-row')}>
           <button type="button" className={cn('submit')} disabled={!form.region.trim() || submit.isPending} onClick={() => submit.mutate()}>
@@ -272,6 +277,7 @@ export function Model({ onSubmitted = goTo }: { onSubmitted?: (url: string) => v
           maxMb={catalog.data?.max_region_mb ?? 20}
           ownCell={dialog.cell || ownCell}
           cells={cells}
+          hostedTracks={catalog.data?.cell_types[lookup]?.tracks ?? []}
           onClose={() => setDialog(null)}
           onUse={(own) => {
             set(withOwn(form, own, dialog, cells))

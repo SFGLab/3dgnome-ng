@@ -1,5 +1,5 @@
 import { RefreshCw, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import type { Loop } from '../api'
 import { FeatureTracks } from '../components/FeatureTracks'
 import type { TrackGene } from '../components/packGenes'
@@ -47,6 +47,12 @@ type Props = {
   onGene?: (name: string | null) => void
   /** The names of the genes that can be asked for. */
   pickableGenes?: Set<string>
+  /** Rows drawn under the enhancers, the tracks of a job. */
+  more?: ReactNode
+  /** The rows of genes and enhancers that are not drawn, by the ids genes and enhancers. */
+  hiddenRows?: ReadonlySet<string>
+  /** A tool before the buttons of the head, the choice of rows. */
+  tools?: ReactNode
 }
 
 /**
@@ -55,7 +61,7 @@ type Props = {
  * region. The view only reports both. The genes and the enhancers of the region are tracks under
  * the loops, on the same stretch.
  */
-export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes }: Props) {
+export function LoopView({ chrom, region, loops, selected = null, onSelect, window, onWindow, bounds, cursor = null, onReset, hint = '', genes, enhancers, gene, onGene, pickableGenes, more, hiddenRows, tools }: Props) {
   const [start, end] = region
   const width = Math.max(end - start, 1)
   const x = (p: number) => ((p - start) / width) * W
@@ -119,13 +125,14 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
           {named !== null && loops[named] ? <span className="mono">{`${named === selected ? 'Selected: ' : ''}${describeLoop(loops[named])}`}</span> : hint}
         </p>
         <div className={cn('loop-view-tools')}>
+          {tools}
           {selected !== null && onSelect && (
             <button type="button" className={cn('icon-tool small')} aria-label="Clear the selected loop" title="Clear the selected loop" onClick={() => onSelect(null)}>
               <X size={13} aria-hidden />
             </button>
           )}
           {onReset && (
-            <button type="button" className={cn('icon-tool small')} aria-label="Whole region" title="Whole region" onClick={onReset}>
+            <button type="button" className={cn('icon-tool small')} aria-label="Show the whole region" title="Show the whole region" onClick={onReset}>
               <RefreshCw size={13} aria-hidden />
             </button>
           )}
@@ -219,7 +226,7 @@ export function LoopView({ chrom, region, loops, selected = null, onSelect, wind
           ))}
         <span className={cn('unit')}>{`${chrom}, Mb`}</span>
       </div>
-      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} />}
+      {genes && <FeatureTracks chrom={chrom} view={[start, end]} genes={genes} enhancers={enhancers} first={gene} onGene={onGene} pickable={pickableGenes} more={more} hidden={hiddenRows} />}
     </div>
   )
 }

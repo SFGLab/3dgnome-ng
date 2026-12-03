@@ -23,7 +23,7 @@ HELD = Path(__file__).resolve().parent / "job_on_disk"
 REGION = "chr1:800000-2800000"
 FORM = {"cell_type": "GMX", "region": "chr1:0-3000000", "factors": "CTCF", "n_models": "2"}
 # Answers that are files or text, not JSON of a declared shape.
-NOT_JSON = {("get", "/jobs/{key}/files/{name}"), ("get", "/p/{key}/files/{name}"), ("get", "/api/jobs/{key}/log"), ("get", "/api/p/{key}/log"), ("get", "/api/jobs/{key}/files.zip"), ("get", "/api/p/{key}/files.zip"), ("delete", "/api/p/{key}"), ("post", "/api/export")}
+NOT_JSON = {("get", "/jobs/{key}/files/{name}"), ("get", "/p/{key}/files/{name}"), ("get", "/api/jobs/{key}/log"), ("get", "/api/p/{key}/log"), ("get", "/api/jobs/{key}/files.zip"), ("get", "/api/p/{key}/files.zip"), ("delete", "/api/p/{key}"), ("post", "/api/export"), ("delete", "/api/p/{key}/tracks/{tid}")}
 
 
 def mismatch(value: Any, schema: dict[str, Any], spec: dict[str, Any], at: str = "") -> str:
@@ -78,6 +78,9 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> SimpleNamespace:
     (data / "expression" / "lines.tsv").write_text("gene\tlength\ta1\ta2\n" + "".join(f"G{i}\t1000\t{40 + i}\t{44 + i}\n" for i in range(30)) + "ALPHA\t1000\t40\t44\nBETA\t1200\t77\t79\n")
     catalog = json.loads((data / "catalog.json").read_text())
     catalog["expression"] = {"LINES": {"label": "Lines RNA-seq", "file": "expression/lines.tsv", "kind": "counts", "cell_types": {"GMX": ["a1", "a2"]}}}
+    (data / "cell_types" / "GMX" / "tracks").mkdir()
+    (data / "cell_types" / "GMX" / "tracks" / "hmm.bed").write_text("chr1\t0\t1500000\tQuiet\nchr1\t1500000\t3000000\tActive\n")
+    catalog["cell_types"]["GMX"]["tracks"] = {"states": {"label": "Chromatin states", "file": "tracks/hmm.bed", "colour": 2}}
     (data / "catalog.json").write_text(json.dumps(catalog))
     for name in ("with_variants", "with_expression"):
         shutil.copytree(HELD / name, root / "results" / "jobs" / name)
@@ -214,6 +217,33 @@ def test_the_comparison_of_two_jobs_answers_in_its_shapes(site: SimpleNamespace,
         ask("get", "/api/compare/gene", f"/api/compare/gene?a={a}&b={b}&gene=ALPHA", 200)
         ask("get", "/api/compare/gene", f"/api/compare/gene?a={a}&b={b}&gene=NOPE", 404)
     assert "none" in modes and len(modes) > 1, "the pairs cover a comparison with a test and one without: " + str(modes)
+
+
+def test_the_track_routes_answer_in_their_shapes(site: SimpleNamespace, jobs: SimpleNamespace) -> None:
+    ask = site.ask
+    where = {"kind": "track", "cell": "GMX", "region": "chr1:0-3000000"}
+    signal = ask("post", "/api/uploads", "/api/uploads", 201, data=where, files={"file": ("m.bedGraph", b"chr1\t0\t1500000\t0.25\nchr1\t1500000\t3000000\t0.75\n")})
+    states = ask("post", "/api/uploads", "/api/uploads", 201, data=where, files={"file": ("s.bed", b"chr1\t0\t1500000\tQuiet\nchr1\t1500000\t3000000\tActive\t0\t.\t0\t0\t255,0,0\n")})
+    assert signal["track"]["kind"] == "signal" and states["track"]["kind"] == "states", "the check of a track has what it found: " + str((signal["summary"], states["summary"]))
+    ask("post", "/api/uploads", "/api/uploads", 400, data={"kind": "track", "cell": "GMX"}, files={"file": ("m.bedGraph", b"chr1\t0\t5\t1\n")})
+    held = ask("post", "/api/uploads/hosted", "/api/uploads/hosted", 201, data={"cell": "GMX", "track": "states", "region": "chr1:0-3000000"})
+    assert held["ok"] and held["track"]["kind"] == "states", "a track of the site is checked as an upload is: " + str(held["summary"])
+    ask("post", "/api/uploads/hosted", "/api/uploads/hosted", 404, data={"cell": "GMX", "track": "nosuch", "region": "chr1:0-3000000"})
+    assert ask("get", "/api/jobs/{key}/tracks", f"/api{jobs.plain}/tracks", 200) == [], "a shared job has no track"
+    added = ask("post", "/api/jobs/{key}/tracks", f"/api{jobs.plain}/tracks", 201, data={"upload": signal["id"], "name": "methylation", "colour": "2"})
+    url = added["url"]
+    assert url.startswith("/p/"), "a track sent to a shared job goes to a private copy: " + str(added)
+    assert ask("post", "/api/p/{key}/tracks", f"/api{url}/tracks", 201, data={"upload": states["id"]})["url"] == url, "a private job takes the track itself"
+    tracks = ask("get", "/api/p/{key}/tracks", f"/api{url}/tracks", 200)
+    assert [t["kind"] for t in tracks] == ["signal", "states"] and tracks[0]["values"], "the tracks have their values on the beads"
+    ask("patch", "/api/p/{key}/tracks/{tid}", f"/api{url}/tracks/{tracks[0]['id']}", 200, data={"name": "level", "lo": "0", "hi": "1"})
+    ask("patch", "/api/p/{key}/tracks/{tid}", f"/api{url}/tracks/{tracks[0]['id']}", 400, data={"lo": "1", "hi": "0"})
+    ask("post", "/api/jobs/{key}/tracks", f"/api{jobs.failed}/tracks", 400, data={"upload": signal["id"]})
+    assert ask("get", "/api/p/{key}/tracks/{tid}/intervals", f"/api{url}/tracks/{tracks[1]['id']}/intervals", 200)["intervals"], "a states track gives its stretches"
+    ask("get", "/api/p/{key}/tracks/{tid}/intervals", f"/api{url}/tracks/{tracks[0]['id']}/intervals", 400)
+    listed = ask("post", "/api/compare/pairs", "/api/compare/pairs", 200, data={"a": jobs.plain, "b": jobs.hosted, "text": "ALPHA chr1:2,449,000 first\nNOPE chr1:5\n"})
+    assert len(listed["rows"]) == 1 and len(listed["skipped"]) == 1, "a list of pairs gives its rows and the lines it skipped: " + str(listed)
+    assert site.c.delete(f"/api{url}/tracks/{tracks[1]['id']}").status_code == 204, "a track is removed"
 
 
 def test_the_list_routes_answer_in_their_shape(site: SimpleNamespace) -> None:

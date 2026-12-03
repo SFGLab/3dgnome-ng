@@ -1,8 +1,8 @@
 import type { OwnExpression } from '../upload'
-import type { Entry } from './entry'
-import { OneFile } from './parts'
+import type { Entry } from '../../components/upload/entry'
+import { OneFile } from '../../components/upload/parts'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet)
 
@@ -27,7 +27,7 @@ export function ExpressionStep({
   return (
     <OneFile
       kind="expression"
-      rule="One table of genes by samples, separated by tabs or commas, for the Genes tab and the comparison of two jobs. The first column holds the gene as an Ensembl id or a gene name. Every other column of numbers is a sample. A column named length is optional and gives the gene length in bp. The output of featureCounts is read as it is. Without a table the job has the expression chosen in the form."
+      rule="Upload one table of genes by samples, separated by tabs or commas. The job uses it in the Genes tab and in the comparison of two jobs. The first column is the gene, as an Ensembl id or a gene name. Every other column of numbers is a sample. A column named length is optional and gives the gene length in bp. The output of featureCounts is accepted without changes. Without a table the job uses the expression chosen in the form."
       columns="gene length sample_1 sample_2"
       entry={table}
       onFile={onFile}
@@ -53,8 +53,8 @@ export function ExpressionStep({
           </label>
           <p className={cn('hint')}>
             {valueKind === 'counts'
-              ? 'Two jobs with two samples or more each are compared with DESeq2. With one sample on a side the comparison is a ratio with no test.'
-              : 'Two jobs with normalised values are compared by the ratio of their values, with no test.'}
+              ? 'Two jobs with two samples or more each are compared with DESeq2. With a single sample in one of the jobs the comparison is a ratio without a test.'
+              : 'Two jobs with normalised values are compared by the ratio of their values, without a test.'}
           </p>
         </>
       )}

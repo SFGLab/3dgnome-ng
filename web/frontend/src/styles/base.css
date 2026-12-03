@@ -201,3 +201,12 @@ var {
   padding-right: 0.12em;
 }
 
+/* A button that is an icon alone, at the right end of its row: remove a file, close a dialog. */
+.icon-button {
+  margin-left: auto;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}

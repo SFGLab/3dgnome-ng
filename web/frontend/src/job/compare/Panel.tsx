@@ -84,6 +84,7 @@ export function Panel({
   linkId,
   pair,
   enhancer = null,
+  places = null,
   choices,
   onPick,
 }: {
@@ -100,6 +101,8 @@ export function Panel({
   pair?: { bead?: number; mean: number; sd: number } | null
   /** A position inside the enhancer to mark for the selected gene, in place of the enhancer of the comparison. */
   enhancer?: number | null
+  /** The two places of a listed pair with its distance in this job. They are marked in place of a gene. */
+  places?: { a: number; b: number; mean: number; sd: number } | null
   choices?: Choice[]
   onPick?: (url: string) => void
 }) {
@@ -122,19 +125,19 @@ export function Panel({
   const named = !!row && enhancer !== null
   const own = useQuery({ ...askedOf(api).distance(row?.tss ?? 0, enhancer ?? 0), enabled: named })
   const enhancerBead = named && structure.data ? beadAt(structure.data.beads, enhancer!) : (pair?.bead ?? row?.enhancer_bead)
-  const stat = named ? own.data : row ? { mean: pair?.mean ?? row.distance, sd: pair?.sd ?? row.sd } : undefined
+  const stat = places ?? (named ? own.data : row ? { mean: pair?.mean ?? row.distance, sd: pair?.sd ?? row.sd } : undefined)
+  // The two beads to mark A and B: those of a listed pair, or the promoter and the enhancer of the selected gene.
+  const marked = !structure.data ? [] : places ? [beadAt(structure.data.beads, places.a), beadAt(structure.data.beads, places.b)] : row ? [row.promoter_bead, enhancerBead!] : []
+  const markedKey = marked.join(',')
   // The promoter and the enhancer of the selected gene, marked A and B as on the Structure tab.
-  const markers =
-    row && structure.data
-      ? [row.promoter_bead, enhancerBead!]
-          .filter((k) => structure.data!.beads[k])
-          .map((k, i) => ({ label: 'AB'[i], at: [structure.data!.beads[k][2], structure.data!.beads[k][3], structure.data!.beads[k][4]] as [number, number, number] }))
-      : []
+  const markers = marked
+    .filter((k) => structure.data!.beads[k])
+    .map((k, i) => ({ label: 'AB'[i], at: [structure.data!.beads[k][2], structure.data!.beads[k][3], structure.data!.beads[k][4]] as [number, number, number] }))
   // The chain at the promoter and the enhancer of the selected gene is
   // solid and the rest see through.
   const focus = useMemo(
-    () => (row && structure.data ? focusRanges(structure.data, [row.promoter_bead, enhancerBead!]) : undefined),
-    [structure.data, row?.promoter_bead, enhancerBead], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (marked.length && structure.data ? focusRanges(structure.data, marked) : undefined),
+    [structure.data, markedKey], // eslint-disable-line react-hooks/exhaustive-deps
   )
   return (
     <div className={cn('compare-panel')}>
@@ -146,7 +149,7 @@ export function Panel({
         onPick={onPick}
       />
       <div className={cn('view-box compare-box')}>
-        {(summary.isError || structure.isError) && <Unanswered of={[summary, structure]} />}
+        {(summary.isError || structure.isError || !structure.data) && <Unanswered of={[summary, structure]} className={cn('panel-wait')} label={`Loading structure ${index}.`} />}
         {structure.data && (
           <Scene ref={scene} points={points} colors={colors} markers={markers} focus={focus} link={link} linkId={linkId} />
         )}

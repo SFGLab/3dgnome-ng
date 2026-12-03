@@ -14,7 +14,6 @@ from typing import IO
 
 import pandas as pd
 from personal3d.lift import Lift
-from personal3d.variants import SV
 
 from .. import expression
 from ..catalog.model import Catalog
@@ -76,6 +75,26 @@ def on_cores(cmd: list[str], cores: list[int] | None) -> list[str]:
     return [sys.executable, "-c", _ON_CORES, ",".join(str(c) for c in cores), *cmd]
 
 
+def request_cell(req: JobRequest, catalog: Catalog):  # noqa: ANN201
+    """Returns the cell type whose genes and hosted data a request reads. Your own cell type reads
+    those of the cell type it takes its loops from, or of the first one."""
+    if req.cell_type != "own":
+        return catalog.cell_types[req.cell_type]
+    o = req.own
+    return catalog.cell_types[str(o["loops_from"])] if o and o.get("loops_from") else next(iter(catalog.cell_types.values()))
+
+
+def request_variants(req: JobRequest, catalog: Catalog):  # noqa: ANN201
+    """Returns the region of a request in reference coordinates, the variants of its haplotype
+    there and the number of records skipped for an unsupported type."""
+    region = parse_region(req.region, request_cell(req, catalog).genes(), ANY_SPAN)
+    vcf = Path(req.upload_vcf) if req.upload_vcf else (catalog.sv_sets[req.sv_set].vcf if req.sv_set else None)
+    if vcf is None:
+        return region, [], 0
+    haps = read_svs(vcf, req.sample, region)
+    return region, (haps[1] if req.haplotype == 1 else haps[0]), haps[2]
+
+
 def _engine(cmd: list[str], out: IO[str], env: dict[str, str], stop: Callable[[], bool] | None) -> int:
     """Runs the engine and returns its exit code. Ends it and raises when `stop` returns true."""
     proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, cwd=env.get("ENGINE_ROOT"), env=env)
@@ -114,23 +133,14 @@ def run_job(
     log = job / "engine.log"
     try:
         o = req.own
-        if req.cell_type != "own":
-            cell = catalog.cell_types[req.cell_type]
-        else:
-            cell = catalog.cell_types[str(o["loops_from"])] if o and o.get("loops_from") else next(iter(catalog.cell_types.values()))
+        cell = request_cell(req, catalog)
         own = Own(
             loops=[(str(f), Path(p)) for f, p in o.get("loops", [])],  # type: ignore[union-attr]
             anchors=Path(str(o["anchors"])) if o.get("anchors") else None,
             contacts=Path(str(o["contacts"])) if o.get("contacts") else None,
             enhancers=Path(str(o["enhancers"])) if o.get("enhancers") else None,
         ) if o else None
-        region = parse_region(req.region, cell.genes(), ANY_SPAN)
-        svs: list[SV] = []
-        skipped = 0
-        vcf = Path(req.upload_vcf) if req.upload_vcf else (catalog.sv_sets[req.sv_set].vcf if req.sv_set else None)
-        if vcf is not None:
-            haps = read_svs(vcf, req.sample, region)
-            svs, skipped = (haps[1] if req.haplotype == 1 else haps[0]), haps[2]
+        region, svs, skipped = request_variants(req, catalog)
         hic = None
         if req.background == "hicdiffusion":
             set_status(job, stage="hicdiffusion")

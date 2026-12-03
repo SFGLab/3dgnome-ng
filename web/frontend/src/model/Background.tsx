@@ -23,7 +23,7 @@ export function Background({ value, region, available, limitMb = 2, lymphoblasto
   const options: [BackgroundId, string, string][] = [
     ['hic', 'Hi-C of this cell type', 'The Hi-C experiment on this cell line, from 4DN.'],
     ['hicdiffusion', 'Predicted by HiCDiffusion', `A contact map predicted from the DNA sequence, for regions up to ${limitMb} Mb. Structural variants change the prediction.`],
-    ['none', 'None', 'Turns off the targets from the Hi-C map. No pair of anchors without a loop gets a Hi-C target and the contacts of a loop do not shorten its target. The exponent of the distance law is still fitted on the contact data.'],
+    ['none', 'None', 'The job uses no targets from the Hi-C map. A pair of anchors without a loop gets no Hi-C target and the contacts of a loop do not shorten its target. The exponent of the distance law is still fitted on the contact data.'],
   ]
   return (
     <>

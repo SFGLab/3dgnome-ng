@@ -87,7 +87,14 @@ def test_a_job_from_disk_answers_as_it_did(site: SimpleNamespace, name: str, rou
         for gene in now["genes"]:
             span = (gene.pop("start"), gene.pop("end"), gene.pop("strand"))
             assert span[0] <= gene["tss"] < span[1] and span[2] in "+-", f"the span of {gene['name']} holds its TSS: {span}"
-    assert difference(site.said[name][route], now) == "", f"{route} of {name} is the answer the job gave when it was written"
+    said = site.said[name][route]
+    if route.startswith("contacts"):
+        said = dict(said)
+        # The labels of the halves and the two tooltips of the agreement were reworded on 2026-12-03.
+        for key in ("upper_label", "lower_label", "scc_about", "rank_about"):
+            was, text = said.pop(key), now.pop(key)
+            assert text.split(",")[0] in ("Hi-C of GMX", "This job") and was.split(",")[0] in text, f"{key} starts with the half it is about: {text}"
+    assert difference(said, now) == "", f"{route} of {name} is the answer the job gave when it was written"
 
 
 @pytest.mark.parametrize("name", JOBS)

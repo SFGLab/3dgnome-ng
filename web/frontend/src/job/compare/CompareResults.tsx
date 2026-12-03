@@ -1,6 +1,6 @@
 import { asked, type Compare, type ExpressionCompare } from '../../api'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { CsvButton } from '../../components/CsvButton'
 import { kb } from '../../lib/format'
 import { times, fold, twoEnhancers, pText, level } from './names'
@@ -17,13 +17,14 @@ const reach = (values: number[]) => Math.max(1, Math.ceil(Math.max(0, ...values.
 
 type Row = Compare['rows'][number]
 type ExpressionRow = ExpressionCompare['rows'][number]
-type Tab = 'distance' | 'expression'
+type Tab = 'distance' | 'expression' | 'pairs'
 type Fig = 'box' | 'scatter' | 'volcano'
 
 /**
  * The changes between two jobs, under their structures. It has the tables of every gene, one tab
- * for the 3D distance and one for the expression. The figures are beside them, each saved as a PNG
- * by its button, with the main values under them. The other job is compared against this one.
+ * for the 3D distance and one for the expression, and a tab for the pairs of places the visitor
+ * lists. The figures are beside the tables of the genes, each saved as a PNG by its button, with
+ * the main values under them. The other job is compared against this one.
  */
 export function CompareResults({
   urls,
@@ -34,6 +35,8 @@ export function CompareResults({
   expressionState,
   gene,
   onGene,
+  pairs,
+  pairCount = 0,
 }: {
   /** The addresses of this job and of the other job. */
   urls: [string, string]
@@ -46,12 +49,16 @@ export function CompareResults({
   expressionState: string
   gene: string | null
   onGene?: (gene: string | null) => void
+  /** The list of pairs of the visitor with its table, the content of the third tab. */
+  pairs?: ReactNode
+  /** The pairs of that list, the number of its tab. */
+  pairCount?: number
 }) {
   const [tab, setTab] = useState<Tab>('distance')
   // The open figures. Undefined is the figure the view starts with.
   const [opened, setOpened] = useState<Fig[] | undefined>(undefined)
   const [A, B] = names
-  const against = `${B} against ${A}`
+  const against = `${B} compared with ${A}`
   const pick = (name: string) => onGene?.(name === gene ? null : name)
   const row = cmp.rows.find((r) => r.gene === gene)
   const expressed = expression && expression.mode !== 'none' && expression.rows.length > 0 ? expression : null
@@ -76,11 +83,11 @@ export function CompareResults({
   const vx = volcano ? reach([...volcano.points.map(([x]) => x), ...tested.map((t) => t.x)]) : 1
   const top = volcano ? Math.max(2, Math.ceil(Math.max(...volcano.points.map(([, y]) => y), ...tested.map((t) => t.y)))) : 2
   const line = -Math.log10(0.05)
-  const shown: Tab = tab === 'expression' && expressed ? 'expression' : 'distance'
+  const shown: Tab = tab === 'pairs' && pairs ? 'pairs' : tab === 'expression' && expressed ? 'expression' : 'distance'
   const open: Fig[] = opened ?? [expressed ? 'scatter' : 'box']
   const toggle = (f: Fig) => setOpened(open.includes(f) ? open.filter((x) => x !== f) : [...open, f])
   return (
-    <section className={cn('compare-results')} aria-label="Changes between the two jobs">
+    <section className={cn(shown === 'pairs' ? 'compare-results whole' : 'compare-results')} aria-label="Changes between the two jobs">
       <div className={cn('compare-tables')}>
         <div className={cn('compare-tabs-row')}>
           <div className={cn('compare-tabs')} role="tablist" aria-label="Tables of the comparison">
@@ -98,8 +105,13 @@ export function CompareResults({
                 Expression <span className={cn('count')}>{expressed.rows.length}</span>
               </button>
             )}
+            {pairs && (
+              <button type="button" role="tab" aria-selected={shown === 'pairs'} className={cn(`chip-button${shown === 'pairs' ? ' on' : ''}`)} onClick={() => setTab('pairs')}>
+                Your pairs <span className={cn('count')}>{pairCount}</span>
+              </button>
+            )}
           </div>
-          {shown === 'distance' ? (
+          {shown === 'pairs' ? null : shown === 'distance' ? (
             <CsvButton
               file="distance_changes"
               head={[
@@ -123,17 +135,18 @@ export function CompareResults({
             />
           )}
         </div>
-        {cmp.shared && gene && !row && (
+        {shown === 'pairs' && pairs}
+        {shown !== 'pairs' && cmp.shared && gene && !row && (
           <p className={cn('compare-note')}>{`${gene} has no enhancer that both jobs have. It is not in this comparison and is not marked in the structures.`}</p>
         )}
-        {(cmp.shared || (cmp.differ ?? 0) > 0) && (
+        {shown !== 'pairs' && (cmp.shared || (cmp.differ ?? 0) > 0) && (
           <p className={cn('compare-note')}>
             {cmp.shared
               ? `Each gene is measured to its nearest enhancer among the ${cmp.shared_enhancers} that both jobs have.`
-              : `Each job measures a gene to its own nearest enhancer. ${cmp.differ} of ${cmp.rows.length} genes have another enhancer in ${B} than in ${A}.`}
+              : `Each job measures a gene to its own nearest enhancer. ${cmp.differ} of ${cmp.rows.length} genes have a different nearest enhancer in ${B} than in ${A}.`}
           </p>
         )}
-        {shown === 'distance' ? (
+        {shown === 'pairs' ? null : shown === 'distance' ? (
           <Paged<Row>
             rows={cmp.rows}
             gene={gene}
@@ -165,7 +178,7 @@ export function CompareResults({
           />
         )}
       </div>
-      <div className={cn('compare-side')}>
+      <div className={cn('compare-side')} hidden={shown === 'pairs'}>
         <div className={cn('compare-figures')}>
           <Figure
             title={row ? `Enhancer to promoter distance of ${row.gene}` : 'Enhancer to promoter distance of a gene'}
@@ -177,7 +190,7 @@ export function CompareResults({
               <BoxPlot gene={row.gene} names={names} a={one.data.a} b={one.data.b} />
             ) : (
               <p className={cn('figure-empty')}>
-                {row ? (one.isError ? one.error.message : 'Reading the distances.') : 'Select a gene in a table or a plot for the box plot of its distance in the structures of the two jobs.'}
+                {row ? (one.isError ? one.error.message : 'Loading the distances.') : 'Select a gene in a table or a plot to see the box plot of its distance in the structures of the two jobs.'}
               </p>
             )}
           </Figure>
@@ -204,7 +217,7 @@ export function CompareResults({
           {expressed && volcano && (
             <Figure title="Volcano plot of the change of expression" file="expression_volcano" open={open.includes('volcano')} onToggle={() => toggle('volcano')}>
               <Frame
-                label={`Volcano plot of ${tested.length} genes of the region among the genes of the test`}
+                label={`Volcano plot of the ${tested.length} genes of the region that are in the test`}
                 xr={[-vx, vx]}
                 yr={[0, top]}
                 xTitle={`Expression, log2 of ${B} over ${A}`}
@@ -264,8 +277,8 @@ export function CompareResults({
               )}
               <p className={cn('card-text')}>
                 {expressed.rho !== null
-                  ? `Of the change of expression with the change of distance over ${expressed.rows.length} genes, ${against}.`
-                  : `${expressed.rows.length} genes have expression in both jobs. Five or more give a rank correlation.`}{' '}
+                  ? `The correlation is between the change of expression and the change of distance of ${expressed.rows.length} genes, ${against}.`
+                  : `${expressed.rows.length} genes have expression in both jobs. A rank correlation needs five genes or more.`}{' '}
                 {expressed.mode === 'deseq2' ? 'Tested with DESeq2.' : expressed.reason}
               </p>
             </section>
@@ -276,7 +289,7 @@ export function CompareResults({
                 ? 'Comparing the expression of the two jobs.'
                 : expressionState === 'one'
                   ? 'One of the two jobs has no expression data. Both need it for a comparison of expression.'
-                  : expressionState || (expression?.mode === 'none' ? expression.reason : 'The two jobs share no gene with expression in both.')}
+                  : expressionState || (expression?.mode === 'none' ? expression.reason : 'No gene has expression in both jobs.')}
             </p>
           )}
         </div>

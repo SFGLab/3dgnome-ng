@@ -11,7 +11,7 @@ import type { Factors, FormState } from './form'
 import { type OwnChoice, ownField } from './upload'
 import { megabytes } from '../lib/format'
 import { scoped } from '../lib/css'
-import sheet1 from './own/owndata.module.css'
+import sheet1 from '../components/upload/upload.module.css'
 import sheet2 from './variants.module.css'
 import sheet3 from './model.module.css'
 
@@ -319,7 +319,7 @@ export function VariantsDialog(props: {
         )}
       </div>
       <footer className="dialog-foot">
-        <p className={cn('foot-note')}>The haplotype of a phased genotype decides which variants apply. An unphased variant goes to the first haplotype.</p>
+        <p className={cn('foot-note')}>For a phased genotype, the haplotype that you choose decides the variants that are applied. An unphased variant is applied to the first haplotype.</p>
         <button type="button" className="secondary" onClick={onClose}>
           Cancel
         </button>

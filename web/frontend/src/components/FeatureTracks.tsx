@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { MIN_BAR, packGenes, type TrackGene, unnamed } from './packGenes'
 import { scoped } from '../lib/css'
 import sheet from './feature-tracks.module.css'
@@ -23,6 +23,8 @@ const place = (p: number) => p.toLocaleString('en-US')
  * @param first the name of the gene the view is about, which is placed first and drawn stronger
  * @param onGene takes the name of a gene that is clicked, or null for a click on the first gene. With it a gene is a button.
  * @param pickable the names of the genes that can be clicked, every gene without it
+ * @param more rows drawn under the enhancers, the tracks of a job
+ * @param hidden the rows that are not drawn, of genes and enhancers
  */
 export function FeatureTracks({
   chrom,
@@ -32,6 +34,8 @@ export function FeatureTracks({
   first,
   onGene,
   pickable,
+  more,
+  hidden,
 }: {
   chrom: string
   view: [number, number]
@@ -40,6 +44,8 @@ export function FeatureTracks({
   first?: string
   onGene?: (name: string | null) => void
   pickable?: Set<string>
+  more?: ReactNode
+  hidden?: ReadonlySet<string>
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(NOMINAL)
@@ -57,8 +63,9 @@ export function FeatureTracks({
   const boxes = (enhancers ?? []).filter(([s, e]) => e > view[0] && s < view[1])
   return (
     <div ref={box} className={cn('feature-tracks')}>
+      {!hidden?.has('genes') && (
       <div className={cn('track genes')} style={{ height: rows * ROW }} role="group" aria-label="Genes">
-        <span className={cn('track-name')} title={left ? `${left.toLocaleString('en-US')} more genes of this stretch have no room in the rows` : undefined}>
+        <span className={cn('track-name')} title={left ? `${left.toLocaleString('en-US')} more genes in this part of the region do not fit in the rows` : undefined}>
           {left ? `genes, ${left.toLocaleString('en-US')} more` : 'genes'}
         </span>
         {placed.map((g) => {
@@ -89,7 +96,8 @@ export function FeatureTracks({
           )
         })}
       </div>
-      {enhancers && (
+      )}
+      {enhancers && !hidden?.has('enhancers') && (
         <div className={cn('track enhancers')} role="group" aria-label="Enhancers">
           <span className={cn('track-name')}>enhancers</span>
           {boxes.map(([s, e]) => (
@@ -97,6 +105,7 @@ export function FeatureTracks({
           ))}
         </div>
       )}
+      {more}
     </div>
   )
 }

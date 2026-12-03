@@ -100,7 +100,7 @@ describe('the loop view', () => {
     expect(wheelFactor({ deltaY: 3, deltaMode: 1 })).toBeCloseTo(wheelFactor({ deltaY: 48 }))
     expect(wheelFactor({ deltaY: 5000 })).toBe(wheelFactor({ deltaY: 100 }))
     expect(wheelFactor({ deltaY: 100 }) * wheelFactor({ deltaY: -100 })).toBeCloseTo(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Whole region' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show the whole region' }))
     expect(onReset).toHaveBeenCalled()
   })
 

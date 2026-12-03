@@ -79,7 +79,7 @@ export function GenesTab({ rows, chrom, structures, expressionUnit = '', epUrl, 
             [
               ['all', 'All genes'],
               ['loop', 'Joined by a loop'],
-              ['rnapii', 'Joined by RNAPII only'],
+              ['rnapii', 'Joined by an RNAPII loop only'],
             ] as [Chip, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" className={cn(chip === id ? 'chip-button on' : 'chip-button')} aria-pressed={chip === id} onClick={() => setChip(id)}>
@@ -129,7 +129,7 @@ export function GenesTab({ rows, chrom, structures, expressionUnit = '', epUrl, 
                   {r.joined_by ? (
                     <span className={cn(`loop-badge ${r.joined_by === 'RNAPII' ? 'rnapii' : 'ctcf'}`)}>{`${r.joined_by} loop`}</span>
                   ) : (
-                    <span className={cn('no-loop')}>{r.promoter_loops ? `none, the promoter anchors ${r.promoter_loops} loop${r.promoter_loops === 1 ? '' : 's'}` : 'none'}</span>
+                    <span className={cn('no-loop')}>{r.promoter_loops ? `none, the promoter is an anchor of ${r.promoter_loops} loop${r.promoter_loops === 1 ? '' : 's'}` : 'none'}</span>
                   )}
                 </td>
               </tr>

@@ -59,7 +59,7 @@ export function Expression({ options, value, cell, onChange, own, onOpen, onRemo
           </span>
         </button>
       </div>
-      {options.length === 0 && <p className={cn('catalog-note')}>The server holds no RNA-seq for this cell type.</p>}
+      {options.length === 0 && <p className={cn('catalog-note')}>The server has no RNA-seq for this cell type.</p>}
       {value === 'own' && own && (
         <div className={cn('upload chosen own-table')}>
           <FileSpreadsheet size={14} aria-hidden />
@@ -74,7 +74,7 @@ export function Expression({ options, value, cell, onChange, own, onOpen, onRemo
       )}
       {chosen?.other_cell_type && (
         <p className={cn('notice')}>
-          <Info size={14} aria-hidden /> {`This RNA-seq is of a lymphoblastoid cell line. ${cell} is another cell type and its expression differs.`}
+          <Info size={14} aria-hidden /> {`This RNA-seq was measured on a lymphoblastoid cell line. ${cell} is a different cell type and its expression differs.`}
         </p>
       )}
     </>

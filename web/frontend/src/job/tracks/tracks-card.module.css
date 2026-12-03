@@ -1,0 +1,413 @@
+/* A track of the job as a row under the loops. The whole row is a button. */
+.custom-track {
+  display: block;
+  width: 100%;
+  height: 16px;
+  padding: 2px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+
+.custom-track.on .track-name,
+.custom-track:hover .track-name,
+.custom-track:focus-visible .track-name {
+  color: var(--ink);
+}
+
+.custom-track.on .track-name {
+  font-weight: 600;
+}
+
+/* The row of the loop factor, an anchor a box in the colour of its factor. */
+.custom-track.factor-row {
+  height: 12px;
+}
+
+.anchor-box {
+  position: absolute;
+  top: 3px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+/* The choice of the rows under the loops, a button with its list under it. */
+.rows-pick {
+  position: relative;
+}
+
+.rows-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rows-menu {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  max-width: 280px;
+  margin-top: 4px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.rows-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rows-item:hover {
+  background: var(--accent-soft);
+}
+
+.rows-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The line between the colourings of every job and the tracks of this one. */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 12px 0 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tracks-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tracks-card .card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tracks-card .copy-note {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+}
+
+.track-row.on {
+  background: var(--accent-soft);
+}
+
+/* The track as a button. A click colours the model by it. */
+.track-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track-pick:hover,
+.track-pick:focus-visible {
+  background: var(--accent-soft);
+}
+
+/* The mark of the one row in use, a ring as a radio button has. */
+.track-pick::after {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+  content: '';
+}
+
+.track-pick[aria-checked='true']::after {
+  border: 4px solid var(--accent);
+}
+
+.track-dot.pair {
+  border-radius: 50%;
+}
+
+.track-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* The mark of a track of states, a stripe a state. A thin line keeps a white state apart from the card. */
+.track-dot.striped {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+.editor-states {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.track-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.row-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.row-button:hover,
+.row-button:focus-visible {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.row-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.add-track {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px var(--font);
+  cursor: pointer;
+}
+
+.add-track.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.track-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.track-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.track-editor input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.range-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.range-fields legend {
+  grid-column: 1 / -1;
+  padding: 0 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-row .spacer {
+  flex: 1;
+}
+
+.text-button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 12px var(--font);
+  cursor: pointer;
+}
+
+.text-button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.text-button.danger {
+  border-color: #A11B12;
+  background: #A11B12;
+  color: #FFFFFF;
+}
+
+/* The first step of a removal. It is a button as the others are, with the red of an action that takes something away. */
+.text-button.outline-danger {
+  border-color: #A11B12;
+  color: #A11B12;
+}
+
+.scale-note {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* An action inside a sentence, drawn as a link. */
+.inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.text-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.editor-error {
+  margin: 0;
+  color: var(--promoter);
+  font-size: 12px;
+}
+
+.add-dialog {
+  width: min(640px, 100%);
+}
+
+.add-dialog :global(.dialog-foot) {
+  justify-content: flex-end;
+}
+
+.add-dialog .foot-note {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.add-dialog .foot-note.bad {
+  color: var(--promoter);
+}
+
+/* The ramp of a signal in the legend of the model. */
+.legend-ramp {
+  width: 64px;
+  height: 9px;
+  border-radius: 3px;
+}

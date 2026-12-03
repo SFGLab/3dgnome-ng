@@ -1,9 +1,9 @@
 import { asked, type Region } from '../../api'
 import { useQueries } from '@tanstack/react-query'
-import type { Entry } from './entry'
+import type { Entry } from '../../components/upload/entry'
 import { scoped } from '../../lib/css'
 import sheet1 from '../model.module.css'
-import sheet2 from './owndata.module.css'
+import sheet2 from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet1, sheet2)
 

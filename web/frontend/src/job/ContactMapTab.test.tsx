@@ -13,12 +13,12 @@ const MAP = {
   upper: [[5, 2, 1], [6, 3], [7]],
   lower: [[9, 4, 1], [8, 2], [9]],
   upper_label: 'Hi-C of GM12878',
-  lower_label: 'This job, 1/(d+1)³ between bins, mean of 100 structures',
+  lower_label: 'This job, 1/(d+1)³ of the bin distance, mean of 100 structures',
   scc: 0.37,
   rank: 0.21,
   rank_reach: 2000000,
-  rank_about: 'Hi-C of GM12878 against This job, each distance up to 2 Mb ranked on its own, Hi-C balanced, over the bins Hi-C maps',
-  scc_about: 'Hi-C of GM12878, 4DN 4DNFIXP4QG5B against this job\'s contacts within the median bond, raw counts, diagonals up to 2 Mb, as the validation battery computes it',
+  rank_about: 'Hi-C of GM12878 compared with this job. The Spearman correlation is computed separately for the pairs of bins at each distance up to 2 Mb and then averaged. The Hi-C map is balanced and bins without Hi-C reads are left out.',
+  scc_about: 'Hi-C of GM12878, 4DN 4DNFIXP4QG5B compared with the contacts of this job, the pairs of beads within the median bond length. The stratum adjusted correlation is computed on raw counts for pairs of bins up to 2 Mb apart. The validation of the method uses the same comparison.',
 }
 
 function renderTab(files = SUMMARY_DONE.files) {
@@ -84,10 +84,10 @@ describe('ContactMapTab', () => {
     expect(screen.getByRole('button', { name: 'Save the map as a PNG' })).toBeEnabled()
     expect(within(card).getByText('0.21')).toBeInTheDocument()
     expect(within(card).getByText('Spearman correlation')).toBeInTheDocument()
-    expect(within(card).getByText('Pairs of bins the same distance apart are compared, up to 2 Mb. The fall of contacts with distance adds nothing to this number.')).toBeInTheDocument()
-    expect(within(card).getByText(/0\.37, the same comparison on the values and not their ranks\./)).toHaveAttribute('title', expect.stringContaining('within the median bond'))
+    expect(within(card).getByText('Bin pairs the same distance apart are compared, up to 2 Mb. The decrease of contacts with distance does not raise this number.')).toBeInTheDocument()
+    expect(within(card).getByText(/0\.37\. The SCC compares the values, not their ranks\./)).toHaveAttribute('title', expect.stringContaining('within the median bond'))
     expect(within(card).getByRole('link', { name: 'SCC' })).toHaveAttribute('href', 'https://doi.org/10.1101/gr.220640.117')
-    expect(within(card).getByText('0.21').parentElement).toHaveAttribute('title', expect.stringContaining('ranked on its own'))
+    expect(within(card).getByText('0.21').parentElement).toHaveAttribute('title', expect.stringContaining('computed separately for the pairs of bins at each distance'))
     expect(card.textContent!.length).toBeLessThan(260)
     expect(document.querySelector('.map-labels')).toBeNull()
   })
@@ -185,7 +185,7 @@ describe('ContactMapTab', () => {
     mockApi([[/contacts$/, () => [200, MAP]], [/annotations$/, () => [200, ANNOTATIONS]]])
     renderTab()
     await screen.findByText('0.21')
-    const log = screen.getByRole('checkbox', { name: /Log scale, separate for each half/ })
+    const log = screen.getByRole('checkbox', { name: /Log scale, one for each half/ })
     expect(log).not.toBeChecked()
     fireEvent.click(log)
     expect(Number((screen.getByLabelText(/min/) as HTMLInputElement).value)).toBeGreaterThan(0)
@@ -205,7 +205,7 @@ describe('ContactMapTab', () => {
     const upper = screen.getByLabelText('Upper half')
     expect(within(upper).getAllByRole('option').map((o) => (o as HTMLOptionElement).value)).toEqual(['hic', 'model', 'model_count', 'loops_ctcf', 'loops_rnapii'])
     fireEvent.change(upper, { target: { value: 'loops_ctcf' } })
-    expect(await screen.findByText('At the loops the other half is 2.4 times its expected contact at the same distance.')).toBeInTheDocument()
+    expect(await screen.findByText('At the loops the other half has 2.4 times the contacts expected at the same distance.')).toBeInTheDocument()
     expect(f.mock.calls.some(([u]) => String(u).includes('upper=loops_ctcf'))).toBe(true)
   })
 
@@ -231,7 +231,7 @@ describe('ContactMapTab', () => {
     renderTab()
     await screen.findByText('0.21')
     fireEvent.change(screen.getByLabelText('Resolution'), { target: { value: '50000' } })
-    expect(await screen.findByText(/Reading the map at 50 kb\./)).toBeInTheDocument()
+    expect(await screen.findByText(/Loading the map at 50 kb\./)).toBeInTheDocument()
     release()
   })
 

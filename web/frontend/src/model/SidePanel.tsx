@@ -34,7 +34,7 @@ export function SidePanel({ onExample }: { onExample: (e: Example) => void }) {
           ))}
         </>
       )}
-      <p className={cn('retention')}>Jobs are kept for 14 days. A job with an uploaded VCF is private and reachable only through its link.</p>
+      <p className={cn('retention')}>Jobs are kept for 14 days. A job with an uploaded VCF is private and can be opened only through its link.</p>
     </aside>
   )
 }

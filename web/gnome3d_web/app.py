@@ -12,6 +12,7 @@ from .jobs import routes as jobs
 from .jobs.store import sweep_private
 from .lists import routes as lists
 from .results import routes as results
+from .tracks import routes as tracks
 from .context import Site
 from .uploads import routes as uploads
 from .variants import routes as variants
@@ -22,7 +23,7 @@ def interface() -> FastAPI:
     site at /openapi.json. The types of the frontend are generated from that description."""
     app = FastAPI(title="3D-GNOME")
     handle_errors(app)
-    for part in (jobs.router, uploads.router, variants.router, catalog.router, engine.router, results.job_routes("jobs"), results.job_routes("p"), results.router, lists.router):
+    for part in (jobs.router, uploads.router, variants.router, catalog.router, engine.router, results.job_routes("jobs"), results.job_routes("p"), results.router, tracks.job_routes("jobs"), tracks.job_routes("p"), lists.router):
         app.include_router(part)
     return app
 

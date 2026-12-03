@@ -4,15 +4,17 @@ comparison of two jobs."""
 from __future__ import annotations
 
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Form, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from ..catalog import genes
 from ..answers import REFUSALS, job_at, job_of, packed_json
 from ..jobs import store
+from ..jobs.request import JobRequest
+from ..jobs.run import request_cell
 from ..context import Here
-from . import compare, contact_view, views
-from .shapes import Annotations, ContactMaps, Distance, DistanceChanges, ExpressionChanges, GeneDistances, GeneRow, Loop, Picks, Structure, Summary
+from . import compare, contact_view, pairs, views
+from .shapes import Annotations, ContactMaps, Distance, DistanceChanges, ExpressionChanges, GeneDistances, GeneRow, Loop, PairChanges, Picks, Structure, Summary
 
 router = APIRouter(responses=REFUSALS)
 
@@ -101,6 +103,19 @@ def api_compare_gene(site: Here, a: str, b: str, gene: str, shared: int = 0) -> 
     """Returns the distances of one gene in the structures of two jobs."""
     out = compare.compare_gene(job_at(site, a), job_at(site, b), gene, shared == 1)
     return JSONResponse(out) if out else JSONResponse({"error": f"{gene} is not a gene of both jobs"}, 404)
+
+
+@router.post("/api/compare/pairs", response_model=PairChanges)
+def api_compare_pairs(site: Here, a: str = Form(...), b: str = Form(...), text: str = Form("")) -> JSONResponse:
+    """Returns the 3D distance of each pair of places of a list in the structures of two jobs. A
+    line of the list has two places, each a position, a region or a gene name, and a name of the
+    pair after them."""
+    first, second = job_at(site, a), job_at(site, b)
+    cell = request_cell(JobRequest(**store.request(first)), site.catalog)
+    try:
+        return JSONResponse(pairs.compare_pairs(first, second, text, cell.genes()))
+    except views.ExploreError as e:
+        return JSONResponse({"error": str(e)}, 400)
 
 
 @router.get("/api/compare/expression", response_model=ExpressionChanges)

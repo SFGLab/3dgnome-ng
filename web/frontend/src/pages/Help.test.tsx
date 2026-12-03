@@ -54,6 +54,8 @@ describe('Help page', () => {
       'Centromeres, BED',
       'Structural variants, VCF',
       'Gene expression, table',
+      'Track, signal',
+      'Track, intervals or states',
     ])
     expect(within(table).getByText(/An uploaded .hic or .mcool map is converted to this format/)).toBeInTheDocument()
   })

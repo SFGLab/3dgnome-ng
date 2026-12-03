@@ -156,7 +156,7 @@ describe('LoopPreview', () => {
     )
     await screen.findByText('2 CTCF loops')
     expect(container.querySelector('.loop-preview')).toHaveClass('too-long')
-    expect(screen.getByRole('status')).toHaveTextContent('This region is 2.00 Mb long and a job takes 1.5 Mb at most. Drag an edge inwards to shorten it.')
+    expect(screen.getByRole('status')).toHaveTextContent('This region is 2.00 Mb long. A job can cover up to 1.5 Mb. Drag an edge inwards to shorten the region.')
     // The view is three times the longest region, with the region in its middle.
     expect(around(11_000_000, 13_000_000, 4_500_000)).toEqual([9_750_000, 14_250_000])
     const svg = container.querySelector('svg')!

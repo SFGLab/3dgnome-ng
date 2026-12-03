@@ -1,12 +1,12 @@
 import { Trash2, Upload } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 import type { Region } from '../../api'
-import type { Entry } from './entry'
+import type { Entry } from '../../components/upload/entry'
 import { OwnPreview } from './OwnPreview'
-import { CheckLine, FileChip, Rule } from './parts'
+import { CheckLine, FileChip, Rule } from '../../components/upload/parts'
 import { scoped } from '../../lib/css'
 import sheet1 from '../model.module.css'
-import sheet2 from './owndata.module.css'
+import sheet2 from '../../components/upload/upload.module.css'
 
 const cn = scoped(sheet1, sheet2)
 
@@ -26,7 +26,7 @@ export function LoopsStep({
 }) {
   return (
     <div className={cn('own-tab')}>
-      <Rule text="One BEDPE file per factor. The first factor is read as CTCF and its loops get the motif orientation term." columns="chr1 start1 end1 chr2 start2 end2 count" />
+      <Rule text="Upload one BEDPE file per factor. The first factor is treated as CTCF and its loops get the motif orientation term." columns="chr1 start1 end1 chr2 start2 end2 count" />
       {loops.map((l, i) => (
         <div key={l.key} className={cn(`factor-row${l.failure || l.result?.ok === false ? ' bad' : ''}`)} role="group" aria-label={`Loops of factor ${i + 1}`}>
           <div className={cn('row-head')}>

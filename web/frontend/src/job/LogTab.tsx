@@ -10,6 +10,6 @@ const cn = scoped(sheet)
 /** The Log tab, the engine log of the job. */
 export function LogTab({ api }: { api: JobApi }) {
   const log = useQuery(askedOf(api).log())
-  if (log.isError) return <Unanswered of={log} />
+  if (log.data === undefined) return <Unanswered of={log} label="Loading the log." />
   return <pre className={cn('log-tail full')}>{log.data ?? ''}</pre>
 }

@@ -7,7 +7,7 @@ const cn = scoped(sheet)
 const OPTIONS: [Factors | 'own', string, string][] = [
   ['CTCF', 'CTCF', 'CTCF ChIA-PET loops, the loop set of the original 3D-GNOME.'],
   ['RNAPII', 'RNAPII', 'RNAPII ChIA-PET loops only.'],
-  ['CTCF+RNAPII', 'CTCF and RNAPII', 'Both loop sets. Enhancers are closer to their genes.'],
+  ['CTCF+RNAPII', 'CTCF and RNAPII', 'Both loop sets. RNAPII loops bring enhancers closer to their genes.'],
   ['own', 'Your own loops', 'Any loop set in BEDPE, for example ChIA-PET, HiChIP, Micro-C or Hi-C loop calls.'],
 ]
 

@@ -20,7 +20,9 @@ RUN BASE_PATH=$BASE_PATH npm run build
 # libcurl and htslib are built here from their current releases. Debian 13 ships versions with open
 # advisories and the site opens contact maps at addresses a user gives. This libcurl speaks http and
 # https alone. hic-straw has no wheel for this Python and is compiled against this libcurl. The
-# compiler and the headers stay in this stage.
+# wheel of pyBigWig on PyPI is built without libcurl and cannot open a link. Its build finds libcurl
+# through curl-config and is run here against this one. The compiler and the headers stay in this
+# stage.
 FROM python:3.12-slim AS native
 RUN apt-get update \
  && apt-get install -y --no-install-recommends g++ make curl ca-certificates xz-utils bzip2 \
@@ -50,6 +52,8 @@ RUN curl -fsSLO https://github.com/samtools/htslib/releases/download/$HTSLIB_VER
  && make -j"$(nproc)" >/dev/null && make install >/dev/null
 RUN CPPFLAGS=-I/opt/native/include LDFLAGS="-L/opt/native/lib -Wl,-rpath,/opt/native/lib" \
     pip wheel --no-cache-dir --no-deps -w /wheels hic-straw==1.3.1
+RUN PATH=/opt/native/bin:$PATH CPPFLAGS=-I/opt/native/include LDFLAGS="-L/opt/native/lib -Wl,-rpath,/opt/native/lib" \
+    pip wheel --no-cache-dir --no-deps --no-binary pyBigWig -w /wheels pyBigWig==0.3.30
 
 FROM python:3.12-slim
 
@@ -93,7 +97,10 @@ RUN SETUPTOOLS_SCM_PRETEND_VERSION_FOR_GNOME3D=$GNOME3D_VERSION pip install --no
 
 COPY web/requirements.txt ./web/requirements.txt
 COPY --from=native /wheels /wheels
-RUN pip install --no-cache-dir --find-links /wheels -r web/requirements.txt
+# pyBigWig comes from the wheel of the native stage alone. The build stops if it cannot open a link.
+RUN pip install --no-cache-dir --no-index --no-deps --find-links /wheels "$(grep -i '^pyBigWig==' web/requirements.txt)" \
+ && pip install --no-cache-dir --find-links /wheels -r web/requirements.txt \
+ && python -c "import pyBigWig, sys; sys.exit(0 if pyBigWig.remote else 'pyBigWig is built without libcurl')"
 COPY web ./web
 COPY --from=frontend /web/frontend/dist ./web/frontend/dist
 

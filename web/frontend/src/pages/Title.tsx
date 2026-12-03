@@ -97,7 +97,7 @@ export function Title() {
             structures with promoters and enhancers marked and the 3D distances between them.
           </p>
           <p className={cn('hero-terms')}>
-            The server is free to use for all, your data stays private. 3D-GNOMEᴺᴳ is free software under the{' '}
+            The server is free for everyone to use and your data stays private. 3D-GNOMEᴺᴳ is free software under the{' '}
             <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3</a>.
           </p>
           <div className={cn('buttons')}>
@@ -141,7 +141,7 @@ export function Title() {
             <span className={cn('key')}>
               <span className={cn('dot enhancer')} /> B, its enhancer 113 kb away
             </span>
-            <span className={cn('key')}>{`A to B ${spread(WITH)} bead units`}</span>
+            <span className={cn('key')}>{`Distance from A to B, ${spread(WITH)} bead units`}</span>
           </figcaption>
         </figure>
       </section>
@@ -190,12 +190,12 @@ export function Title() {
             <span className={cn('example-detail')}>
               {busy === 'ECI2'
                 ? 'Opening the job'
-                : `GM12878. From the promoter A to the enhancer B ${spread(WITH)} bead units with the loop and ${spread(WITHOUT)} with CTCF loops alone`}
+                : `GM12878. The distance from the promoter A to the enhancer B is ${spread(WITH)} bead units with the loop and ${spread(WITHOUT)} with CTCF loops alone`}
             </span>
           </button>
           <button type="button" className={cn('example')} disabled={!!busy} onClick={() => open(ALL.find((x) => x.id === 'contacts')!)}>
             <img className={cn('map')} src={contacts} alt="" />
-            <span className={cn('example-title')}>Contacts against Hi-C</span>
+            <span className={cn('example-title')}>Model contacts and Hi-C</span>
             <span className={cn('example-detail')}>{busy === 'contacts' ? 'Opening the job' : 'GM12878, chr1:20-25 Mb'}</span>
           </button>
         </div>
@@ -221,11 +221,11 @@ export function Title() {
                 </span>
               ))}
             </span>
-            <span className={cn('example-title')}>CD52 in GM12878 and H1ESC, distance beside expression</span>
+            <span className={cn('example-title')}>CD52 in GM12878 and H1ESC, distance and expression</span>
             <span className={cn('example-detail')}>
               {busy === 'CD52'
                 ? 'Opening the jobs'
-                : `The promoter A and its nearest enhancer B are ${apart(CELLS[0].data)} in GM12878 and ${apart(CELLS[1].data)} in H1ESC, expression about ${CD52_FOLD} times higher in GM12878`}
+                : `The promoter A and its nearest enhancer B are ${apart(CELLS[0].data)} in GM12878 and ${apart(CELLS[1].data)} in H1ESC. Its expression is about ${CD52_FOLD} times higher in GM12878`}
             </span>
           </button>
         </div>

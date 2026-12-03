@@ -39,7 +39,7 @@ describe('Title page', () => {
   it('states the terms of use on the landing page: free, no login and the licence', () => {
     mockApi()
     renderTitle()
-    expect(screen.getByText(/The server is free to use for all, your data stays private\./)).toBeInTheDocument()
+    expect(screen.getByText(/The server is free for everyone to use and your data stays private\./)).toBeInTheDocument()
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'GNU General Public License, version 3' })).toHaveAttribute('href', 'https://www.gnu.org/licenses/gpl-3.0.html')
   })
 
@@ -65,7 +65,7 @@ describe('Title page', () => {
 
   it('shows the ECI2 comparison and the contact map as examples', () => {
     renderTitle()
-    for (const t of ['ECI2 with and without its RNAPII loop', 'Contacts against Hi-C', 'Deletion at GSTM1', 'CD52 in GM12878 and H1ESC, distance beside expression']) {
+    for (const t of ['ECI2 with and without its RNAPII loop', 'Model contacts and Hi-C', 'Deletion at GSTM1', 'CD52 in GM12878 and H1ESC, distance and expression']) {
       expect(screen.getByText(t)).toBeInTheDocument()
     }
   })
@@ -82,14 +82,14 @@ describe('Title page', () => {
     renderTitle()
     const art = screen.getByRole('img', { name: /A 3D structure of the ECI2 locus/ })
     expect(art).toHaveTextContent('3.4 ± 1.3')
-    expect(screen.getByText('A to B 3.4 ± 1.3 bead units')).toBeInTheDocument()
+    expect(screen.getByText('Distance from A to B, 3.4 ± 1.3 bead units')).toBeInTheDocument()
     expect(screen.queryByText(/stay private/)).toBeNull()
   })
 
   it('opens an example as its finished job, on its tab', async () => {
     const fetchMock = mockApi([[/^\/api\/jobs$/, () => [201, { url: '/jobs/aaaa1111bbbb2222' }]]])
     renderTitle()
-    fireEvent.click(screen.getByRole('button', { name: /Contacts against Hi-C/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Model contacts and Hi-C/ }))
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/jobs/aaaa1111bbbb2222?tab=contacts'))
     const body = fetchMock.mock.calls.find(([u]) => String(u) === '/api/jobs')![1]!.body as FormData
     expect(body.get('region')).toBe('chr1:20,000,000-25,000,000')
@@ -124,7 +124,7 @@ describe('Title page', () => {
     const card = screen.getByRole('button', { name: /CD52 in GM12878 and H1ESC/ })
     expect(within(card).getByRole('img', { name: /CD52 locus in GM12878.*2\.3 ± 0\.9 bead units apart/ })).toBeInTheDocument()
     expect(within(card).getByRole('img', { name: /CD52 locus in H1ESC.*2\.6 ± 0\.8 bead units apart/ })).toBeInTheDocument()
-    expect(card).toHaveTextContent('The promoter A and its nearest enhancer B are 2.3 ± 0.9 bead units apart in GM12878 and 2.6 ± 0.8 bead units apart in H1ESC, expression about 250 times higher in GM12878')
+    expect(card).toHaveTextContent('The promoter A and its nearest enhancer B are 2.3 ± 0.9 bead units apart in GM12878 and 2.6 ± 0.8 bead units apart in H1ESC. Its expression is about 250 times higher in GM12878')
     // The fold of the card is the DESeq2 log2 fold change of the site, 7.95.
     expect(Math.round(2 ** 7.95 / 10) * 10).toBe(250)
     // The two drawings have one size of view, each about the middle of its own structure.

@@ -75,7 +75,7 @@ describe('Compare', () => {
     const menu = screen.getByRole('group', { name: 'Jobs to compare with' })
     expect(within(menu).getByRole('button', { name: 'GM12878 MYC' })).toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: /TNFRSF8 CTCF/ })).toBeNull()
-    expect(screen.getAllByTestId('scene')).toHaveLength(2)
+    await waitFor(() => expect(screen.getAllByTestId('scene')).toHaveLength(2))
     fireEvent.keyDown(head, { key: 'Escape' })
     expect(screen.queryByRole('group', { name: 'Jobs to compare with' })).toBeNull()
   })
@@ -96,7 +96,7 @@ describe('Compare', () => {
     expect(within(table).getByText('TNFRSF8, enhancer 385 kb away')).toBeInTheDocument()
     expect(within(table).getByText('2.4 times farther')).toBeInTheDocument()
     // The two jobs have the names of the loops they differ in. Every change states its job.
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Gene', 'CTCF and RNAPII loops', 'CTCF loops', 'CTCF loops against CTCF and RNAPII loops', 'Mann-Whitney p'])
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Gene', 'CTCF and RNAPII loops', 'CTCF loops', 'CTCF loops compared with CTCF and RNAPII loops', 'Mann-Whitney p'])
     expect(within(table).getByText('0.004')).toBeInTheDocument()
     // The selected gene has its values in a card and a box plot of its distance in the structures of both jobs.
     const card = screen.getByRole('region', { name: 'Change of TNFRSF8' })
@@ -213,16 +213,16 @@ describe('Compare', () => {
     // The main value is the rank correlation, as a card. The text beside it is short.
     const card = await screen.findByRole('region', { name: 'Expression against 3D distance' })
     expect(within(card).getByText('-0.41')).toHaveClass('big-value')
-    expect(card).toHaveTextContent('Of the change of expression with the change of distance over 3 genes, the other job against this job. Tested with DESeq2.')
+    expect(card).toHaveTextContent('The correlation is between the change of expression and the change of distance of 3 genes, the other job compared with this job. Tested with DESeq2.')
     expect(screen.getByRole('region', { name: 'Change of TNFRSF8' })).toHaveTextContent('8.0 times lower expression in the other job')
     // The tables are two tabs. The 3D distance is shown first.
     const tabs = screen.getByRole('tablist', { name: 'Tables of the comparison' })
-    expect(within(tabs).getAllByRole('tab').map((x) => x.textContent)).toEqual(['3D distance 1', 'Expression 3'])
+    expect(within(tabs).getAllByRole('tab').map((x) => x.textContent)).toEqual(['3D distance 1', 'Expression 3', 'Your pairs 0'])
     expect(screen.queryByRole('table', { name: 'Changes in expression' })).toBeNull()
     fireEvent.click(within(tabs).getByRole('tab', { name: 'Expression 3' }))
     expect(screen.queryByRole('table', { name: 'Changes in enhancer to promoter distance' })).toBeNull()
     const table = screen.getByRole('table', { name: 'Changes in expression' })
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Gene', 'this job', 'the other job', 'Expression, the other job against this job', 'Adjusted p', '3D distance, the other job against this job'])
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Gene', 'this job', 'the other job', 'Expression, the other job compared with this job', 'Adjusted p', '3D distance, the other job compared with this job'])
     const row = within(table).getByRole('row', { name: /TNFRSF8/ })
     expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['TNFRSF8', '80.0', '10.0', '8.0 times lower', '2.0e-7', '2.4 times farther'])
     expect(within(within(table).getByRole('row', { name: /MIIP/ })).getAllByRole('cell')[4]).toHaveTextContent('0.200')
@@ -248,7 +248,7 @@ describe('Compare', () => {
     fireEvent.click(within(block).getByRole('button', { name: heads[2] }))
     expect(within(block).getByRole('img', { name: /^Change of expression against/ })).toBeInTheDocument()
     expect(within(block).getAllByRole('button', { name: /^Save the figure .* as a PNG$/ })).toHaveLength(2)
-    const volcano = within(block).getByRole('img', { name: 'Volcano plot of 3 genes of the region among the genes of the test' })
+    const volcano = within(block).getByRole('img', { name: 'Volcano plot of the 3 genes of the region that are in the test' })
     expect([...volcano.querySelectorAll('.axis-title')].map((x) => x.textContent)).toEqual(['Expression, log2 of the other job over this job', '-log10 of the adjusted p'])
     // The genes of the test are the background and the genes of the region are drawn over them.
     expect(volcano.querySelectorAll(':scope > circle.back')).toHaveLength(6)
@@ -347,9 +347,9 @@ describe('Compare', () => {
     // for a gene whose two enhancers differ.
     const table = await screen.findByRole('table', { name: 'Changes in enhancer to promoter distance' })
     expect(within(table).getByText('TNFRSF8, enhancer 20 kb away in GM12878, 849 bp in H1ESC')).toBeInTheDocument()
-    expect(screen.getByText('Each job measures a gene to its own nearest enhancer. 1 of 1 genes have another enhancer in H1ESC than in GM12878.')).toBeInTheDocument()
+    expect(screen.getByText('Each job measures a gene to its own nearest enhancer. 1 of 1 genes have a different nearest enhancer in H1ESC than in GM12878.')).toBeInTheDocument()
     // The distance under each structure is the one of the comparison.
-    expect([...document.querySelectorAll('.ab-label')].map((e) => e.textContent)).toEqual(['A to B 2.5 ± 0.7', 'A to B 1.0 ± 0.1'])
+    await waitFor(() => expect([...document.querySelectorAll('.ab-label')].map((e) => e.textContent)).toEqual(['A to B 2.5 ± 0.7', 'A to B 1.0 ± 0.1']))
     expect(checkCopy(container)).toEqual([])
     // The option is off at first. On, both jobs measure the nearest enhancer they share.
     const option = screen.getByRole('checkbox', { name: 'Enhancers of both jobs only' })
@@ -413,5 +413,25 @@ describe('Compare', () => {
     fireEvent.click(screen.getByRole('button', { name: /TNFRSF8 CTCF/ }))
     await screen.findByRole('table', { name: 'Changes in enhancer to promoter distance' })
     expect(checkCopy(container)).toEqual([])
+  })
+
+  it('shows the medoid of the other job', async () => {
+    const f = mockApi([
+      [/summary$/, () => [200, SUMMARY_DONE]],
+      [new RegExp(`${OTHER}/picks$`), () => [200, { medoid: 17, compact: 42, random: 5 }]],
+      [/structure\/\d+$/, () => [200, STRUCTURE]],
+      [/annotations$/, () => [200, ANNOTATIONS]],
+      [/genes$/, () => [200, GENES]],
+      [/\/api\/compare$/, () => [200, { same_region: true, differ: 0, shared: false, shared_enhancers: null, rows: [] }]],
+    ])
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <Compare api={jobApi('jobs', KEY)} summary={SUMMARY_DONE} selected={3} gene={null} initial={`/jobs/${OTHER}`} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    await waitFor(() => expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${OTHER}/structure/17`)).toBe(true))
+    expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${KEY}/structure/3`)).toBe(true)
+    expect(f.mock.calls.some(([u]) => String(u) === `/api/jobs/${OTHER}/structure/1`)).toBe(false)
   })
 })

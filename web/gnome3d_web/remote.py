@@ -34,6 +34,7 @@ RES = 25_000
 READ_SECONDS = 120
 HEAD_SECONDS = 20
 KINDS = (".hic", ".mcool", ".cool")
+TRACK_KINDS = (".bw", ".bigwig")
 
 
 class RemoteError(ValueError):
@@ -71,7 +72,7 @@ def _checked(host: str, port: int) -> list[str]:
         raise RemoteError(f"{host} does not resolve.", "Check the address of the link.") from e
     for a in addrs:
         if not ipaddress.ip_address(a).is_global:
-            raise RemoteError(f"{host} is a private address.", "Give a link the public internet reaches.")
+            raise RemoteError(f"{host} is a private address.", "Give a link that can be reached from the public internet.")
     return addrs
 
 
@@ -147,7 +148,7 @@ def check_link(url: str, allow_private: bool) -> str:
         raise RemoteError("The link must start with http or https.", "Give the web address of the file, for example a 4DN, ENCODE or GEO download link.")
     kind = next((k for k in KINDS if u.path.lower().endswith(k)), None)
     if kind is None:
-        raise RemoteError("The link must point to a .hic or .mcool file.", "A BEDPE of the region goes in through BEDPE of the region.")
+        raise RemoteError("The link must point to a .hic or .mcool file.", "Upload a BEDPE file with the option BEDPE of the region.")
     if not allow_private:
         _public(url)
     return kind
@@ -171,7 +172,7 @@ def probe(url: str, allow_private: bool, timeout: float = HEAD_SECONDS) -> tuple
             if r.status != 206 or "/" not in span:
                 raise RemoteError(
                     f"{_host(url)} does not answer range requests",
-                    "The server would have to download the whole file. Host the file where range requests work, or choose Local .hic file and the page reads your region in the browser.",
+                    "The server would have to download the whole file. Host the file where range requests work, or choose Local .hic file. The page then reads your region in the browser.",
                 )
             total = span.rsplit("/", 1)[1]
             if not total.isdigit():
@@ -364,7 +365,7 @@ def _local(url: str, allow_private: bool) -> tuple[str, str]:
     return _proxy.add(url, allow_private)
 
 
-def _child(kind: str, url: str, chrom: str, start: int, end: int, size: int, out, res: int = RES) -> None:  # noqa: ANN001, PLR0913
+def _child(kind: str, url: str, chrom: str, start: int, end: int, size: int, res: int, out) -> None:  # noqa: ANN001, PLR0913
     """Runs one reader in a child process and sends back its window or its refusal."""
     try:
         w = read_hic(url, chrom, start, end, res) if kind == ".hic" else read_mcool(url, chrom, start, end, res, size)
@@ -375,23 +376,23 @@ def _child(kind: str, url: str, chrom: str, start: int, end: int, size: int, out
         out.send(("failed", str(e)))
 
 
-def read_window(url: str, kind: str, chrom: str, start: int, end: int, size: int, allow_private: bool, seconds: float = READ_SECONDS, res: int = RES) -> Window:
-    """Reads the window of a remote map in a child process through the local proxy and stops it
-    after the time limit. hic-straw holds the interpreter lock while it waits on the network. In
-    this process it would stall the proxy it reads through."""
-    local, token = _local(url, allow_private)
+def _asked(target, args: tuple, url: str, token: str, what: str, seconds: float, late: str):  # noqa: ANN001, ANN202, PLR0913
+    """Runs a reader in a child process, stops it after the time limit and returns its answer.
+
+    @raises RemoteError for a read past the limit, a reader that stopped and a refusal of the reader
+    """
     ctx = multiprocessing.get_context("spawn")
     recv, send = ctx.Pipe(duplex=False)
-    proc = ctx.Process(target=_child, args=(kind, local, chrom, start, end, size, send, res), daemon=True)
+    proc = ctx.Process(target=target, args=(*args, send), daemon=True)
     proc.start()
     send.close()
     try:
         if not recv.poll(seconds):
-            raise RemoteError(f"The read of {_host(url)} took longer than {int(seconds) // 60} minutes.", "Try again later, or choose Local .hic file.")
+            raise RemoteError(f"Reading the file at {_host(url)} took longer than {int(seconds) // 60} minutes.", late)
         try:
             answer = recv.recv()
         except EOFError as e:
-            raise RemoteError(f"The file at {_host(url)} could not be read as {kind}.", "The reader stopped without an answer.") from e
+            raise RemoteError(f"The file at {_host(url)} could not be read as {what}.", "The reader stopped without an answer.") from e
     finally:
         if proc.is_alive():
             proc.terminate()
@@ -402,7 +403,53 @@ def read_window(url: str, kind: str, chrom: str, start: int, end: int, size: int
         return answer[1]
     if answer[0] == "refused":
         raise RemoteError(answer[1], answer[2])
-    raise RemoteError(f"The file at {_host(url)} could not be read as {kind}.", f"The reader says {answer[1]}.")
+    raise RemoteError(f"The file at {_host(url)} could not be read as {what}.", f"The reader says {answer[1]}.")
+
+
+def read_window(url: str, kind: str, chrom: str, start: int, end: int, size: int, allow_private: bool, seconds: float = READ_SECONDS, res: int = RES) -> Window:
+    """Reads the window of a remote map in a child process through the local proxy and stops it
+    after the time limit. hic-straw holds the interpreter lock while it waits on the network. In
+    this process it would stall the proxy it reads through."""
+    local, token = _local(url, allow_private)
+    return _asked(_child, (kind, local, chrom, start, end, size, res), url, token, kind, seconds, "Try again later, or choose Local .hic file.")
+
+
+def _track_child(url: str, chrom: str, start: int, end: int, out) -> None:  # noqa: ANN001
+    """Reads the window of a bigWig in a child process and sends it back, or its refusal."""
+    from .tracks.read import TrackError, read_bigwig  # noqa: PLC0415
+
+    try:
+        out.send(("ok", read_bigwig(url, chrom, start, end)))
+    except TrackError as e:
+        out.send(("refused", e.found, e.fix))
+    except Exception as e:  # noqa: BLE001
+        out.send(("failed", str(e)))
+
+
+def probe_track(url: str, allow_private: bool) -> tuple[int, str]:
+    """Refuses a link that is no public link of a bigWig. Returns the size of the file and the
+    address that serves it after redirects.
+
+    @raises RemoteError with the problem
+    """
+    u = urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise RemoteError("The link must start with http or https.", "Give the web address of the file, for example an ENCODE or 4DN download link.")
+    if not u.path.lower().endswith(TRACK_KINDS):
+        raise RemoteError("The link must point to a bigWig file, .bw or .bigWig.", "Upload a BED or bedGraph file instead.")
+    if not allow_private:
+        _public(url)
+    return probe(url, allow_private)
+
+
+def track_window(url: str, chrom: str, start: int, end: int, allow_private: bool, seconds: float = READ_SECONDS):  # noqa: ANN201
+    """Reads the window of a linked bigWig in a child process through the local proxy, as
+    `read_window` reads a contact map. Returns the window of the track.
+
+    @raises RemoteError with the problem and its fix
+    """
+    local, token = _local(url, allow_private)
+    return _asked(_track_child, (local, chrom, start, end), url, token, "a bigWig", seconds, "Try again later, or upload the file.")
 
 
 def _kb(bp: int) -> str:

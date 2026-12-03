@@ -18,6 +18,8 @@ import { ROUTES } from './routes'
 import { startSync } from './myjobs/sync'
 
 // The explorer includes three.js and loads only on a job page.
+import { Waiting } from './components/Unanswered'
+
 const Job = lazy(() => import('./pages/Job').then((m) => ({ default: m.Job })))
 
 /** The site's routes. */
@@ -28,7 +30,8 @@ export function App() {
     <BrowserRouter basename={BASE || '/'}>
       <PageTitle />
       <Layout>
-        <Suspense fallback={null}>
+        {/* The code of the job page is a file of its own. The ring shows while it arrives. */}
+        <Suspense fallback={<Waiting label="Loading the page." />}>
         <Routes>
           <Route path={ROUTES.title} element={<Title />} />
           <Route path={ROUTES.cite} element={<Cite />} />

@@ -74,6 +74,29 @@
     "title": "Annotations",
     "type": "object"
    },
+   "Body_api_compare_pairs_api_compare_pairs_post": {
+    "properties": {
+     "a": {
+      "title": "A",
+      "type": "string"
+     },
+     "b": {
+      "title": "B",
+      "type": "string"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ],
+    "title": "Body_api_compare_pairs_api_compare_pairs_post",
+    "type": "object"
+   },
    "Body_api_settings_ini_api_settings_ini_post": {
     "properties": {
      "file": {
@@ -122,11 +145,39 @@
     "title": "Body_api_upload_api_uploads_post",
     "type": "object"
    },
+   "Body_api_upload_hosted_api_uploads_hosted_post": {
+    "properties": {
+     "cell": {
+      "title": "Cell",
+      "type": "string"
+     },
+     "region": {
+      "default": "",
+      "title": "Region",
+      "type": "string"
+     },
+     "track": {
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cell",
+     "track"
+    ],
+    "title": "Body_api_upload_hosted_api_uploads_hosted_post",
+    "type": "object"
+   },
    "Body_api_upload_link_api_uploads_link_post": {
     "properties": {
      "cell": {
       "default": "",
       "title": "Cell",
+      "type": "string"
+     },
+     "kind": {
+      "default": "contacts",
+      "title": "Kind",
       "type": "string"
      },
      "region": {
@@ -191,6 +242,102 @@
      "sample"
     ],
     "title": "Body_api_variants_check_api_variants_check_post",
+    "type": "object"
+   },
+   "Body_jobs_track_add_api_jobs__key__tracks_post": {
+    "properties": {
+     "colour": {
+      "default": 0,
+      "title": "Colour",
+      "type": "integer"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "upload": {
+      "title": "Upload",
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload"
+    ],
+    "title": "Body_jobs_track_add_api_jobs__key__tracks_post",
+    "type": "object"
+   },
+   "Body_p_track_add_api_p__key__tracks_post": {
+    "properties": {
+     "colour": {
+      "default": 0,
+      "title": "Colour",
+      "type": "integer"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "upload": {
+      "title": "Upload",
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload"
+    ],
+    "title": "Body_p_track_add_api_p__key__tracks_post",
+    "type": "object"
+   },
+   "Body_p_track_change_api_p__key__tracks__tid__patch": {
+    "properties": {
+     "colour": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Colour"
+     },
+     "hi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hi"
+     },
+     "lo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lo"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "title": "Body_p_track_change_api_p__key__tracks__tid__patch",
     "type": "object"
    },
    "CallSetInfo": {
@@ -295,6 +442,13 @@
      "note": {
       "title": "Note",
       "type": "string"
+     },
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/HostedTrackInfo"
+      },
+      "title": "Tracks",
+      "type": "array"
      }
     },
     "required": [
@@ -302,7 +456,8 @@
      "description",
      "data",
      "lymphoblastoid",
-     "note"
+     "note",
+     "tracks"
     ],
     "title": "CellTypeInfo",
     "type": "object"
@@ -986,6 +1141,35 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "HostedTrackInfo": {
+    "description": "A track the site holds for a cell type, which a job may take. `colour` is the slot of the\ncolour it gets at first.",
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "note",
+     "colour"
+    ],
+    "title": "HostedTrackInfo",
+    "type": "object"
+   },
    "IniOverrides": {
     "properties": {
      "overrides": {
@@ -1304,6 +1488,94 @@
      "enhancers"
     ],
     "title": "OwnStated",
+    "type": "object"
+   },
+   "PairChange": {
+    "description": "A listed pair of places with its distance in two jobs. `line` is its line of the list,\n`a_bp` and `b_bp` its two positions and `linear_bp` their separation on the genome.",
+    "properties": {
+     "a": {
+      "$ref": "#/components/schemas/Spread"
+     },
+     "a_bp": {
+      "title": "A Bp",
+      "type": "integer"
+     },
+     "b": {
+      "$ref": "#/components/schemas/Spread"
+     },
+     "b_bp": {
+      "title": "B Bp",
+      "type": "integer"
+     },
+     "chrom": {
+      "title": "Chrom",
+      "type": "string"
+     },
+     "line": {
+      "title": "Line",
+      "type": "integer"
+     },
+     "linear_bp": {
+      "title": "Linear Bp",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "p": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P"
+     },
+     "ratio": {
+      "title": "Ratio",
+      "type": "number"
+     }
+    },
+    "required": [
+     "line",
+     "name",
+     "chrom",
+     "a_bp",
+     "b_bp",
+     "linear_bp",
+     "a",
+     "b",
+     "ratio",
+     "p"
+    ],
+    "title": "PairChange",
+    "type": "object"
+   },
+   "PairChanges": {
+    "properties": {
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/PairChange"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "skipped": {
+      "items": {
+       "$ref": "#/components/schemas/SkippedLine"
+      },
+      "title": "Skipped",
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows",
+     "skipped"
+    ],
+    "title": "PairChanges",
     "type": "object"
    },
    "Picks": {
@@ -1723,6 +1995,30 @@
     "title": "SharedList",
     "type": "object"
    },
+   "SkippedLine": {
+    "description": "A line of a list that gave no pair, with the reason.",
+    "properties": {
+     "line": {
+      "title": "Line",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "line",
+     "text",
+     "reason"
+    ],
+    "title": "SkippedLine",
+    "type": "object"
+   },
    "Spread": {
     "properties": {
      "mean": {
@@ -1757,6 +2053,32 @@
      "at"
     ],
     "title": "Stage",
+    "type": "object"
+   },
+   "State": {
+    "description": "A state of a track. `rgb` is the colour its file gives, as #RRGGBB, None without one.",
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "rgb": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rgb"
+     }
+    },
+    "required": [
+     "name",
+     "rgb"
+    ],
+    "title": "State",
     "type": "object"
    },
    "Status": {
@@ -2127,6 +2449,412 @@
     "title": "Summary",
     "type": "object"
    },
+   "Track": {
+    "description": "A track as the page has it. `values` has one entry per bead of the job, as the preview of\na check has one per bin. It is empty until the job has its structures.",
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "integer"
+     },
+     "created": {
+      "title": "Created",
+      "type": "number"
+     },
+     "format": {
+      "title": "Format",
+      "type": "string"
+     },
+     "hosted": {
+      "title": "Hosted",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "signal",
+       "intervals",
+       "states"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limits"
+     },
+     "link": {
+      "title": "Link",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "range": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Range"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "states": {
+      "items": {
+       "$ref": "#/components/schemas/State"
+      },
+      "title": "States",
+      "type": "array"
+     },
+     "values": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Values",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "format",
+     "colour",
+     "range",
+     "limits",
+     "states",
+     "source",
+     "created",
+     "values"
+    ],
+    "title": "Track",
+    "type": "object"
+   },
+   "TrackAdded": {
+    "description": "The job that has a new track and the id of the track. The url is the one of a private\ncopy when the track was sent to a shared job.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "id"
+    ],
+    "title": "TrackAdded",
+    "type": "object"
+   },
+   "TrackFound": {
+    "description": "What the check of a track found in the region.\n\n`rows` are the rows inside the region. `limits` are the lowest and the highest value of a\nsignal there and `range` the values at 2% and 98% of the covered bases. `preview` has one\nnumber or None per bin over the region: the mean of a signal, the covered share of intervals,\nthe number of the state that covers most of the bin. `chroms` are the first chromosomes of\nthe file, for a track with no row in the region.",
+    "properties": {
+     "chroms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Chroms",
+      "type": "array"
+     },
+     "format": {
+      "title": "Format",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "signal",
+       "intervals",
+       "states"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limits"
+     },
+     "preview": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Preview",
+      "type": "array"
+     },
+     "range": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Range"
+     },
+     "rows": {
+      "title": "Rows",
+      "type": "integer"
+     },
+     "states": {
+      "items": {
+       "$ref": "#/components/schemas/State"
+      },
+      "title": "States",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "format",
+     "rows",
+     "limits",
+     "range",
+     "states",
+     "preview",
+     "chroms"
+    ],
+    "title": "TrackFound",
+    "type": "object"
+   },
+   "TrackInterval": {
+    "properties": {
+     "end": {
+      "title": "End",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "start": {
+      "title": "Start",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "start",
+     "end",
+     "name"
+    ],
+    "title": "TrackInterval",
+    "type": "object"
+   },
+   "TrackIntervals": {
+    "description": "The stretches of an intervals or states track inside the region of its job, in reference\ncoordinates and in order. `more` counts those past the most a page takes.",
+    "properties": {
+     "chrom": {
+      "title": "Chrom",
+      "type": "string"
+     },
+     "intervals": {
+      "items": {
+       "$ref": "#/components/schemas/TrackInterval"
+      },
+      "title": "Intervals",
+      "type": "array"
+     },
+     "more": {
+      "title": "More",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "chrom",
+     "intervals",
+     "more"
+    ],
+    "title": "TrackIntervals",
+    "type": "object"
+   },
+   "TrackRecord": {
+    "description": "track.json of a track of a job.",
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "integer"
+     },
+     "created": {
+      "title": "Created",
+      "type": "number"
+     },
+     "format": {
+      "title": "Format",
+      "type": "string"
+     },
+     "hosted": {
+      "title": "Hosted",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "signal",
+       "intervals",
+       "states"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "limits": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limits"
+     },
+     "link": {
+      "title": "Link",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "range": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Range"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "states": {
+      "items": {
+       "$ref": "#/components/schemas/State"
+      },
+      "title": "States",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "format",
+     "colour",
+     "range",
+     "limits",
+     "states",
+     "source",
+     "created"
+    ],
+    "title": "TrackRecord",
+    "type": "object"
+   },
    "UploadResult": {
     "properties": {
      "counts": {
@@ -2154,7 +2882,8 @@
        "contacts",
        "enhancers",
        "vcf",
-       "expression"
+       "expression",
+       "track"
       ],
       "title": "Kind",
       "type": "string"
@@ -2181,6 +2910,16 @@
      "summary": {
       "title": "Summary",
       "type": "string"
+     },
+     "track": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TrackFound"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -2192,7 +2931,8 @@
      "summary",
      "error",
      "samples",
-     "counts"
+     "counts",
+     "track"
     ],
     "title": "UploadResult",
     "type": "object"
@@ -2668,6 +3408,73 @@
      }
     },
     "summary": "Api Compare Gene"
+   }
+  },
+  "/api/compare/pairs": {
+   "post": {
+    "description": "Returns the 3D distance of each pair of places of a list in the structures of two jobs. A\nline of the list has two places, each a position, a region or a gene name, and a name of the\npair after them.",
+    "operationId": "api_compare_pairs_api_compare_pairs_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_api_compare_pairs_api_compare_pairs_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PairChanges"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Api Compare Pairs Api Compare Pairs Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Api Compare Pairs"
    }
   },
   "/api/export": {
@@ -3802,6 +4609,153 @@
     "summary": "Jobs Summary"
    }
   },
+  "/api/jobs/{key}/tracks": {
+   "get": {
+    "operationId": "jobs_tracks_api_jobs__key__tracks_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Track"
+         },
+         "title": "Response Jobs Tracks Api Jobs  Key  Tracks Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Jobs Tracks Api Jobs  Key  Tracks Get"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Jobs Tracks"
+   },
+   "post": {
+    "description": "Adds the track of a checked upload to a finished job. A shared job is copied to a\nprivate job first and the answer has the url of the copy.",
+    "operationId": "jobs_track_add_api_jobs__key__tracks_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_jobs_track_add_api_jobs__key__tracks_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrackAdded"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Jobs Track Add Api Jobs  Key  Tracks Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Jobs Track Add"
+   }
+  },
   "/api/lists": {
    "post": {
     "operationId": "list_create_api_lists_post",
@@ -4856,6 +5810,383 @@
     "summary": "P Summary"
    }
   },
+  "/api/p/{key}/tracks": {
+   "get": {
+    "operationId": "p_tracks_api_p__key__tracks_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Track"
+         },
+         "title": "Response P Tracks Api P  Key  Tracks Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 P Tracks Api P  Key  Tracks Get"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "P Tracks"
+   },
+   "post": {
+    "description": "Adds the track of a checked upload to a finished job. A shared job is copied to a\nprivate job first and the answer has the url of the copy.",
+    "operationId": "p_track_add_api_p__key__tracks_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_p_track_add_api_p__key__tracks_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrackAdded"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 P Track Add Api P  Key  Tracks Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "P Track Add"
+   }
+  },
+  "/api/p/{key}/tracks/{tid}": {
+   "delete": {
+    "operationId": "p_track_remove_api_p__key__tracks__tid__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "tid",
+      "required": true,
+      "schema": {
+       "title": "Tid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 P Track Remove Api P  Key  Tracks  Tid  Delete"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "P Track Remove"
+   },
+   "patch": {
+    "description": "Gives a track a new name, colour or range of its colour scale.",
+    "operationId": "p_track_change_api_p__key__tracks__tid__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "tid",
+      "required": true,
+      "schema": {
+       "title": "Tid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_p_track_change_api_p__key__tracks__tid__patch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrackRecord"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 P Track Change Api P  Key  Tracks  Tid  Patch"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "P Track Change"
+   }
+  },
+  "/api/p/{key}/tracks/{tid}/intervals": {
+   "get": {
+    "description": "Returns the stretches of an intervals or states track, for a list of places.",
+    "operationId": "p_track_intervals_api_p__key__tracks__tid__intervals_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "tid",
+      "required": true,
+      "schema": {
+       "title": "Tid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrackIntervals"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 P Track Intervals Api P  Key  Tracks  Tid  Intervals Get"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "P Track Intervals"
+   }
+  },
   "/api/preview": {
    "get": {
     "operationId": "api_preview_api_preview_get",
@@ -5309,8 +6640,96 @@
     "summary": "Api Upload"
    }
   },
+  "/api/uploads/hosted": {
+   "post": {
+    "description": "Reads the region from a track the site holds for a cell type and stores its window as the\nupload of a track. A job takes it as it takes an uploaded track.",
+    "operationId": "api_upload_hosted_api_uploads_hosted_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_api_upload_hosted_api_uploads_hosted_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Refusal"
+          },
+          {
+           "$ref": "#/components/schemas/Missing"
+          }
+         ],
+         "title": "Response 404 Api Upload Hosted Api Uploads Hosted Post"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Request Entity Too Large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Refusal"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Api Upload Hosted"
+   }
+  },
   "/api/uploads/link": {
    "post": {
+    "description": "Reads the region from a linked file and stores it as an upload. The kind is contacts for a\ncontact map and track for a bigWig.",
     "operationId": "api_upload_link_api_uploads_link_post",
     "requestBody": {
      "content": {

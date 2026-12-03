@@ -75,6 +75,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/compare/pairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Compare Pairs
+         * @description Returns the 3D distance of each pair of places of a list in the structures of two jobs. A
+         *     line of the list has two places, each a position, a region or a gene name, and a name of the
+         *     pair after them.
+         */
+        post: operations["api_compare_pairs_api_compare_pairs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/export": {
         parameters: {
             query?: never;
@@ -362,6 +384,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/{key}/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jobs Tracks */
+        get: operations["jobs_tracks_api_jobs__key__tracks_get"];
+        put?: never;
+        /**
+         * Jobs Track Add
+         * @description Adds the track of a checked upload to a finished job. A shared job is copied to a
+         *     private job first and the answer has the url of the copy.
+         */
+        post: operations["jobs_track_add_api_jobs__key__tracks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lists": {
         parameters: {
             query?: never;
@@ -589,6 +633,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/p/{key}/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** P Tracks */
+        get: operations["p_tracks_api_p__key__tracks_get"];
+        put?: never;
+        /**
+         * P Track Add
+         * @description Adds the track of a checked upload to a finished job. A shared job is copied to a
+         *     private job first and the answer has the url of the copy.
+         */
+        post: operations["p_track_add_api_p__key__tracks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/p/{key}/tracks/{tid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** P Track Remove */
+        delete: operations["p_track_remove_api_p__key__tracks__tid__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * P Track Change
+         * @description Gives a track a new name, colour or range of its colour scale.
+         */
+        patch: operations["p_track_change_api_p__key__tracks__tid__patch"];
+        trace?: never;
+    };
+    "/api/p/{key}/tracks/{tid}/intervals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * P Track Intervals
+         * @description Returns the stretches of an intervals or states track, for a list of places.
+         */
+        get: operations["p_track_intervals_api_p__key__tracks__tid__intervals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/preview": {
         parameters: {
             query?: never;
@@ -694,6 +801,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/uploads/hosted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Upload Hosted
+         * @description Reads the region from a track the site holds for a cell type and stores its window as the
+         *     upload of a track. A job takes it as it takes an uploaded track.
+         */
+        post: operations["api_upload_hosted_api_uploads_hosted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/uploads/link": {
         parameters: {
             query?: never;
@@ -703,7 +831,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Api Upload Link */
+        /**
+         * Api Upload Link
+         * @description Reads the region from a linked file and stores it as an upload. The kind is contacts for a
+         *     contact map and track for a bigWig.
+         */
         post: operations["api_upload_link_api_uploads_link_post"];
         delete?: never;
         options?: never;
@@ -806,6 +938,18 @@ export interface components {
             /** Loops */
             loops: components["schemas"]["Loop"][];
         };
+        /** Body_api_compare_pairs_api_compare_pairs_post */
+        Body_api_compare_pairs_api_compare_pairs_post: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /** Body_api_settings_ini_api_settings_ini_post */
         Body_api_settings_ini_api_settings_ini_post: {
             /** File */
@@ -833,6 +977,18 @@ export interface components {
              */
             region: string;
         };
+        /** Body_api_upload_hosted_api_uploads_hosted_post */
+        Body_api_upload_hosted_api_uploads_hosted_post: {
+            /** Cell */
+            cell: string;
+            /**
+             * Region
+             * @default
+             */
+            region: string;
+            /** Track */
+            track: string;
+        };
         /** Body_api_upload_link_api_uploads_link_post */
         Body_api_upload_link_api_uploads_link_post: {
             /**
@@ -840,6 +996,11 @@ export interface components {
              * @default
              */
             cell: string;
+            /**
+             * Kind
+             * @default contacts
+             */
+            kind: string;
             /**
              * Region
              * @default
@@ -881,6 +1042,47 @@ export interface components {
              * @default
              */
             upload: string;
+        };
+        /** Body_jobs_track_add_api_jobs__key__tracks_post */
+        Body_jobs_track_add_api_jobs__key__tracks_post: {
+            /**
+             * Colour
+             * @default 0
+             */
+            colour: number;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Upload */
+            upload: string;
+        };
+        /** Body_p_track_add_api_p__key__tracks_post */
+        Body_p_track_add_api_p__key__tracks_post: {
+            /**
+             * Colour
+             * @default 0
+             */
+            colour: number;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Upload */
+            upload: string;
+        };
+        /** Body_p_track_change_api_p__key__tracks__tid__patch */
+        Body_p_track_change_api_p__key__tracks__tid__patch: {
+            /** Colour */
+            colour?: number | null;
+            /** Hi */
+            hi?: number | null;
+            /** Lo */
+            lo?: number | null;
+            /** Name */
+            name?: string | null;
         };
         /** CallSetInfo */
         CallSetInfo: {
@@ -924,6 +1126,8 @@ export interface components {
             lymphoblastoid: boolean;
             /** Note */
             note: string;
+            /** Tracks */
+            tracks: components["schemas"]["HostedTrackInfo"][];
         };
         /** ContactMaps */
         ContactMaps: {
@@ -1154,6 +1358,21 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * HostedTrackInfo
+         * @description A track the site holds for a cell type, which a job may take. `colour` is the slot of the
+         *     colour it gets at first.
+         */
+        HostedTrackInfo: {
+            /** Colour */
+            colour: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
         /** IniOverrides */
         IniOverrides: {
             /** Overrides */
@@ -1287,6 +1506,38 @@ export interface components {
             loops: string[];
             /** Loops From */
             loops_from?: string;
+        };
+        /**
+         * PairChange
+         * @description A listed pair of places with its distance in two jobs. `line` is its line of the list,
+         *     `a_bp` and `b_bp` its two positions and `linear_bp` their separation on the genome.
+         */
+        PairChange: {
+            a: components["schemas"]["Spread"];
+            /** A Bp */
+            a_bp: number;
+            b: components["schemas"]["Spread"];
+            /** B Bp */
+            b_bp: number;
+            /** Chrom */
+            chrom: string;
+            /** Line */
+            line: number;
+            /** Linear Bp */
+            linear_bp: number;
+            /** Name */
+            name: string;
+            /** P */
+            p: number | null;
+            /** Ratio */
+            ratio: number;
+        };
+        /** PairChanges */
+        PairChanges: {
+            /** Rows */
+            rows: components["schemas"]["PairChange"][];
+            /** Skipped */
+            skipped: components["schemas"]["SkippedLine"][];
         };
         /** Picks */
         Picks: {
@@ -1444,6 +1695,18 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * SkippedLine
+         * @description A line of a list that gave no pair, with the reason.
+         */
+        SkippedLine: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+            /** Text */
+            text: string;
+        };
         /** Spread */
         Spread: {
             /** Mean */
@@ -1457,6 +1720,16 @@ export interface components {
             at: number;
             /** Stage */
             stage: string;
+        };
+        /**
+         * State
+         * @description A state of a track. `rgb` is the colour its file gives, as #RRGGBB, None without one.
+         */
+        State: {
+            /** Name */
+            name: string;
+            /** Rgb */
+            rgb: string | null;
         };
         /**
          * Status
@@ -1569,6 +1842,157 @@ export interface components {
             /** Structures Done */
             structures_done: number;
         };
+        /**
+         * Track
+         * @description A track as the page has it. `values` has one entry per bead of the job, as the preview of
+         *     a check has one per bin. It is empty until the job has its structures.
+         */
+        Track: {
+            /** Colour */
+            colour: number;
+            /** Created */
+            created: number;
+            /** Format */
+            format: string;
+            /** Hosted */
+            hosted?: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "signal" | "intervals" | "states";
+            /** Limits */
+            limits: [
+                number,
+                number
+            ] | null;
+            /** Link */
+            link?: string;
+            /** Name */
+            name: string;
+            /** Range */
+            range: [
+                number,
+                number
+            ] | null;
+            /** Source */
+            source: string;
+            /** States */
+            states: components["schemas"]["State"][];
+            /** Values */
+            values: (number | null)[];
+        };
+        /**
+         * TrackAdded
+         * @description The job that has a new track and the id of the track. The url is the one of a private
+         *     copy when the track was sent to a shared job.
+         */
+        TrackAdded: {
+            /** Id */
+            id: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * TrackFound
+         * @description What the check of a track found in the region.
+         *
+         *     `rows` are the rows inside the region. `limits` are the lowest and the highest value of a
+         *     signal there and `range` the values at 2% and 98% of the covered bases. `preview` has one
+         *     number or None per bin over the region: the mean of a signal, the covered share of intervals,
+         *     the number of the state that covers most of the bin. `chroms` are the first chromosomes of
+         *     the file, for a track with no row in the region.
+         */
+        TrackFound: {
+            /** Chroms */
+            chroms: string[];
+            /** Format */
+            format: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "signal" | "intervals" | "states";
+            /** Limits */
+            limits: [
+                number,
+                number
+            ] | null;
+            /** Preview */
+            preview: (number | null)[];
+            /** Range */
+            range: [
+                number,
+                number
+            ] | null;
+            /** Rows */
+            rows: number;
+            /** States */
+            states: components["schemas"]["State"][];
+        };
+        /** TrackInterval */
+        TrackInterval: {
+            /** End */
+            end: number;
+            /** Name */
+            name: string;
+            /** Start */
+            start: number;
+        };
+        /**
+         * TrackIntervals
+         * @description The stretches of an intervals or states track inside the region of its job, in reference
+         *     coordinates and in order. `more` counts those past the most a page takes.
+         */
+        TrackIntervals: {
+            /** Chrom */
+            chrom: string;
+            /** Intervals */
+            intervals: components["schemas"]["TrackInterval"][];
+            /** More */
+            more: number;
+        };
+        /**
+         * TrackRecord
+         * @description track.json of a track of a job.
+         */
+        TrackRecord: {
+            /** Colour */
+            colour: number;
+            /** Created */
+            created: number;
+            /** Format */
+            format: string;
+            /** Hosted */
+            hosted?: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "signal" | "intervals" | "states";
+            /** Limits */
+            limits: [
+                number,
+                number
+            ] | null;
+            /** Link */
+            link?: string;
+            /** Name */
+            name: string;
+            /** Range */
+            range: [
+                number,
+                number
+            ] | null;
+            /** Source */
+            source: string;
+            /** States */
+            states: components["schemas"]["State"][];
+        };
         /** UploadResult */
         UploadResult: {
             /** Counts */
@@ -1580,7 +2004,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "loops" | "anchors" | "contacts" | "enhancers" | "vcf" | "expression";
+            kind: "loops" | "anchors" | "contacts" | "enhancers" | "vcf" | "expression" | "track";
             /** Name */
             name: string;
             /** Ok */
@@ -1591,6 +2015,7 @@ export interface components {
             size: number;
             /** Summary */
             summary: string;
+            track: components["schemas"]["TrackFound"] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1817,6 +2242,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeneDistances"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_compare_pairs_api_compare_pairs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_api_compare_pairs_api_compare_pairs_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairChanges"];
                 };
             };
             /** @description Bad Request */
@@ -2613,6 +3089,108 @@ export interface operations {
             };
         };
     };
+    jobs_tracks_api_jobs__key__tracks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Track"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    jobs_track_add_api_jobs__key__tracks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_jobs_track_add_api_jobs__key__tracks_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackAdded"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_create_api_lists_post: {
         parameters: {
             query?: never;
@@ -3345,6 +3923,260 @@ export interface operations {
             };
         };
     };
+    p_tracks_api_p__key__tracks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Track"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    p_track_add_api_p__key__tracks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_p_track_add_api_p__key__tracks_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackAdded"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    p_track_remove_api_p__key__tracks__tid__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                tid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    p_track_change_api_p__key__tracks__tid__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                tid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_p_track_change_api_p__key__tracks__tid__patch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackRecord"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    p_track_intervals_api_p__key__tracks__tid__intervals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                tid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackIntervals"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     api_preview_api_preview_get: {
         parameters: {
             query: {
@@ -3605,6 +4437,75 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["Body_api_upload_api_uploads_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"] | components["schemas"]["Missing"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    api_upload_hosted_api_uploads_hosted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_api_upload_hosted_api_uploads_hosted_post"];
             };
         };
         responses: {

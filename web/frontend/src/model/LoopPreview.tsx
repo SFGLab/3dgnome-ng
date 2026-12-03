@@ -235,7 +235,7 @@ export function LoopPreview({
       </p>
       {tooLong ? (
         <p className={cn('preview-hint too-long')} role="status">
-          {`This region is ${mb(end - start)} long and a job takes ${longest} at most.${onRegion ? ' Drag an edge inwards to shorten it.' : ''}`}
+          {`This region is ${mb(end - start)} long. A job can cover up to ${longest}.${onRegion ? ' Drag an edge inwards to shorten the region.' : ''}`}
           {onRegion && (
             <button type="button" className="link-button" onClick={() => onRegion(text(region.start, region.start + maxSpan))}>
               {`Keep the first ${longest}`}
@@ -243,7 +243,7 @@ export function LoopPreview({
           )}
         </p>
       ) : (
-        onRegion && <p className={cn('preview-hint')}>{`Drag the box to move the region and its two edges to make it longer or shorter${Number.isFinite(maxSpan) ? `, up to ${longest}` : ''}. The loops outside the region are drawn faint.`}</p>
+        onRegion && <p className={cn('preview-hint')}>{`Drag the box to move the region, or drag one of its edges to make it longer or shorter${Number.isFinite(maxSpan) ? `, up to ${longest}` : ''}. Loops outside the region are shown faint.`}</p>
       )}
     </div>
   )

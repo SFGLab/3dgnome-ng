@@ -51,6 +51,12 @@ results/
   views.py        the answers of a job page
   contact_view.py the contact maps of a job page
   compare.py      the comparison of two jobs
+tracks/
+  read.py        the reading of a BED, bedGraph or bigWig file into the window of a region
+  bins.py        the values of a track on spans and the move to the coordinates of a haplotype
+  uploads.py     the check of an uploaded or linked track
+  store.py       the tracks of a job, their values on its beads and the private copy of a shared job
+  routes.py      the routes of the tracks of a job
 lists/
   store.py        the shared job lists
 ```

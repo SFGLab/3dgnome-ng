@@ -18,15 +18,15 @@ MISSING = "removed or not found"
 README = """3D-GNOME NG, the jobs of your list, exported on {day}.
 
 jobs.json
-    The list. Each job has its name, its label, its link, the time it was added, its state,
+    Your list. Each job has its name, its label, its link, the time it was added, its state,
     its request and the name of its folder in this archive.
 <folder>/
-    The files of a job: request.json, status.json, engine.log, the tables of the job and
+    The files of one job: request.json, status.json, engine.log, the tables of the job and
     its structures under models/.
 <folder>/uploads/
-    The files you uploaded for a private job, as the job read them.
+    The files that you uploaded for a private job, as the job read them.
 
-A job that the server no longer has is in jobs.json with the state "{missing}"
+A job that is no longer on the server is listed in jobs.json with the state "{missing}"
 and has no folder.
 """
 
@@ -86,7 +86,7 @@ def export_zip(find: Callable[[str], Path | None], entries: list[ListedJob], lin
         yield from sink.take()
         for name, job in jobs:
             members = [(p, str(p.relative_to(job))) for p in store.public_files(job)]
-            members += [(p, f"uploads/{p.name}") for p in store.own_files(job)]
+            members += [(p, f"uploads/{inside}") for p, inside in store.own_files(job)]
             for p, inside in members:
                 stated = store.public_file(job, p.name) if p.parent == job and not inside.startswith("uploads/") else None
                 if stated is not None:

@@ -1,5 +1,11 @@
 /** The colour of each point of the chain under the three colour modes of the Structure tab. */
 export type Mode = 'elements' | 'position' | 'factor'
+/** The three colourings of the model that every job has, with the words of each. */
+export const MODES: [Mode, string][] = [
+  ['elements', 'Promoters and enhancers'],
+  ['position', 'Genomic position'],
+  ['factor', 'Loop factor'],
+]
 export type Palette = { promoter: string; enhancer: string; chromatin: string; ctcf: string; rnapii: string }
 export type ColorContext = {
   palette: Palette

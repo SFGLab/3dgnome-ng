@@ -95,7 +95,7 @@ describe('Structural variants dialog', () => {
 
   it('reuses an upload it was given rather than uploading again', async () => {
     const fetchMock = mock()
-    const upload = { id: 'vcfupload9', kind: 'vcf' as const, name: 'kept.vcf.gz', size: 1000, ok: true, summary: '', error: null, samples: ['HG00733'], counts: false }
+    const upload = { id: 'vcfupload9', kind: 'vcf' as const, name: 'kept.vcf.gz', size: 1000, ok: true, summary: '', error: null, samples: ['HG00733'], counts: false, track: null }
     renderDialog({ file: null, upload, sample: 'HG00733' })
     await screen.findByRole('table')
     expect(fetchMock.mock.calls.some(([u]) => String(u) === '/api/uploads')).toBe(false)
@@ -161,7 +161,7 @@ describe('Structural variants dialog', () => {
   })
 
   it('checks the variants against own loops and draws them', async () => {
-    const mine = { id: 'loopsupload1', kind: 'loops' as const, name: 'mine.bedpe', size: 10, ok: true, summary: '', error: null, samples: [], counts: false }
+    const mine = { id: 'loopsupload1', kind: 'loops' as const, name: 'mine.bedpe', size: 10, ok: true, summary: '', error: null, samples: [], counts: false, track: null }
     renderDialog({ own: { loops: [{ factor: 'H3K27ac', upload: mine }], anchors: null, contacts: null, enhancers: null } })
     await screen.findByRole('table')
     expect(JSON.parse(String(checks[0].get('own'))).loops).toEqual([{ factor: 'H3K27ac', upload: 'loopsupload1' }])
@@ -171,7 +171,7 @@ describe('Structural variants dialog', () => {
   it('keeps to the writing rules', async () => {
     const { container } = renderDialog()
     await screen.findByRole('table')
-    expect(screen.getByText('The haplotype of a phased genotype decides which variants apply. An unphased variant goes to the first haplotype.')).toBeInTheDocument()
+    expect(screen.getByText('For a phased genotype, the haplotype that you choose decides the variants that are applied. An unphased variant is applied to the first haplotype.')).toBeInTheDocument()
     expect(checkCopy(container)).toEqual([])
   })
 })

@@ -22,7 +22,14 @@ def api_catalog(site: Here) -> CatalogInfo:
     catalog = site.catalog
     return {
         "cell_types": {
-            k: {"label": c.label, "description": c.description, "data": c.data, "lymphoblastoid": c.lymphoblastoid, "note": c.note}
+            k: {
+                "label": c.label,
+                "description": c.description,
+                "data": c.data,
+                "lymphoblastoid": c.lymphoblastoid,
+                "note": c.note,
+                "tracks": [{"id": t.id, "label": t.label, "note": t.note, "colour": t.colour} for t in c.tracks.values()],
+            }
             for k, c in catalog.cell_types.items()
         },
         "sv_sets": {

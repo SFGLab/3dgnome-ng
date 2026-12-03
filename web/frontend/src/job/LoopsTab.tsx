@@ -20,7 +20,7 @@ export function LoopsTab({ api, onShow }: { api: JobApi; onShow?: (loop: Loop) =
   const loops = useQuery(askedOf(api).loops())
   const sorted = useMemo(() => [...(loops.data ?? [])].sort((a, b) => a.a[0] - b.a[0]), [loops.data])
   const page = usePage(sorted)
-  if (!loops.data) return <Unanswered of={loops} />
+  if (!loops.data) return <Unanswered of={loops} label="Loading the loops." />
   return (
     <>
       <div className={cn('genes-toolbar')}>

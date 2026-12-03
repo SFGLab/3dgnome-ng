@@ -94,7 +94,7 @@ def test_hicdiffusion_without_its_setup_is_refused_naming_it(form: Any, site: Si
 def test_the_uniform_chain_is_refused_until_config_json_turns_it_on(form: Any, site: SimpleNamespace) -> None:
     c, root = site.c, site.root
     r = c.post("/api/jobs", data={**form, "chain": "uniform"})
-    assert r.status_code == 400 and r.json()["field"] == "chain" and "not turned on" in r.json()["error"], "off unless config.json turns it on: " + r.text
+    assert r.status_code == 400 and r.json()["field"] == "chain" and "not available on this server" in r.json()["error"], "off unless config.json turns it on: " + r.text
     r = c.post("/api/jobs", data={**form, "chain": "beads"})
     assert r.status_code == 400 and "anchors or uniform" in r.json()["error"], "an unknown chain is refused with the two it takes: " + r.text
     config = root / "data" / "config.json"

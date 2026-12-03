@@ -8,6 +8,8 @@ type Shapes = components['schemas']
 
 export type Catalog = Shapes['CatalogInfo']
 export type CellType = Shapes['CellTypeInfo']
+/** A track the site holds for a cell type, which a job may take. */
+export type HostedTrack = Shapes['HostedTrackInfo']
 /** A gene the region field suggests. */
 export type GeneHit = Shapes['GeneHit']
 export type Region = Shapes['RegionInfo']
@@ -42,6 +44,11 @@ export type Contacts = Shapes['ContactMaps']
  * `shared_enhancers` that the two have.
  */
 export type Compare = Shapes['DistanceChanges']
+/** The listed pairs of places with their distances in two jobs, and the lines of the list that gave no pair. */
+export type PairChanges = Shapes['PairChanges']
+export type PairChange = Shapes['PairChange']
+/** The stretches of an intervals or states track. */
+export type TrackIntervals = Shapes['TrackIntervals']
 /** The enhancer to promoter distance of one gene in each structure of two jobs. */
 export type GeneDistances = Shapes['GeneDistances']
 /**
@@ -58,6 +65,14 @@ export type CheckError = Shapes['ProblemFound']
 export type UploadResult = Shapes['UploadResult']
 /** A loop of an upload inside a region, as its two anchor middles and its count. */
 export type LoopDrawn = [number, number, number]
+
+/** A track of a job with its values on the beads. */
+export type Track = Shapes['Track']
+/** What the check of a track found in the region. */
+export type TrackFound = Shapes['TrackFound']
+export type TrackState = Shapes['State']
+/** The job that has a new track, a private copy for a track sent to a shared job. */
+export type TrackAdded = Shapes['TrackAdded']
 
 export type ListedJob = Shapes['ListedJob']
 export type SharedList = Shapes['SharedList']

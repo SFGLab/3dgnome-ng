@@ -1,10 +1,10 @@
-/** The pieces the steps of the own data dialog share. */
+/** The pieces the upload dialogs share, the steps of the own data dialog and the tracks of a job. */
 import { CircleAlert, CircleCheck, FileText, LoaderCircle, Trash2, Upload } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { megabytes } from '../../lib/format'
 import type { Entry } from './entry'
 import { scoped } from '../../lib/css'
-import sheet from './owndata.module.css'
+import sheet from './upload.module.css'
 
 const cn = scoped(sheet)
 
@@ -40,7 +40,8 @@ export function FileChip({ entry }: { entry: Entry }) {
     <span className={cn('file-chip')}>
       <FileText size={14} aria-hidden />
       <span className={cn('file-name')}>{entry.name}</span>
-      <span className={cn('file-size')}>{megabytes(entry.size)}</span>
+      {/* A file read by its link or held by the site has no size of its own here. */}
+      {entry.size > 0 && <span className={cn('file-size')}>{megabytes(entry.size)}</span>}
     </span>
   )
 }

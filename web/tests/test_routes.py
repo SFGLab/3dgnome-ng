@@ -20,6 +20,7 @@ ROUTES = sorted(
         ("GET", "/api/compare"),
         ("GET", "/api/compare/expression"),
         ("GET", "/api/compare/gene"),
+        ("POST", "/api/compare/pairs"),
         ("GET", "/api/expression"),
         ("GET", "/api/genes"),
         ("GET", "/api/preview"),
@@ -37,6 +38,7 @@ ROUTES = sorted(
         ("GET", "/p/{key}/files/{name}"),
         ("POST", "/api/uploads"),
         ("POST", "/api/uploads/link"),
+        ("POST", "/api/uploads/hosted"),
         ("GET", "/api/uploads/{uid}/preview"),
         ("POST", "/api/variants/check"),
         ("POST", "/api/lists"),
@@ -44,6 +46,9 @@ ROUTES = sorted(
         ("PUT", "/api/lists/{code}"),
     ]
     + [("GET", f"/api/{kind}/{{key}}/{part}") for kind in ("jobs", "p") for part in RESULTS]
+    + [(method, f"/api/{kind}/{{key}}/tracks") for kind in ("jobs", "p") for method in ("GET", "POST")]
+    + [(method, "/api/p/{key}/tracks/{tid}") for method in ("PATCH", "DELETE")]
+    + [("GET", "/api/p/{key}/tracks/{tid}/intervals")]
 )
 
 

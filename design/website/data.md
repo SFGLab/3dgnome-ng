@@ -117,3 +117,29 @@ compared by name, with the names of the gene table of the site. A result is kept
 `RESULTS_DIR/expression` by the hash of the two job tables.
 
 The trio individuals are not hosted until their release is cleared.
+
+
+## Tracks of a cell type
+
+A cell type may hold tracks that a job takes without an upload, see `design/website/tracks.md`:
+
+    "GM12878": {..., "tracks": {
+        "methylation": {"label": "CpG methylation, WGBS", "file": "tracks/GM12878_methylation.bw", "colour": 0,
+                        "note": "ENCODE ENCSR890UQO, the share of methylated reads at each CpG"},
+        "states":      {"label": "Chromatin states, ChromHMM", "file": "tracks/GM12878_chromhmm15.bed.gz", "colour": 2,
+                        "note": "ENCODE ENCSR310DFZ, 15 states"}}}
+
+| key | meaning |
+|---|---|
+| `label` | the name of the track in Add a track and on a job |
+| `file` | a bigWig, or a BED or bedGraph file that may be gzip compressed, in the directory of the cell type |
+| `colour` | the slot of the colour a job gives the track at first, 0 to 5 |
+| `note` | the source of the track in a few words, under its label |
+
+```bash
+python web/scripts/make_methylation_track.py ENCFF570TIL.bed.gz GM12878_methylation.bw
+python web/scripts/add_hosted_track.py $DATA_DIR GM12878 methylation GM12878_methylation.bw \
+  --label "CpG methylation, WGBS" --colour 0 --note "ENCODE ENCSR890UQO, the share of methylated reads at each CpG"
+python web/scripts/add_hosted_track.py $DATA_DIR GM12878 states GM12878_chromhmm15.bed.gz \
+  --label "Chromatin states, ChromHMM" --colour 2 --note "ENCODE ENCSR310DFZ, 15 states"
+```
