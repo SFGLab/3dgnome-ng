@@ -63,7 +63,7 @@ def _range(lo: object, hi: object) -> tuple[float, float]:
 
 def first_range(f: TrackFound) -> tuple[float, float] | None:
     """Returns the range of the colour scale of a new signal: its values at 2% and 98%, its limits
-    when those two are one value, and a range of one around a signal with one value."""
+    when those two are one value. A signal with one value has a range of one from it."""
     if f["kind"] != "signal" or f["range"] is None or f["limits"] is None:
         return None
     lo, hi = f["range"]
@@ -187,7 +187,7 @@ def job_region(job: Path, catalog: Catalog) -> Region:
 
 
 def _link_or_copy(src: Path, dst: Path) -> None:
-    """Gives a file a second name, and copies it where the two places are on two file systems."""
+    """Gives a file a second name. Copies it where the two places are on two file systems."""
     try:
         os.link(src, dst)
     except OSError:

@@ -18,7 +18,7 @@ from .shapes import Track, TrackAdded, TrackRecord
 
 def job_routes(kind: str) -> APIRouter:
     """Returns the routes of the tracks of one job. `kind` is the address of the job, jobs or p. A
-    shared job gives its tracks, which are none, and takes a track into a private copy of itself.
+    shared job gives its tracks, which are none. It takes a track into a private copy of itself.
     A private job also changes and removes its tracks."""
     routes = APIRouter(prefix=f"/api/{kind}/{{key}}/tracks", responses=REFUSALS)
 
