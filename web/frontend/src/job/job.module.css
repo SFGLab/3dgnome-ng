@@ -1804,7 +1804,13 @@
   border: 2px solid var(--line);
   border-top-color: var(--accent);
   border-radius: 50%;
-  animation: map-spin 0.8s linear infinite;
+  animation: stage-turn 0.8s linear infinite;
+}
+
+@keyframes stage-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .stage-dot {
