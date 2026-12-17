@@ -12,7 +12,8 @@
 #            under 100 kb, between the loci of 100 kb or from a contact cell
 #   draw     the same with `[springs] background_draw` yes: each held pair at its distance in the start
 #
-# ARMS picks the arms, all four by default. The arm draw needs a commit with the key.
+# ARMS picks the arms, all four by default. The arm draw needs a commit with the key. N sets the structures of a
+# run, 5 by default, and SUFFIX is added to the folder of each arm.
 set -u
 cd "$(dirname "$0")/../.."
 export DATA="${DATA:-data}"
@@ -37,7 +38,7 @@ with open(sys.argv[2], "w") as fh:
     c.write(fh)
 PY
   done
-  INI_TAG="hic_unode_$name" SCORE_MAPS="$HALVES/b" TOOLS_RUN=ours N=5 OUT="$NEW/$name" \
+  INI_TAG="hic_unode_$name" SCORE_MAPS="$HALVES/b" TOOLS_RUN=ours N="${N:-5}" OUT="$NEW/$name${SUFFIX:-}" \
     REGIONS="chr1:10000000-15000000 chr1:20000000-25000000 chr1:35000000-40000000" bash slurm/ensemble/tools_trial.sh
 }
 ARMS="${ARMS:-cpu r1 bg0 draw}"
