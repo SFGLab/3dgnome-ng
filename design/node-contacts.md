@@ -179,6 +179,38 @@ block and across blocks. Means over the nine runs, and the paired difference wit
 The drawn targets fix the anchor pairs and cost overlaps. The rule is not adopted. Open: the cause of the overlaps
 inside a block and of the overlaps across blocks on chr1 10 to 15 Mb.
 
+## Trace of the overlaps
+
+`playground/overlap_stages.py` records every call of the numba smooth kernel with its chain before and after, on the
+uniform config of GM12878 with the contact cells of half a, four structures, on the numba executors. An overlap is a
+pair of beads that are not chain neighbours closer than 0.7 of the median bond, per thousand beads. A close node pair
+is two nodes that are not neighbours in the order of the nodes, closer than 1.33 bonds at the start of the stage, per
+thousand nodes. The last column is the share of the overlaps at the end of the stage between two stretches of chain
+whose end nodes are within three bonds of each other at its start.
+
+| Region | Arm | Stage | Overlaps at the start | Overlaps at the end | Close node pairs | Overlaps between stretches with close ends |
+|---|---|---|---|---|---|---|
+| chr1 20 to 25 Mb | control | smooth | 1,988 | 835 | 304 | 0.88 |
+| | | relax | 1,041 | 47 | 443 | 0.75 |
+| | drawn targets | smooth | 2,411 | 1,127 | 873 | 0.89 |
+| | | relax | 1,446 | 199 | 669 | 0.77 |
+| chr1 10 to 15 Mb | control | smooth | 1,515 | 469 | 115 | 0.93 |
+| | | relax | 569 | 8 | 677 | 0.81 |
+| | drawn targets | smooth | 1,796 | 615 | 298 | 0.93 |
+| | | relax | 772 | 36 | 618 | 0.58 |
+
+The relaxation with every bead free to move, `local_window` −1, ends chr1 20 to 25 Mb at 39 in the control and 157
+with the drawn targets, against 47 and 199.
+
+- The overlaps are made at the start of the smooth stage. The chain between two nodes starts on a bridge, and the
+  bridges of stretches whose nodes are close cross. The smooth stage removes half of them and the relaxation most of
+  the rest.
+- Three quarters of the overlaps left at the end join two stretches whose end nodes are within three bonds.
+- The drawn targets put two to three times as many node pairs in contact at the start of the smooth stage. This is
+  the purpose of the rule. The chain around two touching nodes is left overlapping.
+- A relaxation that moves every bead removes a fifth of what is left. The nodes do not move under the centre of mass
+  rule, and the stretches at two touching nodes stay crossed.
+
 ## Decisions of 2026-12-17
 
 The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that
