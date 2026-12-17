@@ -92,6 +92,7 @@ class Settings:
     loop_dropout: bool
     loop_dropout_scale: float
     loop_contact: bool
+    background_draw: bool
     factory_weight: float
     gyration_weight: float
     gyration_min_bp: int
@@ -333,6 +334,7 @@ class Settings:
         self.loop_dropout = False
         self.loop_dropout_scale = 1.0
         self.loop_contact = False
+        self.background_draw = False
         self.factory_weight = 0.0
         self.gyration_weight = 0.0
         self.gyration_min_bp = 0
@@ -635,6 +637,7 @@ class Settings:
         self.loop_dropout = getb("springs", "loop_dropout", self.loop_dropout)
         self.loop_dropout_scale = getf("springs", "loop_dropout_scale", self.loop_dropout_scale)
         self.loop_contact = getb("springs", "loop_contact", self.loop_contact)
+        self.background_draw = getb("springs", "background_draw", self.background_draw)
         self.factory_weight = getf("factories", "weight", self.factory_weight)
         self.factory_radius = getf("factories", "radius", self.factory_radius)
         self.spring_squeeze = getf("springs", "squeeze_constant", self.spring_squeeze)
@@ -1033,6 +1036,13 @@ class Settings:
         self.arcs_solver_iters = geti("simulation_arcs", "solver_iters", self.arcs_solver_iters)
         self.arcs_solver_tol = getf("simulation_arcs", "solver_tol", self.arcs_solver_tol)
         self.arcs_start = gets("simulation_arcs", "start", self.arcs_start)
+        if self.background_draw and not (self.uniform_chain and self.arcs_start == "maxent"):
+            raise ValueError(
+                "[springs] background_draw is on and the run is not the uniform chain with the"
+                " maximum entropy start. The draw takes the distances of the nodes of the uniform"
+                " chain in that start. Set [main] uniform_chain to yes and [simulation_arcs] start"
+                " to maxent, or background_draw to no."
+            )
         self.arcs_scope = gets("simulation_arcs", "scope", self.arcs_scope)
         self.mc_stop_improvement_smooth = getf(
             "simulation_arcs_smooth",

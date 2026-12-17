@@ -35,6 +35,7 @@ from gnome3d.pipeline.ib.nodes import (
     node_targets,
     node_weights,
     reach_pairs,
+    start_targets,
 )
 from gnome3d.pipeline.ib.spans import anchor_spans, grid_edges, uniform_heatmap
 from gnome3d.settings import Settings
@@ -281,6 +282,18 @@ def solve_nodes(
             exp_dist, nodes.mid.astype(np.float64), law, np.random.default_rng([seed, 7])
         )
         pos0 = np.ascontiguousarray(draw + pos0.mean(axis=0), dtype=np.float32)
+    if s.background_draw:
+        drawn = start_targets(exp_dist, pos0, nodes.mid, law, s)
+        exp_dist = drawn.targets
+        log.status(
+            LOG,
+            "joint arcs solve %s: background draw, %s held pairs at their distance in the start,"
+            " median over the target %.3f, %s clipped",
+            chr_,
+            f"{drawn.held:,}",
+            drawn.median_ratio,
+            f"{drawn.clipped:,}",
+        )
 
     s_joint = copy.copy(s)
     s_joint.arcs_scope = "block"

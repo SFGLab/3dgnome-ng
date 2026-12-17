@@ -176,3 +176,43 @@ def node_targets(nodes: ContactNodes, law: PolymerLaw, s: Settings) -> F64Array:
         mat[i, j] = target
         mat[j, i] = target
     return mat
+
+
+class StartTargets(NamedTuple):
+    """The target matrix of `start_targets` and the counts of its log line."""
+
+    targets: F64Array
+    held: int
+    clipped: int
+    median_ratio: float
+
+
+def start_targets(
+    exp_dist: F64Array, pos: F32Array | F64Array, mid: I64Array, law: PolymerLaw, s: Settings
+) -> StartTargets:
+    """Returns the target matrix with every pair that the background spring holds at its distance
+    in the start.
+
+    A held pair is an entry at or below -0.75, the pairs closer than `background_range_bp`, the
+    pairs of loci and the pairs of a contact cell. It takes minus its distance in `pos`, clipped to
+    one bead and to `heatmap_distance_stretching` backgrounds of the law at its separation. Every
+    other entry is left as it is. `median_ratio` is the median of the new target over the old one.
+    """
+    out: F64Array = np.array(exp_dist, dtype=np.float64, copy=True)
+    held = out <= -0.75
+    np.fill_diagonal(held, False)
+    i, j = np.nonzero(np.triu(held, 1))
+    if i.shape[0] == 0:
+        return StartTargets(out, 0, 0, float("nan"))
+    p = np.asarray(pos, dtype=np.float64)
+    d = np.sqrt(((p[i] - p[j]) ** 2).sum(axis=1))
+    m = mid.astype(np.float64)
+    sep = np.abs(m[i] - m[j])
+    bg = np.maximum(1.0, (np.maximum(sep, 1.0) / max(int(law.s0_bp), 1)) ** law.nu)
+    hi = float(s.heatmap_distance_stretching) * bg
+    drawn = np.clip(d, 1.0, hi)
+    clipped = int(((d < 1.0) | (d > hi)).sum())
+    ratio = float(np.median(drawn / -out[i, j]))
+    out[i, j] = -drawn
+    out[j, i] = -drawn
+    return StartTargets(out, int(i.shape[0]), clipped, ratio)

@@ -556,6 +556,19 @@ last section are dated records and are not rewritten when production moves on. `
   control reaches contact by its spread. Off is byte exact. Unit checks in
   `tests/unit/test_arc_matrix.py`.
 
+  **Held pairs at their distance in the start: `[springs] background_draw`, default no, under
+  measurement since 2026-12-17.** ([pipeline/ib/nodes.py](../gnome3d/pipeline/ib/nodes.py)
+  `start_targets`, called in [skeleton.py](../gnome3d/skeleton.py) between the maximum entropy
+  start and the joint solve.) Every pair of nodes that the background spring holds, closer than
+  `background_range_bp`, a pair of loci or a pair of a contact cell, takes its distance in the
+  start of the conformation as its target, clipped to one bead and to
+  `distance_heatmap_stretching` backgrounds. The pooled conformations keep the spread of the start
+  around the mean target. Found by a trace on the nine runs of 5 Mb of the tools comparison: two
+  CTCF anchors without a loop read 0.19 of their diagonal mean against about 1.0 in Hi-C and
+  Micro-C, and `background_weight` 0 raises them to 0.66 on 9 runs of 9. Needs the uniform chain
+  and the maxent start. Off is byte exact. `design/node-contacts.md`. Unit checks in
+  `tests/unit/test_background_draw.py`.
+
 - **Transcription factories: `[factories] weight`, default 0, with `radius` and
   `[data] anchor_activity`, under measurement since 2026-09-23.**
   ([mc/numba/arcs_solver.py](../gnome3d/mc/numba/arcs_solver.py) `factory_energy_grad`,

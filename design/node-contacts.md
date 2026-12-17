@@ -1,0 +1,160 @@
+# Anchors without a loop: drawn targets of the background spring
+
+A design of 2026-12-17 for the arcs stage of the uniform chain. Two anchors that no loop joins touch less often in
+the model than two chain beads at the same separation, and less often than Hi-C and Micro-C show. This note states
+the measurement, the cause found by a trace, the rule of the change and the trial that decides it. The rule is built
+under `[springs] background_draw`, off by default. Off, the uniform chain of `playground/parity_dump.py --uniform` is
+byte identical to the commit before it.
+
+## The measurement
+
+Pooled ensembles of chr1 1 to 60 Mb, ten structures, from the tools comparison of 2026-11-23. The cells of the map at
+25 kb, 50 kb to 5 Mb apart, are put in classes by the CTCF loops and anchors at their two bins. A value is the mean of
+the cells of a class over the mean of their diagonal. The two values are GM12878 and H1.
+
+| Cells | Hi-C half b, balanced | Micro-C, balanced | Uniform chain |
+|---|---|---|---|
+| a loop | 1.58, 1.51 | 1.87, 1.82 | 1.68, 1.60 |
+| two anchors with a shared loop partner | 0.97, 1.09 | | 0.59, 0.54 |
+| two anchors, otherwise | 0.95, 1.02 | | 0.52, 0.12 |
+| two anchors without a loop, both classes | | 0.99, 1.01 | 0.55, 0.20 |
+| no anchor | 1.04, 0.99 | 1.01, 1.00 | 1.00, 1.08 |
+
+Hi-C and Micro-C put two anchors without a loop at the mean of their separation. The model puts them at a fifth to
+a half of it. The loops and the cells without an anchor match.
+
+The same structures pair by pair, bead pairs of GM12878. An anchor pair has both beads in a CTCF anchor and no loop
+cell within one bin. The chain pairs are random pairs of beads at the same separations. The distances are in bonds.
+
+| Separation | Median distance, chain pairs | Median distance, anchor pairs | Anchor pairs in contact over chain pairs in contact |
+|---|---|---|---|
+| 50 to 100 kb | 4.12 | 4.06 | 0.31 |
+| 100 to 300 kb | 5.06 | 5.72 | 0.16 |
+| 300 kb to 1 Mb | 7.59 | 7.63 | 0.13 |
+| 1 to 3 Mb | 12.65 | 11.99 | 0.30 |
+
+The two kinds of pair have the same median and the anchor pairs lack the short distances.
+
+## The cause
+
+The trace, `slurm/ensemble/node_radius_trace.sh`, ran the nine runs of 5 Mb of the tools comparison at five
+structures on the numba executors. The readout is the class table above at 25 kb on each run, and hicrep with h 5 at
+25 kb against balanced Hi-C half b and balanced Micro-C. Means over the nine runs:
+
+| Arm | Loop cells | Two anchors without a loop | No anchor | Hi-C half b | Micro-C |
+|---|---|---|---|---|---|
+| control | 2.21 | 0.19 | 0.56 | 0.218 | 0.214 |
+| `radius_arcs` 1.0 | 2.38 | 0.14 | 0.54 | 0.196 | 0.190 |
+| `background_weight` 0 | 2.13 | 0.66 | 0.91 | 0.192 | 0.183 |
+
+Against the control, `background_weight` 0 raises the anchor pairs without a loop on 9 runs of 9, by 0.47, p 0.004 by
+the signed rank test. The two hicrep scores move by −0.027 and −0.032, p 0.65 and 0.36. The cells without an anchor
+read below one on the runs of 5 Mb: the bins between two blocks hold no bead.
+
+The radius of the excluded volume of the arcs stage is not the cause. The background spring is. It holds three groups
+of node pairs without a loop:
+
+- the pairs closer than `background_range_bp`, at the background of the law, `nodes.node_targets`;
+- every pair of the nodes of the 100 kb loci up to 5 Mb and the pairs on the ladder beyond, at the background,
+  `components`;
+- the pairs of a contact cell, at the background times the ratio of the cell to the minus third, `cells`.
+
+The joint solve is a minimisation. It puts each of these pairs at its target with no spread over the structures. A
+contact needs the short tail of the distances, and Hi-C and Micro-C count that tail. A chain bead gets its spread
+from the Monte Carlo of the smooth stage. A node keeps the distance of the solve.
+
+`background_weight` 0 is not the fix. It drops the contact cells, the input of the run from Hi-C, and the law between
+the loci. On H1 chr1 10 to 15 Mb it lowers hicrep to −0.07 and leaves 3.5 overlaps per thousand across blocks.
+
+## The rule: a drawn target per structure
+
+A pair that the background spring holds gets a target per structure drawn from a distribution whose mean is the
+target of today. The loop dropout makes the presence of a loop a draw per structure. This rule makes the distance of
+a pair without a loop a draw per structure. The pooled ensemble then has the spread of the draw and its short tail.
+
+The joint solve builds the target matrix of the nodes, the cells and the loci, draws its start from the maximum
+entropy Gaussian of that matrix, `maxent.anchor_draw`, and minimises from the start towards the matrix. The start
+realises the targets at a median of 1.00 and is a draw per structure already. The minimisation removes its spread.
+
+The rule takes the draw from the start. A held pair takes as its target its distance in the start of the
+structure. The draws of all pairs come from one embedding and fit together in three dimensions. The distance of a pair
+in a Gaussian embedding has the shape of the distance of an ideal chain. The rule adds no constant and no stream of
+random numbers. The fit of the start stays the fit of the mean targets and its cache holds.
+
+Under the shape of the ideal chain the share of pairs at the law's mean closer than 1.33 bonds is 0.028 at 75 kb,
+0.010 at 200 kb, 0.0034 at 600 kb and 0.0010 at 2 Mb, with the exponent of GM12878. The chain pairs of the model have
+0.023, 0.011, 0.0019 and 0.00003. The ideal chain is wider than the model beyond 500 kb.
+
+### Rules
+
+| Part | Rule |
+|---|---|
+| the pairs drawn | every pair whose target the kernels score with the background spring, an entry of the target matrix at or below −0.75 |
+| the distribution | the distance of the pair in the maximum entropy start of the structure |
+| the bounds | the drawn target is clipped to one bead and to `distance_heatmap_stretching` backgrounds, the bounds of a contact cell today |
+| the seed | the seed of the start. The draw does not depend on the executor or on the thread count |
+| the start | the maximum entropy start reads the mean targets, as today |
+| the gyration term | unchanged. Its windows hold the size of the law |
+| the excluded volume | unchanged |
+| the loops | unchanged. A kept loop holds the target of the law for its strength, or one bead under `loop_contact` |
+| the smooth stage and the relaxation | unchanged |
+
+### Cases
+
+| Case | Rule |
+|---|---|
+| a pair closer than `background_range_bp` | drawn around the background |
+| a pair of loci | drawn around the background, or around the background times `exp(-affinity / 3)` with `[data] components` |
+| a pair of a contact cell | drawn around the target of the cell |
+| a pair with a loop that the dropout removed | held as a pair without a loop. Drawn when it is closer than `background_range_bp`, a pair of loci or a pair of a cell |
+| a pair without a spring, an entry of −0.5 | not drawn. It has the repulsion of the stage |
+| a target of one bead | drawn. A draw under one bead is clipped to one bead |
+| `background_weight` 0 | nothing is drawn |
+| the default chain | not changed. The rule needs `[main] uniform_chain` |
+
+### The key
+
+`[springs] background_draw`, a bool, default no, opt in while it is measured. Off, a run is byte identical to the
+commit before it by `playground/parity_dump.py --uniform`. A row in `SETTINGS.md`.
+
+### The code
+
+The draw is one function on the target matrix of a structure in `skeleton.py`, after the start and before the
+joint solve. It reads the matrix and the start and writes the drawn targets into a copy of the matrix. The kernels of
+the solve read the matrix as today. The numba and JAX kernels do not change. The rule needs `arcs_start = maxent`, the start of
+the uniform config, and a run with another start refuses the key.
+
+## Alternatives
+
+| Alternative | State | Reason against |
+|---|---|---|
+| `background_weight` 0 | measured on 2026-12-17 | The anchor pairs rise to 0.66. The contact cells and the law between the loci go with it. |
+| a smaller radius of the arcs excluded volume | measured on 2026-12-17, 2026-11-25 and 2026-11-20 | No gain for the anchor pairs, 0.14 against 0.19. The ends of a region overlap at one bead. |
+| an independent draw per pair, the length of a Gaussian vector with `sigma = t * sqrt(pi / 8)` | decided against on 2026-12-17 | The draws of two pairs that share a node do not fit together. The solve finds a compromise between them, narrower than the draw. |
+| two points per node, a blob and a locus | designed and decided on 2026-12-17, withdrawn after the trace | It answers the excluded volume, which is not the cause. |
+| a spring that holds a pair no farther than its target | not measured | The pairs are free to collapse. The excluded volume and the gyration term alone hold the size. |
+| a squeeze side that does not grow as the pair closes | not measured | The minimum stays at the target with no spread. |
+| kept loops at one bead | measured on 2026-12-17 | 1,464 overlaps of chain beads per thousand against 107 and an exponent of 0.57 of Hi-C against 0.93. The loop cells rise above Hi-C. |
+
+## The trial
+
+The first arm is the nine runs of 5 Mb at five structures on the numba executors beside the control of the trace.
+The second is the 21 runs of the tools comparison with the uniform config and with the config of the loops alone.
+
+The decision reads, on counts no run read:
+
+1. Two anchors without a loop: the mean over their diagonal against balanced Micro-C and balanced Hi-C half b. Today
+   0.1 to 0.6 against about 1.0.
+2. The loop cells: today 1.6 to 2.2 against 1.5 to 2.1. They must not rise above the maps.
+3. The SCC of hicrep against balanced Micro-C and balanced Hi-C half b, paired by run.
+4. The ends of a region overlapping, `playground/uniform_ends_check.py`. Today 1 structure of 360.
+5. The overlaps of the battery and the exponent of the decay.
+
+## Decisions of 2026-12-17
+
+The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that
+does not grow, and the distance of the pair in the start as the source of the draw, over an independent draw per
+pair.
+
+The design of two points per node, decided earlier the same day, is withdrawn: the trace found the background spring
+and not the excluded volume.
