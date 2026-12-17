@@ -150,6 +150,35 @@ The decision reads, on counts no run read:
 4. The ends of a region overlapping, `playground/uniform_ends_check.py`. Today 1 structure of 360.
 5. The overlaps of the battery and the exponent of the decay.
 
+## The first trial
+
+`slurm/ensemble/node_radius_trace.sh` at 48cc891, arms `cpu` and `draw` with `N=20`, the nine runs of 5 Mb of the tools
+comparison at twenty structures on the numba executors, one workstation with an RTX 3090 and 36 cores. The readout of
+the section on the cause. The overlaps are the battery's pairs closer than 0.7 of a bond per thousand beads, inside a
+block and across blocks. Means over the nine runs, and the paired difference with the signed rank test:
+
+| Readout | Control | Drawn targets | Difference | Runs higher | p |
+|---|---|---|---|---|---|
+| two anchors without a loop | 0.22 | 0.82 | +0.60 | 9 of 9 | 0.004 |
+| no anchor | 0.72 | 1.01 | +0.29 | 9 of 9 | 0.004 |
+| loop cells | 2.28 | 2.02 | −0.26 | 2 of 9 | 0.03 |
+| hicrep against balanced Hi-C half b | 0.225 | 0.197 | −0.029 | 4 of 9 | 0.43 |
+| hicrep against balanced Micro-C | 0.219 | 0.196 | −0.022 | 4 of 9 | 0.65 |
+| overlaps inside a block | 13.0 | 93.2 | | | |
+| overlaps across blocks | 0.0 | 1.3 | | | |
+
+- The anchor pairs without a loop reach 0.82 of their diagonal mean against about 1.0 in the maps.
+- hicrep does not move significantly. At five structures it moved by −0.06 and −0.07 on 3 runs of 9 higher. Part of
+  that loss was the noise of five draws.
+- hicrep falls on chr1 10 to 15 Mb in all three cells, by 0.09 to 0.22, and rises on chr1 20 to 25 Mb in GM12878 and
+  HFFc6 by 0.09 to 0.20. The overlaps across blocks are on chr1 10 to 15 Mb alone, 6.8, 5.2 and 0.1 per thousand.
+- The overlaps inside a block rise 2 to 11 times on every run. At five structures the two beads of an overlap were a
+  median of 150 kb apart, against 90 kb in the control, and fewer of them were next to an anchor.
+- The exponent of the decay falls by 0.04 to 0.12 of that of Hi-C.
+
+The drawn targets fix the anchor pairs and cost overlaps. The rule is not adopted. Open: the cause of the overlaps
+inside a block and of the overlaps across blocks on chr1 10 to 15 Mb.
+
 ## Decisions of 2026-12-17
 
 The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that
