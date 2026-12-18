@@ -13,6 +13,10 @@ Reads the tables of `data/figures/hicrep-2026-12-17/` and writes four figures to
   of the trace.
 - `overlap_stages.png`: the overlaps of the chain at the start of the smooth stage, at its end and after the
   relaxation, on chr1 20 to 25 Mb of GM12878.
+- `both_keys.png`: the change of the SCC per run with `background_draw` and `coil_clear`, on the uniform config and on
+  the loops alone, by the size of the run.
+- `microc_loops.png`: the share of the Micro-C loops of chr1 0 to 60 Mb that each tool and arm places, above the share
+  of moved loops.
 """
 
 from __future__ import annotations
@@ -231,10 +235,90 @@ def overlap_stages() -> None:
     plt.close(fig)
 
 
+def both_keys() -> None:
+    d = pd.read_csv(TABLES / "score_all7.tsv", sep="\t")
+    d = d[d.res == 25000]
+    panels = [
+        ("hic", "raw", "Hi-C half b, raw counts"),
+        ("hic", "balanced", "Hi-C half b, balanced"),
+        ("microc", "raw", "Micro-C, raw counts"),
+        ("microc", "balanced", "Micro-C, balanced"),
+    ]
+    pairs = [("dc", "ours", f"{NG}"), ("loopsdc", "loops", f"{NG}, loops only")]
+    marker = {"tools": ("o", "5 Mb, 5 structures"), "tools20": ("s", "20 Mb, 5 structures"), "toolpage60": ("^", "60 Mb, 10 structures")}
+    fig, axes = plt.subplots(1, 4, figsize=(13, 3.6), sharey=True)
+    rng = np.random.default_rng(0)
+    for ax, (ref, counts, title) in zip(axes, panels, strict=True):
+        g = d[(d.ref == ref) & (d.counts == counts)]
+        p = g.pivot_table(index=["step", "cell", "region"], columns="arm", values="hicrep_h5")
+        for k, (new, old, _label) in enumerate(pairs):
+            x = (p[new] - p[old]).dropna()
+            for step, (mk, _) in marker.items():
+                v = x[x.index.get_level_values("step") == step]
+                ax.scatter(k + rng.uniform(-0.16, 0.16, len(v)), v, marker=mk, s=22, color=[BLUE, AQUA][k], edgecolor="white", linewidth=0.6, zorder=3)
+            ax.plot([k - 0.28, k + 0.28], [x.mean()] * 2, color=INK, linewidth=2, zorder=4, solid_capstyle="round")
+        ax.axhline(0, color=INK2, linewidth=0.8)
+        ax.set_xticks(range(len(pairs)), [lab for _, _, lab in pairs], rotation=20, ha="right")
+        ax.set_xlim(-0.6, len(pairs) - 0.4)
+        ax.set_title(title, color=INK, fontsize=9)
+    axes[0].set_ylabel("change of the SCC with both keys")
+    handles = [plt.Line2D([], [], marker=m, linestyle="", color=INK2, markersize=5, label=lab) for m, lab in marker.values()]
+    axes[3].legend(handles=handles, frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.02, 1.0))
+    fig.suptitle(
+        "background_draw with coil_clear against the same config without them, per run of the tools comparison."
+        " Bars are means.",
+        y=1.04,
+        x=0.01,
+        ha="left",
+        color=INK,
+        fontsize=10,
+    )
+    fig.savefig(OUT / "both_keys.png")
+    plt.close(fig)
+
+
+def microc_loops() -> None:
+    d = pd.read_csv(TABLES / "microc_loops_placed.tsv", sep="\t")
+    sources = [
+        "cudaMMC",
+        "MultiMM",
+        "3D-GNOME NG",
+        "3D-GNOME NG, both keys",
+        "3D-GNOME NG, loops only",
+        "3D-GNOME NG, loops only, both keys",
+    ]
+    color = {"cudaMMC": VIOLET, "MultiMM": ORANGE}
+    marker = {"GM12878": "o", "H1ESC": "s", "HFFC6": "^"}
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    for k, src in enumerate(sources):
+        c = color.get(src, AQUA if "loops only" in src else BLUE)
+        v = d[d.source == src]
+        for cell, mk in marker.items():
+            val = float(v[v.cell == cell].above_moved.iloc[0])
+            ax.scatter(k + {"GM12878": -0.15, "H1ESC": 0.0, "HFFC6": 0.15}[cell], val, marker=mk, s=34, color=c, edgecolor="white", linewidth=0.6, zorder=3)
+        ax.plot([k - 0.28, k + 0.28], [v.above_moved.mean()] * 2, color=INK, linewidth=2, zorder=4, solid_capstyle="round")
+    ax.set_xticks(range(len(sources)), [s.replace("3D-GNOME NG", NG) for s in sources], rotation=20, ha="right")
+    ax.set_ylabel("Micro-C loops placed,\nabove the share of moved loops")
+    ax.set_ylim(0, 0.7)
+    handles = [plt.Line2D([], [], marker=m, linestyle="", color=INK2, markersize=5, label=c) for c, m in marker.items()]
+    ax.legend(handles=handles, frameon=False, fontsize=8, loc="upper left")
+    ax.set_title(
+        "Loops called on Micro-C of chr1 0 to 60 Mb, a loop placed when its ends are at 0.8 of the distance at its"
+        " separation or closer",
+        loc="left",
+        color=INK,
+        fontsize=9,
+    )
+    fig.savefig(OUT / "microc_loops.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     tools_hicrep()
     anchor_classes()
     node_trace()
     overlap_stages()
+    both_keys()
+    microc_loops()
     print(f"figures in {OUT}")

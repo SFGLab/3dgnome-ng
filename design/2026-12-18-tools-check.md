@@ -20,8 +20,11 @@ tables per run in `data/figures/hicrep-2026-12-17/`, outside git.
 5. Kept loops at one bead raise the raw scores and lower the balanced scores. They are not adopted.
 6. Two anchors without a loop are in contact at 0.2 of the mean of their separation in the model against 1.0 in Hi-C
    and Micro-C. The cause is the background spring of the joint solve. `[springs] background_draw` with
-   `[simulation_arcs_smooth] start = coil_clear` brings them to 1.04 on nine runs of 5 Mb, with hicrep unchanged and
-   fewer overlaps than the control.
+   `[simulation_arcs_smooth] start = coil_clear` brings them to 1.04 on nine runs of 5 Mb at twenty structures, with
+   hicrep unchanged and fewer overlaps than the control. On the 21 runs of the comparison, at five and ten structures,
+   they lower hicrep on balanced maps by 0.06 to 0.17 and stay opt in.
+7. On the Micro-C loops, scored loop by loop, every arm of 3D-GNOMEᴺᴳ places more loops above chance than MultiMM and
+   cudaMMC on all three cell lines.
 
 ## The score
 
@@ -127,6 +130,36 @@ against 1.7 to 2.1 in the maps.
 
 ![The overlaps of the chain by stage](figures/tools-check-2026-12-17/overlap_stages.png)
 
+On the 21 runs of the comparison both keys lower hicrep against the uniform config: −0.058 on balanced Hi-C half b and
+−0.071 on balanced Micro-C at 25 kb, p 3e-4 and 0.009, and −0.141 and −0.174 at 100 kb. Against MultiMM they tie on
+every map, and against cudaMMC they keep the lead. The runs have five structures at 5 and 20 Mb and ten at 60 Mb, and
+the spread that the draw gives each structure is noise in a pooled map of so few. On chr1 1 to 60 Mb the overlaps
+across blocks rise from 1.9 to 33 per thousand beads, and the clear start does not see the other blocks.
+`design/node-contacts.md` has the tables.
+
+![The change of the SCC with both keys per run](figures/tools-check-2026-12-17/both_keys.png)
+
+## The Micro-C loops
+
+Loops called on Micro-C of chr1 0 to 60 Mb, a signal floor of 15, scored loop by loop against pairs at the same
+separation, `playground/rnapii/microc_loop_compare.py`. A loop is placed when its ends are at 0.8 of the distance of
+its controls or closer. The value is the share placed above the share of the same loops moved 30 bins along the
+diagonal.
+
+![The Micro-C loops placed by each tool](figures/tools-check-2026-12-17/microc_loops.png)
+
+| Source | GM12878 | H1 | HFFc6 |
+|---|---|---|---|
+| cudaMMC | 0.14 | 0.21 | 0.16 |
+| MultiMM | 0.25 | 0.16 | 0.15 |
+| 3D-GNOMEᴺᴳ | 0.28 | 0.53 | 0.51 |
+| 3D-GNOMEᴺᴳ, both keys | 0.35 | 0.53 | 0.56 |
+| 3D-GNOMEᴺᴳ, loops only | 0.35 | 0.49 | 0.56 |
+| 3D-GNOMEᴺᴳ, loops only, both keys | 0.41 | 0.52 | 0.60 |
+
+MultiMM places 0.48 to 0.57 of the loops and 0.32 to 0.35 of the moved loops. Its hubs bring many pairs of anchors
+close, with or without a loop.
+
 ## What changes in the published claims
 
 - The tools headline of the Results page and of `design/tools-comparison.md` reads the battery SCC against Hi-C half b.
@@ -136,7 +169,7 @@ against 1.7 to 2.1 in the maps.
 
 ## Open
 
-- The 21 runs under `background_draw` and `coil_clear`, on the uniform config and on the loops alone.
+- `background_draw` and `coil_clear` at twenty structures a run, and a start clear of the other blocks.
 - The Hi-C singletons of a run thinned from half a alone.
 - The structures of the loops alone: their overlaps and their exponent.
 - The Micro-C loops placed by each tool, scored loop by loop, on the arms of this report.
@@ -147,4 +180,4 @@ against 1.7 to 2.1 in the maps.
 - `slurm/ensemble/contact_tools.sh`, `slurm/ensemble/arm_tools.sh`: the arms on the 21 runs.
 - `slurm/ensemble/node_radius_trace.sh`: the arms on the nine runs of 5 Mb.
 - `playground/overlap_stages.py`: the overlaps by stage.
-- `playground/figures/tools_check_figures.py`: the four figures.
+- `playground/figures/tools_check_figures.py`: the six figures.

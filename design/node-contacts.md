@@ -277,6 +277,36 @@ targets it ends with 20.7 against 199. Between 1 and 5 % of the beads of a block
 
 Open: the 21 runs of the tools comparison under both keys, the uniform config and the config of the loops alone.
 
+## The 21 runs under both keys
+
+`slurm/ensemble/arm_tools.sh` at 4db26df with `background_draw` and `coil_clear`, arm `dc` on the uniform config and arm
+`loopsdc` on the loops alone, the 21 runs of the comparison on the GPU executors of the redo. hicrep with h 5,
+differences paired by run, signed rank test.
+
+![The change of the SCC with both keys per run](figures/tools-check-2026-12-17/both_keys.png)
+
+| Map, 25 kb | Both keys against the uniform config | Both keys against MultiMM | Both keys against cudaMMC |
+|---|---|---|---|
+| Hi-C half b, balanced | −0.058, 3 of 21, p 3e-4 | +0.018, 11 of 21, p 0.4 | +0.086, 17 of 21, p 0.002 |
+| Hi-C half b, raw | −0.023, 6 of 21, p 0.1 | −0.024, 10 of 21, p 0.4 | +0.074, 15 of 21, p 0.01 |
+| Micro-C, balanced | −0.071, 3 of 12, p 0.009 | −0.006, 7 of 12, p 0.9 | +0.076, 8 of 12, p 0.2 |
+| Micro-C, raw | −0.027, 5 of 12, p 0.6 | −0.045, 4 of 12, p 0.3 | +0.044, 10 of 12, p 0.1 |
+
+At 100 kb on balanced maps the loss is −0.141 on Hi-C half b, p 5e-5, and −0.174 on Micro-C, p 0.007. On the loops alone
+both keys move the balanced scores by −0.030 and −0.020, p 0.1 and 0.8.
+
+- On chr1 1 to 60 Mb both keys put the anchor pairs without a loop at 1.03 of their diagonal mean against 0.99 in
+  Hi-C half b, and the loop cells at 2.21 against 1.74 and 2.10 in the maps.
+- The runs of 5 Mb and 20 Mb have five structures and the run of 60 Mb ten. The draw gives each structure a spread,
+  and a pooled map of five structures carries it as noise. At twenty structures the runs of 5 Mb lost 0.017, p 0.91.
+- The clear start does not see the other blocks. On chr1 1 to 60 Mb the overlaps across blocks rise from 1.9 to 33
+  per thousand beads and those inside blocks from 54 to 93.
+- The Micro-C loops placed above the share of moved loops rise from 0.28, 0.53 and 0.51 to 0.35, 0.53 and 0.56 for
+  GM12878, H1 and HFFc6. MultiMM places 0.25, 0.16 and 0.15 and cudaMMC 0.14, 0.21 and 0.16.
+
+Both keys stay opt in. They give the contacts of anchors of Hi-C and lower the agreement of a pooled map of five to ten
+structures. Open: the trial at twenty structures a run, and a start clear of the other blocks of the chromosome.
+
 ## Decisions of 2026-12-17
 
 The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that
