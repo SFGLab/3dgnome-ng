@@ -1003,9 +1003,9 @@ class Settings:
         self.smooth_jax_grid_min_beads = geti(
             "simulation_arcs_smooth", "jax_grid_min_beads", self.smooth_jax_grid_min_beads
         )
-        if self.smooth_start not in ("line", "coil", "maxent"):
+        if self.smooth_start not in ("line", "coil", "coil_clear", "maxent"):
             raise ValueError(
-                "[simulation_arcs_smooth] start must be line, coil or maxent,"
+                "[simulation_arcs_smooth] start must be line, coil, coil_clear or maxent,"
                 f" got {self.smooth_start!r}"
             )
         self.smooth_dist_weight = getf(

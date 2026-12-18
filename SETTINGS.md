@@ -198,7 +198,7 @@ before nor accepted `stop_condition_successes_threshold` moves.
 | `prefetch` | int | 1 | 32 | Number of proposals that one step of the JAX kernel evaluates against the current state. The first accepted in draw order is kept. Numba ignores it. |
 | `jax_grid` | bool | no | yes | Puts the excluded volume and the wall of the JAX kernel on a cell grid. A proposal then visits the 27 cells around it in place of every bead, with the same result. |
 | `jax_grid_min_beads` | int | 4096 | 4096 | The grid is used on launches whose padded bead count reaches this value. |
-| `start` | str | line | coil | Start of the subanchors of a gap. `line` is the straight line between the two anchors. `coil` is a compact random bridge at the bond targets. `maxent` is a draw from the maximum entropy Gaussian bridge whose mean pair distances follow the law, scaled by window contacts from `[data] contact_map` when one is given. `maxent` lowered Pearson by 0.01 to 0.05 on three cell lines. |
+| `start` | str | line | coil | Start of the subanchors of a gap. `line` is the straight line between the two anchors. `coil` is a compact random bridge at the bond targets, clear of the beads of its own gap. `coil_clear` is the same bridge clear of every anchor of the block and every bead placed before it, `design/node-contacts.md`. `maxent` is a draw from the maximum entropy Gaussian bridge whose mean pair distances follow the law, scaled by window contacts from `[data] contact_map` when one is given. `maxent` lowered Pearson by 0.01 to 0.05 on three cell lines. |
 
 ### [simulation_ib] only
 

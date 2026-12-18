@@ -11,13 +11,16 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from gnome3d import log
 from gnome3d.pipeline.ib.buckets import batch_bucket
 from gnome3d.pipeline.ib.maxent import maxent_start
-from gnome3d.pipeline.ib.start import coil_start
+from gnome3d.pipeline.ib.start import coil_clear_start, coil_start
 from gnome3d.pipeline.stage import Problem, Result, StageKind
 from gnome3d.pipeline.state import AnchorMapEntry, Densified, Orientation, Smoothed, State
 from gnome3d.types import BeadOut
 from gnome3d.util import add_movable_noise_inplace, seed_rng
+
+LOG = log.get("smooth")
 
 if TYPE_CHECKING:
     from gnome3d.settings import Settings
@@ -117,7 +120,8 @@ def _batch_run(problems: list[Problem]) -> list[Result]:
 
 def _start_positions(prob: Problem) -> F32Array:
     """Returns the chain that the stage starts from: the densified line, a compact bridge per
-    gap under `smooth_start = coil` or a maximum entropy bridge under `maxent`.
+    gap under `smooth_start = coil`, the same clear of the whole block under `coil_clear` or a
+    maximum entropy bridge under `maxent`.
 
     The bridges draw from a generator seeded by the problem and leave the stream of the kernel
     unchanged.
@@ -125,7 +129,7 @@ def _start_positions(prob: Problem) -> F32Array:
     pos: F32Array = prob["pos"]
     s = prob["settings"]
     start = str(getattr(s, "smooth_start", "line"))
-    if start not in ("coil", "maxent"):
+    if start not in ("coil", "coil_clear", "maxent"):
         return pos
     dtn = prob["dtn"]
     r = float(s.exclusion_radius_smooth)
@@ -134,6 +138,10 @@ def _start_positions(prob: Problem) -> F32Array:
     rng = np.random.default_rng(int(prob["seed"]))
     if start == "coil":
         return coil_start(pos, prob["fixed"], dtn, r, rng)
+    if start == "coil_clear":
+        chain, unclear = coil_clear_start(pos, prob["fixed"], dtn, r, rng)
+        LOG.info("coil_clear start: %d of %d beads without a clear draw", unclear, chain.shape[0])
+        return chain
     return maxent_start(
         pos,
         prob["fixed"],

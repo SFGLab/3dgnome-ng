@@ -211,6 +211,38 @@ with the drawn targets, against 47 and 199.
 - A relaxation that moves every bead removes a fifth of what is left. The nodes do not move under the centre of mass
   rule, and the stretches at two touching nodes stay crossed.
 
+## Design: a start of the smooth stage clear of the block
+
+Decided by the maintainer on 2026-12-17 after the trace of the overlaps, over free nodes in the relaxation and over
+accepting the overlaps.
+
+The coil start of the smooth stage, `start.coil_start`, grows the stretch of chain between two consecutive nodes as a
+random bridge at the bond targets. A bead takes, of twenty draws, the one nearest the midpoint of its stretch that is
+clear of the beads already placed in the same stretch and its two nodes. It does not see the other stretches. Two
+stretches whose nodes the arcs stage placed close are grown through each other, and the trace finds three quarters of
+the overlaps that the relaxation leaves between such stretches.
+
+The rule: a bead of the start is clear of every node of the block and of every bead placed before it in the block.
+
+| Part | Rule |
+|---|---|
+| clearance | every node of the block, and every bead of any stretch or tail of the block placed before it, at the radius of today, `exclusion_radius_smooth` or `exclusion_auto_factor_smooth` times the mean bond target |
+| order | the stretches in the order of the chain, then the tail after the last node, then the tail before the first, as today |
+| the draws | twenty per bead from the generator of the problem, in the order of today. The rule changes which draw a bead takes, not the draws |
+| the choice | the clear draw nearest the midpoint of the stretch, or nearest its node for a tail. A bead without a clear draw takes the draw farthest from every placed bead, as today |
+| the end of a bridge | the residual to the second node is spread along the stretch, as today |
+| other blocks | not seen. The blocks start in parallel. The relaxation separates two blocks |
+| the default chain | the same rule over its anchors |
+| the key | a value of `[simulation_arcs_smooth] start`, `coil_clear`, opt in while it is measured. `coil` is not changed and stays byte identical |
+| the log | the beads of the block without a clear draw, per block |
+
+The search for the nearest placed bead runs on a hash grid of cells at the radius of clearance, in the numba kernel of
+the bridge. A block of 15,000 beads takes 300,000 lookups.
+
+The trial is the nine runs of 5 Mb at twenty structures: `coil` and `coil_clear`, each with and without
+`background_draw`, against the readouts of the first trial and the overlaps at the start, after the smooth stage and
+after the relaxation of `playground/overlap_stages.py`.
+
 ## Decisions of 2026-12-17
 
 The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that

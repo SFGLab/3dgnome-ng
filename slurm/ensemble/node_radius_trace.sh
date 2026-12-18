@@ -11,8 +11,10 @@
 #   bg0      the same with `[springs] background_weight` 0: no spring at the law between two nodes without a loop,
 #            under 100 kb, between the loci of 100 kb or from a contact cell
 #   draw     the same with `[springs] background_draw` yes: each held pair at its distance in the start
+#   clear    the control with `[simulation_arcs_smooth] start` coil_clear: the start clear of the whole block
+#   cleardraw  the two together
 #
-# ARMS picks the arms, all four by default. The arm draw needs a commit with the key. N sets the structures of a
+# ARMS picks the arms, all six by default. The arms draw, clear and cleardraw need a commit with their keys. N sets the structures of a
 # run, 5 by default, and SUFFIX is added to the folder of each arm.
 set -u
 cd "$(dirname "$0")/../.."
@@ -41,7 +43,7 @@ PY
   INI_TAG="hic_unode_$name" SCORE_MAPS="$HALVES/b" TOOLS_RUN=ours N="${N:-5}" OUT="$NEW/$name${SUFFIX:-}" \
     REGIONS="chr1:10000000-15000000 chr1:20000000-25000000 chr1:35000000-40000000" bash slurm/ensemble/tools_trial.sh
 }
-ARMS="${ARMS:-cpu r1 bg0 draw}"
+ARMS="${ARMS:-cpu r1 bg0 draw clear cleardraw}"
 want() { case " $ARMS " in *" $1 "*) return 0 ;; esac; return 1; }
 # shellcheck disable=SC2086
 want cpu && arm cpu $CPU
@@ -51,4 +53,8 @@ want r1 && arm r1 $CPU excluded_volume.radius_arcs=1.0
 want bg0 && arm bg0 $CPU springs.background_weight=0
 # shellcheck disable=SC2086
 want draw && arm draw $CPU springs.background_draw=yes
+# shellcheck disable=SC2086
+want clear && arm clear $CPU simulation_arcs_smooth.start=coil_clear
+# shellcheck disable=SC2086
+want cleardraw && arm cleardraw $CPU simulation_arcs_smooth.start=coil_clear springs.background_draw=yes
 echo "node radius trace DONE $(date)"
