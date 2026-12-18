@@ -243,11 +243,46 @@ The trial is the nine runs of 5 Mb at twenty structures: `coil` and `coil_clear`
 `background_draw`, against the readouts of the first trial and the overlaps at the start, after the smooth stage and
 after the relaxation of `playground/overlap_stages.py`.
 
+## The trial of the clear start
+
+`slurm/ensemble/node_radius_trace.sh` at 4db26df, arms `clear` and `cleardraw` with `N=20`, beside `cpu` and `draw` at
+twenty structures of the first trial, the nine runs of 5 Mb on the numba executors. Means over the nine runs, and the
+paired difference from the control with the signed rank test:
+
+| Readout | Control | Drawn targets | Clear start | Clear start and drawn targets |
+|---|---|---|---|---|
+| two anchors without a loop | 0.22 | 0.82, p 0.004 | 0.24, p 0.43 | 1.04, 9 of 9 higher, p 0.004 |
+| loop cells | 2.28 | 2.02, p 0.03 | 2.75, p 0.004 | 2.51, p 0.03 |
+| hicrep against balanced Hi-C half b | 0.225 | 0.197, p 0.43 | 0.215, p 0.43 | 0.208, 5 of 9 higher, p 0.91 |
+| hicrep against balanced Micro-C | 0.219 | 0.196, p 0.65 | 0.210, p 0.50 | 0.205, 5 of 9 higher, p 1.0 |
+| overlaps of chain beads inside a block, per thousand | 13.0 | 93.2 | 3.9 | 9.0 |
+| overlaps of anchors inside a block, per thousand | 0.58 | 2.47 | 0.17 | 0.63 |
+| overlaps across blocks, per thousand | 0.00 | 1.34 | 0.00 | 0.62 |
+| exponent of the decay over that of Hi-C | 0.99 | 0.93 | 0.97 | 0.90 |
+
+On chr1 20 to 25 Mb of GM12878, four structures, `playground/overlap_stages.py`: the clear start begins the smooth
+stage with 1,100 overlaps per thousand beads against 1,988 and ends the relaxation with 4.8 against 47. With the drawn
+targets it ends with 20.7 against 199. Between 1 and 5 % of the beads of a block find no clear draw.
+
+![The overlaps by stage](figures/tools-check-2026-12-17/overlap_stages.png)
+
+- The clear start with the drawn targets puts the anchor pairs without a loop at 1.04 of their diagonal mean, the
+  value of Hi-C and Micro-C, on all nine runs.
+- hicrep does not move against either map. Five runs of nine are higher.
+- The overlaps of chain beads inside a block fall below the control, 9.0 against 13.0. Overlaps across blocks appear at
+  0.62 per thousand on chr1 10 to 15 Mb.
+- The exponent falls from 0.99 to 0.90 of that of Hi-C.
+- The clear start alone lowers the overlaps of chain beads to 3.9 per thousand and raises the loop cells from 2.28 to
+  2.75.
+
+Open: the 21 runs of the tools comparison under both keys, the uniform config and the config of the loops alone.
+
 ## Decisions of 2026-12-17
 
 The maintainer chose the drawn target per structure on 2026-12-17, over a one sided spring and a squeeze side that
 does not grow, and the distance of the pair in the start as the source of the draw, over an independent draw per
-pair.
+pair. After the trace of the overlaps the maintainer chose a start of the smooth stage clear of the block, over free
+nodes in the relaxation and over accepting the overlaps.
 
 The design of two points per node, decided earlier the same day, is withdrawn: the trace found the background spring
 and not the excluded volume.

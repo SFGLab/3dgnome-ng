@@ -569,6 +569,15 @@ last section are dated records and are not rewritten when production moves on. `
   and the maxent start. Off is byte exact. `design/node-contacts.md`. Unit checks in
   `tests/unit/test_background_draw.py`.
 
+  **A start of the smooth stage clear of the block: `[simulation_arcs_smooth] start = coil_clear`,
+  under measurement since 2026-12-18.** ([pipeline/ib/start.py](../gnome3d/pipeline/ib/start.py)
+  `coil_clear_start`.) The coil start with each bead clear of every anchor of the block and every
+  bead placed before it, through a hash grid in the numba kernel, with the draws of `coil` in their
+  order. On nine runs of 5 Mb at twenty structures it lowers the overlaps of chain beads inside a
+  block from 13.0 to 3.9 per thousand, and with `background_draw` to 9.0, where the anchor pairs
+  without a loop reach 1.04 of their diagonal mean and hicrep does not move. `coil` is byte exact.
+  `design/node-contacts.md`. Unit checks in `tests/unit/test_clear_start.py`.
+
 - **Transcription factories: `[factories] weight`, default 0, with `radius` and
   `[data] anchor_activity`, under measurement since 2026-09-23.**
   ([mc/numba/arcs_solver.py](../gnome3d/mc/numba/arcs_solver.py) `factory_energy_grad`,
